@@ -5,7 +5,7 @@ Kev's SMC trading plan turned into three working parts:
 | Part | What it does | Where |
 |---|---|---|
 | **TradingView strategy** | Scans XAUUSD / US500 / NAS100 on 15M or 1H, draws sweeps, BOS, order blocks and levels, sends phone alerts, and backtests the plan in Strategy Tester | `tradingview/SMC_Signals_Centre.pine` |
-| **Signals Centre website** | Scans live OANDA data for gold, US500 and NAS100 with the plan's rules and shows signals with entry, SL, TP and lot size. Also has the "can I trade?" desk, signal checker, journal and weekly review | `index.html` + `engine.js` (GitHub Pages) |
+| **Signals Centre website** | Scans live market data (Deriv by default, no account or key needed; OANDA optional) for gold, US500 and NAS100 with the plan's rules and shows signals with entry, SL, TP and lot size. Also has the "can I trade?" desk, signal checker, journal and weekly review | `index.html` + `engine.js` (GitHub Pages) |
 | **Claude artifact version** | Same desk/journal without live scanning, synced through Claude | `app/index.html` |
 | **Research engine** | The same rules in JavaScript; the website runs this exact file | `engine.js`, `research/*.js` |
 
@@ -24,12 +24,14 @@ Kev's SMC trading plan turned into three working parts:
 5. **Backtest before trading it live:** open *Strategy Tester* on each instrument. Look at net profit, profit factor, max drawdown and number of trades. Fewer than ~50 trades is not enough to trust.
 
 ## Live signals on the website
-1. Open a free demo account at oanda.com, then **My Account → Manage API Access → Generate** a token.
-2. Open the website → **Live signals** → paste the token → choose Demo → **Connect**.
-3. Click **Turn on alerts** (sound plus a browser notification while the page is open). For alerts when the page is closed, use the TradingView script.
-4. When a card shows **Buy limit** or **Sell limit**, press **Check & log**. Confirm on the chart, place the order with SL and TP at your broker, and log it.
+1. Open the website and go to **Live signals**. It connects to Deriv's free public price feed by itself: no account, no key.
+2. It checks gold, US500 and NAS100 every minute (1H by default; 15M can be chosen) and shows any setup with entry, SL, TP, R:R and lot size.
+3. Turn on **Alerts** to get a sound and a browser notification when a new setup appears.
+4. Before you place an order, check the levels on your broker's own chart. Deriv's prices can be slightly different from your broker's, especially on the US500 and NAS100 indices.
 
-The token is stored only in your browser and sent only to OANDA. The journal on the website is saved in that browser: use *Plan and settings → Back up* to move it between devices.
+Optional: if you have an OANDA account, choose OANDA under **Change data source** and paste its API token.
+
+An OANDA token, if you use one, is stored only in your browser and sent only to OANDA. The journal on the website is saved in that browser: use *Plan and settings → Back up* to move it between devices.
 
 ## Gold backtest (XAUUSD, public history 2012 to Sep 2025, $0.30 spread)
 | Test | Trades | Win rate | Net | Profit factor |

@@ -208,19 +208,16 @@ button.ghost{background:rgba(255,255,255,.04);border-color:var(--edge)}
 <section id="v-signals">
   <div class="sec-title"><h2>Live signals</h2><span class="small live" id="scanStatus">Not connected</span></div>
   <div class="panel" id="connectBox">
-    <h3>Connect live market data</h3>
-    <p class="small" style="margin-top:0">The scanner reads gold, US500 and NAS100 candles from OANDA (the same OANDA:XAUUSD, SPX500USD, NAS100USD feeds you see on TradingView) and applies your plan every minute. A free OANDA demo account is enough.</p>
-    <ol class="steps small">
-      <li>Open a free demo account at <a href="https://www.oanda.com/">oanda.com</a> (Try a free demo).</li>
-      <li>Sign in, open <b>My Account → Manage API Access</b> (or <b>Tools → API</b>) and click <b>Generate</b>.</li>
-      <li>Paste the token below. It is saved only in this browser and is sent only to OANDA.</li>
-    </ol>
+    <h3>Market data</h3>
+    <p class="small" style="margin-top:0"><b>Deriv</b> works in South Africa and needs no account or key: the scanner reads Gold/USD, US 500 and US Tech 100 candles from Deriv's public feed and applies your plan every minute. <b>OANDA</b> needs an API token from an OANDA account.</p>
     <form id="mdForm" class="f" style="margin-top:14px">
-      <div style="grid-column:1/-1"><label for="md-token">OANDA API token</label><input id="md-token" type="password" autocomplete="off" spellcheck="false" placeholder="paste token"></div>
-      <div><label for="md-env">Account type</label><select id="md-env"><option value="practice">Demo (practice)</option><option value="live">Live</option></select></div>
+      <div><label for="md-prov">Data source</label><select id="md-prov"><option value="deriv">Deriv (free, no key)</option><option value="oanda">OANDA (token)</option></select></div>
+      <div class="oandaOnly"><label for="md-token">OANDA API token</label><input id="md-token" type="password" autocomplete="off" spellcheck="false" placeholder="paste token"></div>
+      <div class="oandaOnly"><label for="md-env">OANDA account</label><select id="md-env"><option value="practice">Demo (practice)</option><option value="live">Live</option></select></div>
       <div><label for="md-tf">Entry timeframe</label><select id="md-tf"><option value="H1">1H (recommended)</option><option value="M15">15M</option><option value="both">Both</option></select></div>
       <div style="align-self:end"><button type="submit">Connect</button></div>
     </form>
+    <p class="small" style="margin-bottom:0">Prices can differ slightly between data sources and your broker. Always check the levels on your own MT4/MT5 chart before you place an order.</p>
   </div>
   <div class="actions" id="scanActions" hidden>
     <button type="button" class="ghost" id="alertsBtn">Turn on alerts</button>
@@ -801,10 +798,11 @@ $('#impBtn').addEventListener('click', async () => {
 addEventListener('hashchange', route);
 
 // ================= live scanner (OANDA) =================
-const INST = {XAUUSD: {o: 'XAU_USD', tv: 'OANDA:XAUUSD', d: 2}, US500: {o: 'SPX500_USD', tv: 'OANDA:SPX500USD', d: 1}, NAS100: {o: 'NAS100_USD', tv: 'OANDA:NAS100USD', d: 1}};
+const INST = {XAUUSD: {o: 'XAU_USD', dv: 'frxXAUUSD', tv: 'OANDA:XAUUSD', d: 2}, US500: {o: 'SPX500_USD', dv: 'OTC_SPC', tv: 'OANDA:SPX500USD', d: 1}, NAS100: {o: 'NAS100_USD', dv: 'OTC_NDX', tv: 'OANDA:NAS100USD', d: 1}};
 const MDK = 'smcsc.md';
 let md = {}; try { md = JSON.parse(localStorage.getItem(MDK) || '{}'); } catch (e) {}
-md = {env: 'practice', tf: 'H1', alerts: false, ...md};
+md = {provider: md.token ? 'oanda' : 'deriv', env: 'practice', tf: 'H1', alerts: false, ...md};
+const connected = () => md.provider === 'deriv' || !!md.token;
 const saveMd = () => { try { localStorage.setItem(MDK, JSON.stringify(md)); } catch (e) {} };
 let seen = new Set(); try { seen = new Set(JSON.parse(localStorage.getItem('smcsc.seen') || '[]')); } catch (e) {}
 const saveSeen = () => { try { localStorage.setItem('smcsc.seen', JSON.stringify([...seen].slice(-300))); } catch (e) {} };
@@ -812,7 +810,33 @@ const market = {}; // sym -> {H1:[], M15:[], price, res:{H1,M15}}
 let scanning = false, lastScan = 0, firstScan = true, audio = null;
 const host = () => md.env === 'live' ? 'https://api-fxtrade.oanda.com' : 'https://api-fxpractice.oanda.com';
 const setScan = (t, cls) => { const e = $('#scanStatus'); e.textContent = t; e.className = 'small live ' + (cls || ''); };
-async function candles(inst, gran, count) {
+// Deriv public WebSocket feed (no account needed)
+let dws = null, dwsOpen = null, rid = 1; const dq = new Map();
+function derivSocket() {
+  if (dws && dws.readyState === 1) return Promise.resolve();
+  if (dwsOpen) return dwsOpen;
+  dwsOpen = new Promise((res, rej) => {
+    const w = new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=' + (md.appId || 1089));
+    const t = setTimeout(() => { rej(new Error('Deriv did not answer. Check your connection.')); try { w.close(); } catch (e) {} }, 15000);
+    w.onopen = () => { clearTimeout(t); dws = w; res(); };
+    w.onerror = () => { clearTimeout(t); rej(new Error('Could not reach Deriv.')); };
+    w.onclose = () => { dws = null; for (const [, p] of dq) p.rej(new Error('Deriv connection closed')); dq.clear(); };
+    w.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } const p = dq.get(m.req_id); if (!p) return; dq.delete(m.req_id); m.error ? p.rej(new Error('Deriv: ' + m.error.message)) : p.res(m); };
+  }).finally(() => { dwsOpen = null; });
+  return dwsOpen;
+}
+async function derivReq(o) {
+  await derivSocket();
+  return new Promise((res, rej) => { const id = rid++; dq.set(id, {res, rej}); dws.send(JSON.stringify({...o, req_id: id})); setTimeout(() => { if (dq.has(id)) { dq.delete(id); rej(new Error('Deriv timed out')); } }, 20000); });
+}
+async function candles(sym, gran, count) {
+  if (md.provider === 'deriv') {
+    const g = gran === 'H1' ? 3600 : 900;
+    const m = await derivReq({ticks_history: INST[sym].dv, style: 'candles', granularity: g, count, end: 'latest', adjust_start_time: 1});
+    const now = Date.now() / 1000;
+    return (m.candles || []).map(x => ({t: x.epoch * 1000, o: +x.open, h: +x.high, l: +x.low, c: +x.close, done: x.epoch + g <= now}));
+  }
+  const inst = INST[sym].o;
   const r = await fetch(`${host()}/v3/instruments/${inst}/candles?price=M&granularity=${gran}&count=${count}`, {headers: {Authorization: 'Bearer ' + md.token}});
   if (r.status === 401) throw new Error('OANDA rejected the token. Check it, and the account type (demo or live).');
   if (!r.ok) throw new Error('OANDA error ' + r.status);
@@ -823,7 +847,7 @@ const merge = (old, add) => { const m = new Map((old || []).map(c => [c.t, c]));
 const tfs = () => md.tf === 'both' ? ['H1', 'M15'] : [md.tf];
 const sessFn = t => { const L = london(new Date(t)); return L.wd !== 'Sat' && L.wd !== 'Sun' && KZ.some(k => L.h >= k.a && L.h < k.b); };
 async function scan() {
-  if (!md.token || scanning) return;
+  if (!connected() || scanning) return;
   scanning = true; setScan('Scanning…', 'on');
   try {
     for (const sym of SYMS) {
@@ -831,7 +855,7 @@ async function scan() {
       const need = ['H1', ...tfs().filter(x => x !== 'H1')];
       for (const g of need) {
         const fresh = !m[g] || !m[g].length;
-        const got = await candles(INST[sym].o, g, fresh ? (g === 'H1' ? 4000 : 3000) : 12);
+        const got = await candles(sym, g, fresh ? (g === 'H1' ? 4000 : 3000) : 12);
         m[g] = merge(m[g], got);
       }
       const all = m[need.at(-1)]; m.price = all.at(-1)?.c;
@@ -844,7 +868,7 @@ async function scan() {
       }
     }
     lastScan = Date.now(); notifyNew(); firstScan = false;
-    setScan(`Live · checked ${new Date(lastScan).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}`, 'on');
+    setScan(`Live · ${md.provider === 'deriv' ? 'Deriv' : 'OANDA'} · checked ${new Date(lastScan).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}`, 'on');
   } catch (e) { setScan(e.message || 'Connection problem', 'err'); }
   scanning = false; renderSignals();
 }
@@ -887,7 +911,8 @@ function mini(sym, tf, s) {
   return `<svg class="mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${sym} recent candles">${g}</svg>`;
 }
 function renderSignals() {
-  const on = !!md.token;
+  const on = connected();
+  document.querySelectorAll('.oandaOnly').forEach(e => e.hidden = $('#md-prov').value !== 'oanda');
   $('#connectBox').hidden = on && !renderSignals.edit;
   $('#scanActions').hidden = !on;
   $('#tfWarn').hidden = md.tf === 'H1';
@@ -940,12 +965,15 @@ document.addEventListener('click', async e => {
 });
 $('#mdForm').addEventListener('submit', e => {
   e.preventDefault(); const tok = $('#md-token').value.trim();
+  md.provider = $('#md-prov').value;
   if (tok) md.token = tok; md.env = $('#md-env').value; md.tf = $('#md-tf').value;
-  if (!md.token) return toast('Paste your OANDA token first');
+  if (md.provider === 'oanda' && !md.token) return toast('Paste your OANDA token first');
+  try { dws && dws.close(); } catch (err) {}
   $('#md-token').value = ''; saveMd(); renderSignals.edit = false;
   for (const k in market) delete market[k]; renderSignals(); scan();
 });
-$('#mdEdit').addEventListener('click', () => { renderSignals.edit = !renderSignals.edit; $('#md-env').value = md.env; $('#md-tf').value = md.tf; renderSignals(); });
+$('#md-prov').addEventListener('change', () => renderSignals());
+$('#mdEdit').addEventListener('click', () => { renderSignals.edit = !renderSignals.edit; $('#md-prov').value = md.provider; $('#md-env').value = md.env; $('#md-tf').value = md.tf; renderSignals(); });
 $('#refreshBtn').addEventListener('click', scan);
 $('#alertsBtn').addEventListener('click', async () => {
   md.alerts = !md.alerts; saveMd();
