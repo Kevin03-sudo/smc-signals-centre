@@ -29,6 +29,11 @@ const DEF = {
   stopAfterWin: false,
   spread: 0,          // price units, paid once per trade
   closeFriday: true,  // flat before the weekend (Fri 20:00 UTC)
+  patternMode: 'tag', // 'off' | 'tag' (label only) | 'confirm' (need a supporting pattern) | 'veto' (skip if a pattern points the other way)
+  patternLookbackH: 36, // patterns confirmed in the last N hours count
+  newsFn: null,       // (t) => true when a high-impact news window blocks new setups
+  biasMode: 'both',   // 'both' = Daily and 4H agree (original plan) | 'h4' = intraday (4H decides) | 'd1' = swing (Daily decides)
+  model: 'sweep',     // 'sweep' = liquidity sweep then BOS (original plan) | 'poi' = any BOS in trend, order at the 50% of its order block (set in advance)
 };
 
 function resample(c, ms, offset = 0) {
@@ -98,20 +103,148 @@ const inSessionUTC = (t, sessions) => { const d = new Date(t), h = d.getUTCHours
 const dayKey = t => Math.floor(t / 864e5);
 const weekKey = t => Math.floor((t / 864e5 + 3) / 7); // weeks start Monday
 
+// ================= chart patterns + reversal signals =================
+// Not part of the plan's entry rules: an extra confirmation layer.
+// Every pattern is reported at the bar where it is CONFIRMED (neckline or
+// breakout close), using only swings that were already confirmed then.
+// {type, name, dir (+1 bull / -1 bear), kind 'reversal'|'continuation',
+//  i (confirm bar), t, avail (time it is known = confirm bar close), level, target, pts:[[t,p]...]}
+const PDEF = { zzPivot: 3, tolAtr: 0.6, minDepthAtr: 2, maxSpan: 90, flagPoleAtr: 3, flagPoleBars: 12, flagMin: 4, flagMax: 20, rsiLen: 14, divMinRsi: 3 };
+
+function rsi(c, n = 14) {
+  const out = new Array(c.length).fill(null); let g = 0, l = 0;
+  for (let i = 1; i < c.length; i++) {
+    const d = c[i].c - c[i - 1].c, up = Math.max(d, 0), dn = Math.max(-d, 0);
+    if (i <= n) { g += up; l += dn; if (i === n) { g /= n; l /= n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
+    else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+  }
+  return out;
+}
+
+function patterns(c, opt = {}) {
+  const o = { ...PDEF, ...opt };
+  if (c.length < 30) return [];
+  const A = atr(c), R = rsi(c, o.rsiLen), { ph, pl } = pivots(c, o.zzPivot);
+  let dur = o.dur; if (!dur) { dur = Infinity; for (let i = 1; i < Math.min(c.length, 40); i++) dur = Math.min(dur, c[i].t - c[i - 1].t); }
+  const piv = [...ph.map(x => ({ ...x, hi: true })), ...pl.map(x => ({ ...x, hi: false }))].sort((a, b) => a.conf - b.conf || a.i - b.i);
+  const out = [], armed = [], Z = [];
+  let k = 0, lastFlag = { 1: -99, '-1': -99 }, trend = 0, lastH = null, lastL = null;
+  const ev = (i, x) => out.push({ ...x, i, t: c[i].t, avail: c[i].t + dur });
+  const P = z => [c[z.i].t, z.p];
+
+  for (let i = 0; i < c.length; i++) {
+    const a = A[i]; if (a === null) continue;
+    // 1) add newly confirmed swings to the zigzag (alternating highs/lows)
+    while (k < piv.length && piv[k].conf <= i) {
+      const z = piv[k++], last = Z[Z.length - 1];
+      if (last && last.hi === z.hi) { if (z.hi ? z.p > last.p : z.p < last.p) Z[Z.length - 1] = z; else continue; }
+      else Z.push(z);
+      if (Z.length > 12) Z.shift();
+      const n = Z.length, tol = Math.max(o.tolAtr * a, c[i].c * 0.0012);
+      // swing structure (HH/HL vs LH/LL): a break against it = CHoCH (handled below)
+      if (z.hi) lastH = z; else lastL = z;
+      // RSI divergence between the last two swing highs / lows
+      if (n >= 3) {
+        const prev = Z[n - 3];
+        if (prev.hi === z.hi && R[z.i] !== null && R[prev.i] !== null && z.i - prev.i <= o.maxSpan) {
+          if (z.hi && z.p > prev.p && R[z.i] < R[prev.i] - o.divMinRsi) ev(i, { type: 'bearDiv', name: 'Bearish RSI divergence', dir: -1, kind: 'reversal', level: z.p, target: null, pts: [P(prev), P(z)] });
+          if (!z.hi && z.p < prev.p && R[z.i] > R[prev.i] + o.divMinRsi) ev(i, { type: 'bullDiv', name: 'Bullish RSI divergence', dir: 1, kind: 'reversal', level: z.p, target: null, pts: [P(prev), P(z)] });
+        }
+      }
+      // double top (M) / double bottom (W): X1, T, X2 with X1 ~ X2, preceded by a trend into X1
+      if (n >= 4) {
+        const [p0, x1, t, x2] = Z.slice(-4), d = z.hi ? -1 : 1;
+        const depth = d < 0 ? Math.min(x1.p, x2.p) - t.p : t.p - Math.max(x1.p, x2.p);
+        const trendIn = d < 0 ? p0.p < t.p : p0.p > t.p;
+        if (Math.abs(x1.p - x2.p) <= tol && depth >= o.minDepthAtr * a && x2.i - x1.i >= 6 && x2.i - x1.i <= o.maxSpan && trendIn) {
+          const ext = d < 0 ? Math.max(x1.p, x2.p) : Math.min(x1.p, x2.p);
+          armed.push({ type: d < 0 ? 'doubleTop' : 'doubleBottom', name: d < 0 ? 'Double top (M)' : 'Double bottom (W)', dir: d, kind: 'reversal', neck: () => t.p, inval: ext, target: t.p + d * depth, until: i + (x2.i - x1.i) + 10, pts: [P(p0), P(x1), P(t), P(x2)] });
+        }
+      }
+      // head and shoulders / inverse: S1, N1, H, N2, S2
+      if (n >= 6) {
+        const [p0, s1, n1, h, n2, s2] = Z.slice(-6), d = z.hi ? -1 : 1;
+        const headOk = d < 0 ? h.p > s1.p + 0.5 * a && h.p > s2.p + 0.5 * a : h.p < s1.p - 0.5 * a && h.p < s2.p - 0.5 * a;
+        const height = Math.abs(h.p - (n1.p + n2.p) / 2);
+        const shouldersOk = Math.abs(s1.p - s2.p) <= Math.max(1.5 * a, 0.4 * height);
+        const neckOk = Math.abs(n1.p - n2.p) <= 0.5 * height && (d < 0 ? Math.min(s1.p, s2.p) > Math.max(n1.p, n2.p) : Math.max(s1.p, s2.p) < Math.min(n1.p, n2.p));
+        const trendIn = d < 0 ? p0.p < n1.p : p0.p > n1.p;
+        if (headOk && shouldersOk && neckOk && trendIn && height >= o.minDepthAtr * a && s2.i - s1.i <= 2 * o.maxSpan) {
+          const sl = (n2.p - n1.p) / (n2.i - n1.i), neck = j => n1.p + sl * (j - n1.i);
+          armed.push({ type: d < 0 ? 'headShoulders' : 'invHeadShoulders', name: d < 0 ? 'Head and shoulders' : 'Inverse head and shoulders', dir: d, kind: 'reversal', neck, inval: s2.p, height, until: i + (s2.i - s1.i), pts: [P(p0), P(s1), P(n1), P(h), P(n2), P(s2)] });
+        }
+      }
+    }
+    const b = c[i];
+    // 2) armed M/W/H&S: confirmed on a close through the neckline, cancelled beyond the last extreme
+    for (let j = armed.length - 1; j >= 0; j--) {
+      const q = armed[j], nk = q.neck(i);
+      if (q.dir < 0 ? b.c < nk : b.c > nk) {
+        ev(i, { type: q.type, name: q.name, dir: q.dir, kind: q.kind, level: nk, target: q.target ?? nk + q.dir * q.height, pts: [...q.pts, [b.t, nk]] });
+        armed.splice(j, 1);
+      } else if ((q.dir < 0 ? b.c > q.inval : b.c < q.inval) || i > q.until) armed.splice(j, 1);
+    }
+    // 3) CHoCH: first close against the swing structure
+    if (lastH && lastL) {
+      if (trend >= 0 && b.c < lastL.p && lastL.i < i) { if (trend > 0) ev(i, { type: 'chochBear', name: 'Change of character (bearish)', dir: -1, kind: 'reversal', level: lastL.p, target: null, pts: [P(lastL), [b.t, lastL.p]] }); trend = -1; }
+      else if (trend <= 0 && b.c > lastH.p && lastH.i < i) { if (trend < 0) ev(i, { type: 'chochBull', name: 'Change of character (bullish)', dir: 1, kind: 'reversal', level: lastH.p, target: null, pts: [P(lastH), [b.t, lastH.p]] }); trend = 1; }
+    }
+    // 4) flags and pennants: impulse pole, tight counter-drift, breakout close
+    for (const d of [1, -1]) {
+      if (i - lastFlag[d] < 6) continue;
+      let hi = -Infinity, lo = Infinity;
+      for (let m = 1; m <= o.flagMax && i - m - 1 >= o.flagPoleBars; m++) {
+        const cb = c[i - m]; hi = Math.max(hi, cb.h); lo = Math.min(lo, cb.l);
+        if (m < o.flagMin) continue;
+        const e = i - m - 1, top = d > 0 ? c[e].h : c[e].l, ae = A[e]; if (ae === null) continue;
+        if (d > 0 ? hi > top + 0.1 * ae : lo < top - 0.1 * ae) continue; // flag must stay inside the pole's end
+        let base = top, bi = e;
+        for (let q = e; q >= e - o.flagPoleBars; q--) { const v = d > 0 ? c[q].l : c[q].h; if (d > 0 ? v < base : v > base) { base = v; bi = q; } }
+        const pole = d * (top - base);
+        if (pole < o.flagPoleAtr * ae || e - bi < 2) continue;
+        const retr = d > 0 ? (top - lo) / pole : (hi - top) / pole;
+        if (retr > 0.5 || hi - lo > 0.6 * pole) continue;
+        if (!(d > 0 ? b.c > hi : b.c < lo)) break; // the smallest valid flag decides
+        // shape: pennant if highs fall and lows rise, else flag
+        let sx = 0, sh = 0, slw = 0, sxx = 0; const n0 = m;
+        for (let q = 0; q < n0; q++) { const x = q - (n0 - 1) / 2, cq = c[i - n0 + q]; sx += x; sh += x * cq.h; slw += x * cq.l; sxx += x * x; }
+        const pen = sh / sxx < 0 && slw / sxx > 0;
+        const nm = (d > 0 ? 'Bull ' : 'Bear ') + (pen ? 'pennant' : 'flag');
+        ev(i, { type: (d > 0 ? 'bull' : 'bear') + (pen ? 'Pennant' : 'Flag'), name: nm, dir: d, kind: 'continuation', level: d > 0 ? hi : lo, target: b.c + d * pole, pts: [[c[bi].t, base], [c[e].t, top], [c[i - m].t, d > 0 ? hi : lo], [b.t, b.c]] });
+        lastFlag[d] = i; break;
+      }
+    }
+  }
+  return out;
+}
+
+// what the patterns say around time t (ms): recent events on the entry TF and 4H
+function patternRead(events, t, lookbackMs) {
+  const rec = events.filter(e => e.avail <= t && e.avail > t - lookbackMs);
+  const bull = rec.filter(e => e.dir > 0), bear = rec.filter(e => e.dir < 0);
+  return { rec, bull, bear };
+}
+
 function run(entry, opt = {}, htfBase = entry) {
   const o = { ...DEF, ...opt };
   const H4 = htfStructure(resample(htfBase, 4 * 36e5), o.htfPivot);
   const D1 = htfStructure(resample(htfBase, 864e5), o.htfPivot);
   const sw = pivots(entry, o.swingPivot), mi = pivots(entry, o.minorPivot);
   const A = atr(entry);
+  const barMs = entry.length > 1 ? Math.min(...entry.slice(1, 40).map((b, k) => b.t - entry[k].t)) : 36e5;
+  let PE = [];
+  if (o.patternMode && o.patternMode !== 'off') {
+    PE = [...patterns(entry, { dur: barMs }).map(e => ({ ...e, tf: 'entry' })), ...patterns(resample(htfBase, 4 * 36e5), { dur: 4 * 36e5 }).map(e => ({ ...e, tf: '4H' }))]
+      .filter(e => !e.type.startsWith('choch')).sort((a, b) => a.avail - b.avail);
+  }
   const inSession = o.sessionFn || inSessionUTC;
   const trades = [], signals = [];
   let ctx = null;
-  const F = { sweeps: 0, bos: 0, biasOk: 0, free: 0, session: 0, notBlocked: 0, retrace: 0, discount: 0, target: 0, filled: 0 };
+  const F = { sweeps: 0, bos: 0, biasOk: 0, free: 0, session: 0, notBlocked: 0, news: 0, retrace: 0, discount: 0, target: 0, pattern: 0, filled: 0 };
 
   let swH = [], swL = [], inH = [], inL = [], minH = null, minL = null, ia = 0, ib = 0, ic = 0, id = 0;
   // pending sweep per side
-  let bullSweep = null, bearSweep = null, order = null, pos = null;
+  let bullSweep = null, bearSweep = null, order = null, pos = null, brokeH = -1, brokeL = -1;
   let day = -1, week = -1, dayTrades = 0, dayLossStreak = 0, dayR = 0, weekR = 0, dayWin = false;
 
   const blocked = () => dayTrades >= o.maxTradesDay || dayLossStreak >= o.maxConsecLossesDay ||
@@ -200,14 +333,22 @@ function run(entry, opt = {}, htfBase = entry) {
     // ---- BOS after sweep -> build the setup
     const d4 = htfAt(H4, b.t), dd = htfAt(D1, b.t);
     if (!d4 || !dd || A[i] === null) continue;
-    const bias = d4.trend === dd.trend ? d4.trend : 0;
+    const bias = o.biasMode === 'h4' ? d4.trend : o.biasMode === 'd1' ? dd.trend : (d4.trend === dd.trend ? d4.trend : 0);
     ctx = { t: b.t, price: b.c, d: dd.trend, h4: d4.trend, bias, hi4: d4.hi, lo4: d4.lo, atr: A[i], bullSweep: bullSweep && { ...bullSweep }, bearSweep: bearSweep && { ...bearSweep } };
 
-    for (const dir of [1, -1]) {
+    const cand = [];
+    if (o.model === 'poi') {
+      // every break of an internal swing in either direction; the order block is the leg's origin
+      if (minH && minH.i < i - 1 && minH.i !== brokeH && b.c > minH.p) { brokeH = minH.i; let lo = Infinity, li = i; for (let j = minH.i; j <= i; j++) if (entry[j].l < lo) { lo = entry[j].l; li = j; } cand.push([1, { lowI: li, low: lo, bos: minH.p, kind: 'Structure' }]); }
+      if (minL && minL.i < i - 1 && minL.i !== brokeL && b.c < minL.p) { brokeL = minL.i; let hi = -Infinity, hj = i; for (let j = minL.i; j <= i; j++) if (entry[j].h > hi) { hi = entry[j].h; hj = j; } cand.push([-1, { highI: hj, high: hi, bos: minL.p, kind: 'Structure' }]); }
+    } else for (const dir of [1, -1]) {
       const sp = dir > 0 ? bullSweep : bearSweep;
       if (!sp || sp.bos === null) continue;
       if (!(dir > 0 ? b.c > sp.bos : b.c < sp.bos)) continue;
       if (dir > 0) bullSweep = null; else bearSweep = null;
+      cand.push([dir, sp]);
+    }
+    for (const [dir, sp] of cand) {
       F.bos++;
       if (!o._nobias && bias !== dir) continue;       // must align with D + 4H
       F.biasOk++;
@@ -217,6 +358,8 @@ function run(entry, opt = {}, htfBase = entry) {
       F.session++;
       if (blocked()) continue;
       F.notBlocked++;
+      if (o.newsFn && o.newsFn(b.t + barMs)) continue;
+      F.news++;
 
       const k = dir > 0 ? sp.lowI : sp.highI;
       const ext = dir > 0 ? sp.low : sp.high;
@@ -232,7 +375,7 @@ function run(entry, opt = {}, htfBase = entry) {
       }
       let zone = { top: ob.h, bot: ob.l }, src = 'OB';
       if (o.entryMode === 'FVG' && fvg) { zone = fvg; src = 'FVG'; }
-      const ent = (zone.top + zone.bot) / 2;
+      const ent = o.entryMode === 'edge' ? (dir > 0 ? zone.top : zone.bot) : (zone.top + zone.bot) / 2;
       let sl = ext - dir * o.slBufferAtr * A[i];
       if (dir * (ent - sl) < o.minStopAtr * A[i]) sl = ent - dir * o.minStopAtr * A[i];
       const risk = dir * (ent - sl);
@@ -256,12 +399,23 @@ function run(entry, opt = {}, htfBase = entry) {
         if (o.tpMode === 'strict') { if (rr >= o.minRR) tp = p; break; }
         if (rr >= o.minRR) { tp = p; break; }
       }
+      if (o.tpMode === 'fixed') tp = ent + dir * o.minRR * risk;
       if (tp === null) continue;
       F.target++;
+      let pat = null;
+      if (PE.length) {
+        const now = b.t + barMs, r = patternRead(PE, now, o.patternLookbackH * 36e5);
+        const nm = e => e.name + (e.tf === '4H' ? ' (4H)' : '');
+        const uniq = l => [...new Set(l.map(nm))];
+        pat = { for: uniq(dir > 0 ? r.bull : r.bear), against: uniq(dir > 0 ? r.bear : r.bull) };
+        if (o.patternMode === 'confirm' && !pat.for.length) continue;
+        if (o.patternMode === 'veto' && pat.against.length) continue;
+      }
+      F.pattern++;
       const rr = dir * (tp - ent) / risk;
       const sess = new Date(b.t).getUTCHours() < 12 ? 'London' : 'New York';
       order = { dir, entry: ent, sl, tp, risk, rr, bosI: i, bosT: b.t, src, status: 'pending', validUntil: b.t + (o.orderValidBars + 1) * (b.t - entry[i - 1].t), zoneTop: zone.top, zoneBot: zone.bot, sweepT: entry[k].t, ext, hasFvg: !!fvg, session: sess,
-        sweepKind: sp.kind, tag: `${sp.kind} sweep + BOS + ${src} 50%${fvg ? ' + FVG' : ''}` };
+        sweepKind: sp.kind, patterns: pat, tag: sp.kind === 'Structure' ? `BOS + ${src} 50%${fvg ? ' + FVG' : ''}` : `${sp.kind} sweep + BOS + ${src} 50%${fvg ? ' + FVG' : ''}` };
       signals.push(order);
     }
   }
@@ -279,6 +433,6 @@ function stats(trades) {
   return { n, winRate: wins.length / n, netR: net, avgR: net / n, pf: gl ? gw / gl : Infinity, maxDDR: dd, maxLossStreak: maxStreak };
 }
 
-const SMC = { DEF, run, stats, resample, pivots, htfStructure };
+const SMC = { DEF, PDEF, run, stats, resample, pivots, htfStructure, patterns, patternRead, rsi, atr };
 if (typeof module !== 'undefined' && module.exports) module.exports = SMC; else self.SMC = SMC;
 })();

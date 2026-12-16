@@ -1,0 +1,12 @@
+Gold 1H 2010-2014      | original:   30 trades, win 27%,   -5.4R, PF 0.76       | tweaked:  106 trades, win 32%,  -14.9R, PF 0.81
+Gold 15M 2010-2014     | original:  119 trades, win 33%,  -25.7R, PF 0.72       | tweaked:  334 trades, win 35%,  -22.1R, PF 0.91
+Gold 1H 2015-2019      | original:   27 trades, win 33%,   -3.4R, PF 0.82       | tweaked:  103 trades, win 32%,  -21.4R, PF 0.72
+Gold 15M 2015-2019     | original:  108 trades, win 33%,  -14.2R, PF 0.83       | tweaked:  376 trades, win 36%,  -29.1R, PF 0.90
+Gold 15M 2020-2025     | original:  141 trades, win 30%,  -22.0R, PF 0.78       | tweaked:  394 trades, win 31%,  -69.9R, PF 0.77
+US500 15M 2021-2026    | original:  171 trades, win 34%,  -13.9R, PF 0.89       | tweaked:  422 trades, win 36%,   17.3R, PF 1.06
+NAS100 15M 2021-2026   | original:  130 trades, win 29%,  -23.9R, PF 0.75       | tweaked:  392 trades, win 29%,  -69.1R, PF 0.77
+Deriv XAUUSD 15M       | original:   20 trades, win 30%,   -5.0R, PF 0.62       | tweaked:   64 trades, win 33%,   12.2R, PF 1.28
+Deriv US500 15M        | original:   22 trades, win 18%,   -5.1R, PF 0.72       | tweaked:   61 trades, win 34%,    0.6R, PF 1.01
+Deriv NAS100 15M       | original:   20 trades, win 15%,  -12.1R, PF 0.31       | tweaked:   54 trades, win 28%,   -9.0R, PF 0.77
+
+Totals: original -130.8R, tweaked -205.4R; tweaked positive on 3 of 10 held-out sets

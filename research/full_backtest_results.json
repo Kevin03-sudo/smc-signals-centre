@@ -1,0 +1,578 @@
+{
+ "Deriv XAUUSD 1H (1 year)": {
+  "span": "2025-12-16 -> 2026-12-16",
+  "sym": "XAUUSD",
+  "tf": "1H",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 4,
+   "winRate": 0,
+   "netR": -3.347302963441904,
+   "avgR": -0.836825740860476,
+   "pf": 0,
+   "maxDDR": 3.347302963441904,
+   "maxLossStreak": 4,
+   "fill": 0.26666666666666666,
+   "orders": 15
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 6,
+   "winRate": 0.16666666666666666,
+   "netR": -3.201517725634152,
+   "avgR": -0.5335862876056919,
+   "pf": 0.17988978799097344,
+   "maxDDR": 3.201517725634152,
+   "maxLossStreak": 3,
+   "fill": 0.21428571428571427,
+   "orders": 28
+  },
+  "Swing (Daily direction, sweep)": {
+   "n": 4,
+   "winRate": 0,
+   "netR": -3.347302963441904,
+   "avgR": -0.836825740860476,
+   "pf": 0,
+   "maxDDR": 3.347302963441904,
+   "maxLossStreak": 4,
+   "fill": 0.16666666666666666,
+   "orders": 24
+  },
+  "Advance orders (Daily+4H, BOS, OB edge)": {
+   "n": 14,
+   "winRate": 0.42857142857142855,
+   "netR": 1.2337767681416816,
+   "avgR": 0.08812691201012011,
+   "pf": 1.1519828411667374,
+   "maxDDR": 3.0794056556836553,
+   "maxLossStreak": 3,
+   "fill": 0.3111111111111111,
+   "orders": 45
+  },
+  "Original + pattern must agree": {
+   "n": 3,
+   "winRate": 0,
+   "netR": -2.32512497757921,
+   "avgR": -0.7750416591930701,
+   "pf": 0,
+   "maxDDR": 2.32512497757921,
+   "maxLossStreak": 3,
+   "fill": 0.3,
+   "orders": 10
+  }
+ },
+ "Deriv XAUUSD 15M (1 year)": {
+  "span": "2026-02-16 -> 2026-12-16",
+  "sym": "XAUUSD",
+  "tf": "15M",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 20,
+   "winRate": 0.3,
+   "netR": -5.044122146628452,
+   "avgR": -0.2522061073314226,
+   "pf": 0.6161899708758822,
+   "maxDDR": 10.67798755138375,
+   "maxLossStreak": 11,
+   "fill": 0.2597402597402597,
+   "orders": 77
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 30,
+   "winRate": 0.26666666666666666,
+   "netR": -12.344391079919864,
+   "avgR": -0.4114797026639955,
+   "pf": 0.42297293545585796,
+   "maxDDR": 13.432768510975412,
+   "maxLossStreak": 10,
+   "fill": 0.2459016393442623,
+   "orders": 122
+  },
+  "Original + pattern must agree": {
+   "n": 19,
+   "winRate": 0.2631578947368421,
+   "netR": -8.613185656923921,
+   "avgR": -0.45332556089073267,
+   "pf": 0.34461796488313534,
+   "maxDDR": 10.677987551383751,
+   "maxLossStreak": 11,
+   "fill": 0.2753623188405797,
+   "orders": 69
+  }
+ },
+ "Deriv US500 1H (1 year)": {
+  "span": "2025-12-16 -> 2026-12-16",
+  "sym": "US500",
+  "tf": "1H",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 0,
+   "fill": 0,
+   "orders": 10
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 1,
+   "winRate": 0,
+   "netR": -1.0233408556040358,
+   "avgR": -1.0233408556040358,
+   "pf": 0,
+   "maxDDR": 1.0233408556040358,
+   "maxLossStreak": 1,
+   "fill": 0.045454545454545456,
+   "orders": 22
+  },
+  "Swing (Daily direction, sweep)": {
+   "n": 2,
+   "winRate": 0,
+   "netR": -1.6115889282876854,
+   "avgR": -0.8057944641438427,
+   "pf": 0,
+   "maxDDR": 1.6115889282876854,
+   "maxLossStreak": 2,
+   "fill": 0.08333333333333333,
+   "orders": 24
+  },
+  "Advance orders (Daily+4H, BOS, OB edge)": {
+   "n": 19,
+   "winRate": 0.42105263157894735,
+   "netR": 2.017767271529225,
+   "avgR": 0.10619827744890657,
+   "pf": 1.1869824765482038,
+   "maxDDR": 4.058603753032985,
+   "maxLossStreak": 4,
+   "fill": 0.475,
+   "orders": 40
+  },
+  "Original + pattern must agree": {
+   "n": 0,
+   "fill": 0,
+   "orders": 4
+  }
+ },
+ "Deriv US500 15M (1 year)": {
+  "span": "2026-02-17 -> 2026-12-16",
+  "sym": "US500",
+  "tf": "15M",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 22,
+   "winRate": 0.18181818181818182,
+   "netR": -5.128729718509117,
+   "avgR": -0.23312407811405078,
+   "pf": 0.7155825700699127,
+   "maxDDR": 11.616973094557373,
+   "maxLossStreak": 11,
+   "fill": 0.4,
+   "orders": 55
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 36,
+   "winRate": 0.19444444444444445,
+   "netR": -10.89423422851924,
+   "avgR": -0.3026176174588678,
+   "pf": 0.633487327266628,
+   "maxDDR": 17.382477604567498,
+   "maxLossStreak": 10,
+   "fill": 0.34951456310679613,
+   "orders": 103
+  },
+  "Original + pattern must agree": {
+   "n": 16,
+   "winRate": 0.125,
+   "netR": -7.22092778346728,
+   "avgR": -0.451307986466705,
+   "pf": 0.49229113505868044,
+   "maxDDR": 10.308326802175714,
+   "maxLossStreak": 9,
+   "fill": 0.38095238095238093,
+   "orders": 42
+  }
+ },
+ "Deriv NAS100 1H (1 year)": {
+  "span": "2025-12-16 -> 2026-12-16",
+  "sym": "NAS100",
+  "tf": "1H",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 1,
+   "winRate": 0,
+   "netR": -1.0104636091012047,
+   "avgR": -1.0104636091012047,
+   "pf": 0,
+   "maxDDR": 1.0104636091012047,
+   "maxLossStreak": 1,
+   "fill": 0.06666666666666667,
+   "orders": 15
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 6,
+   "winRate": 0.16666666666666666,
+   "netR": -2.2557409867514524,
+   "avgR": -0.3759568311252421,
+   "pf": 0.5549959641492345,
+   "maxDDR": 4.040966672388357,
+   "maxLossStreak": 4,
+   "fill": 0.24,
+   "orders": 25
+  },
+  "Swing (Daily direction, sweep)": {
+   "n": 4,
+   "winRate": 0.5,
+   "netR": 1.2350693386674816,
+   "avgR": 0.3087673346668704,
+   "pf": 1.6110654150947015,
+   "maxDDR": 1.0380228915661684,
+   "maxLossStreak": 1,
+   "fill": 0.1111111111111111,
+   "orders": 36
+  },
+  "Advance orders (Daily+4H, BOS, OB edge)": {
+   "n": 10,
+   "winRate": 0.5,
+   "netR": 8.031420290738035,
+   "avgR": 0.8031420290738035,
+   "pf": 2.588092459800133,
+   "maxDDR": 2.0271641756931906,
+   "maxLossStreak": 2,
+   "fill": 0.35714285714285715,
+   "orders": 28
+  },
+  "Original + pattern must agree": {
+   "n": 1,
+   "winRate": 0,
+   "netR": -1.0104636091012047,
+   "avgR": -1.0104636091012047,
+   "pf": 0,
+   "maxDDR": 1.0104636091012047,
+   "maxLossStreak": 1,
+   "fill": 0.125,
+   "orders": 8
+  }
+ },
+ "Deriv NAS100 15M (1 year)": {
+  "span": "2026-02-17 -> 2026-12-16",
+  "sym": "NAS100",
+  "tf": "15M",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 20,
+   "winRate": 0.15,
+   "netR": -12.085196872365879,
+   "avgR": -0.604259843618294,
+   "pf": 0.3069702074682051,
+   "maxDDR": 12.419609195445844,
+   "maxLossStreak": 8,
+   "fill": 0.3333333333333333,
+   "orders": 60
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 29,
+   "winRate": 0.1724137931034483,
+   "netR": -16.296661853820588,
+   "avgR": -0.5619538570282961,
+   "pf": 0.33855326046215006,
+   "maxDDR": 18.58346719916186,
+   "maxLossStreak": 13,
+   "fill": 0.27102803738317754,
+   "orders": 107
+  },
+  "Original + pattern must agree": {
+   "n": 14,
+   "winRate": 0,
+   "netR": -14.375088555419865,
+   "avgR": -1.0267920396728474,
+   "pf": 0,
+   "maxDDR": 14.375088555419865,
+   "maxLossStreak": 14,
+   "fill": 0.2978723404255319,
+   "orders": 47
+  }
+ },
+ "Gold 1H 2020-2025": {
+  "span": "2020-01-02 -> 2025-09-30",
+  "sym": "XAUUSD",
+  "tf": "1H",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 30,
+   "winRate": 0.5,
+   "netR": 6.223984984506684,
+   "avgR": 0.20746616615022279,
+   "pf": 1.4040720862508775,
+   "maxDDR": 4.347844165782094,
+   "maxLossStreak": 3,
+   "fill": 0.2631578947368421,
+   "orders": 114
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 53,
+   "winRate": 0.39622641509433965,
+   "netR": -3.3186273584026678,
+   "avgR": -0.0626156105358994,
+   "pf": 0.893838723988217,
+   "maxDDR": 9.389725589141216,
+   "maxLossStreak": 5,
+   "fill": 0.23555555555555555,
+   "orders": 225
+  },
+  "Swing (Daily direction, sweep)": {
+   "n": 53,
+   "winRate": 0.37735849056603776,
+   "netR": -6.945530482333018,
+   "avgR": -0.13104774494967958,
+   "pf": 0.7926561066712869,
+   "maxDDR": 10.307862515717284,
+   "maxLossStreak": 5,
+   "fill": 0.2264957264957265,
+   "orders": 234
+  },
+  "Advance orders (Daily+4H, BOS, OB edge)": {
+   "n": 109,
+   "winRate": 0.3394495412844037,
+   "netR": 0.24294311519073108,
+   "avgR": 0.0022288359191810193,
+   "pf": 1.003236542919704,
+   "maxDDR": 17.276981166695453,
+   "maxLossStreak": 11,
+   "fill": 0.44129554655870445,
+   "orders": 247
+  },
+  "Original + pattern must agree": {
+   "n": 21,
+   "winRate": 0.47619047619047616,
+   "netR": 1.6441605080882602,
+   "avgR": 0.07829335752801239,
+   "pf": 1.1480305632840768,
+   "maxDDR": 3.5210785580380843,
+   "maxLossStreak": 3,
+   "fill": 0.2625,
+   "orders": 80
+  }
+ },
+ "Gold 15M 2020-2025": {
+  "span": "2020-01-02 -> 2025-09-30",
+  "sym": "XAUUSD",
+  "tf": "15M",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 141,
+   "winRate": 0.3049645390070922,
+   "netR": -22.006422228374273,
+   "avgR": -0.15607391651329272,
+   "pf": 0.7847409695006893,
+   "maxDDR": 27.122881945794102,
+   "maxLossStreak": 13,
+   "fill": 0.3019271948608137,
+   "orders": 467
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 233,
+   "winRate": 0.27896995708154504,
+   "netR": -57.560573763814496,
+   "avgR": -0.24704108911508368,
+   "pf": 0.6705437943836017,
+   "maxDDR": 57.560573763814496,
+   "maxLossStreak": 17,
+   "fill": 0.2865928659286593,
+   "orders": 813
+  },
+  "Original + pattern must agree": {
+   "n": 137,
+   "winRate": 0.30656934306569344,
+   "netR": -22.601727648272277,
+   "avgR": -0.16497611422096553,
+   "pf": 0.7741835704901341,
+   "maxDDR": 28.207603240930844,
+   "maxLossStreak": 13,
+   "fill": 0.31494252873563217,
+   "orders": 435
+  }
+ },
+ "US500 1H 2021-2026": {
+  "span": "2021-09-21 -> 2026-05-22",
+  "sym": "US500",
+  "tf": "1H",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 26,
+   "winRate": 0.3076923076923077,
+   "netR": -6.265193748077422,
+   "avgR": -0.2409689903106701,
+   "pf": 0.6511087448255897,
+   "maxDDR": 7.636529786852169,
+   "maxLossStreak": 6,
+   "fill": 0.22807017543859648,
+   "orders": 114
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 48,
+   "winRate": 0.3125,
+   "netR": -7.226900672970043,
+   "avgR": -0.15056043068687588,
+   "pf": 0.7855345820710934,
+   "maxDDR": 10.967424747328195,
+   "maxLossStreak": 6,
+   "fill": 0.2594594594594595,
+   "orders": 185
+  },
+  "Swing (Daily direction, sweep)": {
+   "n": 54,
+   "winRate": 0.2777777777777778,
+   "netR": -13.898816541359976,
+   "avgR": -0.25738549150666623,
+   "pf": 0.6485958957968023,
+   "maxDDR": 17.740636639466775,
+   "maxLossStreak": 7,
+   "fill": 0.2583732057416268,
+   "orders": 209
+  },
+  "Advance orders (Daily+4H, BOS, OB edge)": {
+   "n": 108,
+   "winRate": 0.35185185185185186,
+   "netR": 5.174169974539735,
+   "avgR": 0.04790898124573829,
+   "pf": 1.0705917722090141,
+   "maxDDR": 19.857573142954024,
+   "maxLossStreak": 12,
+   "fill": 0.432,
+   "orders": 250
+  },
+  "Original + pattern must agree": {
+   "n": 22,
+   "winRate": 0.2727272727272727,
+   "netR": -9.253242941533026,
+   "avgR": -0.4206019518878648,
+   "pf": 0.41795885131666344,
+   "maxDDR": 10.924504320405267,
+   "maxLossStreak": 7,
+   "fill": 0.25287356321839083,
+   "orders": 87
+  }
+ },
+ "US500 15M 2021-2026": {
+  "span": "2021-09-21 -> 2026-05-22",
+  "sym": "US500",
+  "tf": "15M",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 171,
+   "winRate": 0.3391812865497076,
+   "netR": -13.88806152952664,
+   "avgR": -0.08121673409079906,
+   "pf": 0.8888397928600211,
+   "maxDDR": 19.553585860074353,
+   "maxLossStreak": 10,
+   "fill": 0.3352941176470588,
+   "orders": 510
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 260,
+   "winRate": 0.3038461538461538,
+   "netR": -52.155682106582354,
+   "avgR": -0.20059877733300904,
+   "pf": 0.7370156659841265,
+   "maxDDR": 61.64633484158028,
+   "maxLossStreak": 18,
+   "fill": 0.32378580323785805,
+   "orders": 803
+  },
+  "Original + pattern must agree": {
+   "n": 147,
+   "winRate": 0.3469387755102041,
+   "netR": -3.8293988820815033,
+   "avgR": -0.02605033253116669,
+   "pf": 0.9638840848844478,
+   "maxDDR": 15.255241934232622,
+   "maxLossStreak": 10,
+   "fill": 0.3333333333333333,
+   "orders": 441
+  }
+ },
+ "NAS100 1H 2021-2026": {
+  "span": "2021-09-22 -> 2026-05-22",
+  "sym": "NAS100",
+  "tf": "1H",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 31,
+   "winRate": 0.25806451612903225,
+   "netR": -5.178590565321112,
+   "avgR": -0.16705130855874556,
+   "pf": 0.7742679461489372,
+   "maxDDR": 12.334265122445867,
+   "maxLossStreak": 12,
+   "fill": 0.2767857142857143,
+   "orders": 112
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 48,
+   "winRate": 0.20833333333333334,
+   "netR": -17.17911304461046,
+   "avgR": -0.3578981884293846,
+   "pf": 0.5521209950950952,
+   "maxDDR": 18.34754336158338,
+   "maxLossStreak": 14,
+   "fill": 0.23529411764705882,
+   "orders": 204
+  },
+  "Swing (Daily direction, sweep)": {
+   "n": 59,
+   "winRate": 0.23728813559322035,
+   "netR": -15.834979777756502,
+   "avgR": -0.2683894877585848,
+   "pf": 0.6501984216083034,
+   "maxDDR": 23.428623972173217,
+   "maxLossStreak": 9,
+   "fill": 0.27699530516431925,
+   "orders": 213
+  },
+  "Advance orders (Daily+4H, BOS, OB edge)": {
+   "n": 103,
+   "winRate": 0.36893203883495146,
+   "netR": 3.739126692540373,
+   "avgR": 0.036302200898450224,
+   "pf": 1.0565933044933908,
+   "maxDDR": 15.001633236002693,
+   "maxLossStreak": 8,
+   "fill": 0.40711462450592883,
+   "orders": 253
+  },
+  "Original + pattern must agree": {
+   "n": 22,
+   "winRate": 0.18181818181818182,
+   "netR": -9.191626246287745,
+   "avgR": -0.41780119301307933,
+   "pf": 0.4848014494892494,
+   "maxDDR": 10.301399634638537,
+   "maxLossStreak": 10,
+   "fill": 0.28205128205128205,
+   "orders": 78
+  }
+ },
+ "NAS100 15M 2021-2026": {
+  "span": "2021-09-22 -> 2026-05-22",
+  "sym": "NAS100",
+  "tf": "15M",
+  "Original plan (Daily+4H, sweep)": {
+   "n": 130,
+   "winRate": 0.2923076923076923,
+   "netR": -23.933130804632142,
+   "avgR": -0.18410100618947803,
+   "pf": 0.7517623230225682,
+   "maxDDR": 29.226147005604744,
+   "maxLossStreak": 13,
+   "fill": 0.29017857142857145,
+   "orders": 448
+  },
+  "Intraday (4H direction, sweep)": {
+   "n": 249,
+   "winRate": 0.2931726907630522,
+   "netR": -48.12571656252502,
+   "avgR": -0.1932759701306226,
+   "pf": 0.7382858278173887,
+   "maxDDR": 57.98852177084432,
+   "maxLossStreak": 17,
+   "fill": 0.3132075471698113,
+   "orders": 795
+  },
+  "Original + pattern must agree": {
+   "n": 111,
+   "winRate": 0.3063063063063063,
+   "netR": -11.387190716571768,
+   "avgR": -0.1025873037528988,
+   "pf": 0.8582340136108405,
+   "maxDDR": 19.832663476843674,
+   "maxLossStreak": 12,
+   "fill": 0.2810126582278481,
+   "orders": 395
+  }
+ }
+}

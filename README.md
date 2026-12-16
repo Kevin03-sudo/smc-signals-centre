@@ -1,52 +1,70 @@
 # SMC Signals Centre
 
-Kev's SMC trading plan turned into three working parts:
+A free website that scans **gold (XAUUSD), US 500 and NASDAQ 100** with live prices, applies your Smart Money Concepts plan, and shows each signal as a ready-to-place order: **entry, stop loss, take profit, lot size, and risk/profit in rand**. A second page logs the trades you take.
 
-| Part | What it does | Where |
-|---|---|---|
-| **TradingView strategy** | Scans XAUUSD / US500 / NAS100 on 15M or 1H, draws sweeps, BOS, order blocks and levels, sends phone alerts, and backtests the plan in Strategy Tester | `tradingview/SMC_Signals_Centre.pine` |
-| **Signals Centre website** | Scans live market data (Deriv by default, no account or key needed; OANDA optional) for gold, US500 and NAS100 with the plan's rules and shows signals with entry, SL, TP and lot size. Also has the "can I trade?" desk, signal checker, journal and weekly review | `index.html` + `engine.js` (GitHub Pages) |
-| **Claude artifact version** | Same desk/journal without live scanning, synced through Claude | `app/index.html` |
-| **Research engine** | The same rules in JavaScript; the website runs this exact file | `engine.js`, `research/*.js` |
+Live site: https://kevin03-sudo.github.io/smc-signals-centre/
 
-## Daily workflow
-1. **Before London (07:00 UK):** open the app → *Today*. Set the bias board (Daily + 4H for each instrument), add red-folder USD news, tick the checklist.
-2. **TradingView alert arrives** → copy the alert text → app → *Check a signal* → *Fill from alert*. Confirm on the chart. The app checks every rule and gives the lot size.
-3. **Take it only if it says "Take it".** Place the limit order with SL and TP at your broker, then *Log trade as taken*.
-4. **When it closes:** *Journal* → close the trade, note emotion, mistakes and a screenshot.
-5. **Weekend:** *Review* tab → write the weekend review.
+## What you see
+- **Signals**
+  - One card per market, with a live price that updates every second.
+  - The Daily and 4H trend, and any signal with entry, stop loss and take profit.
+  - What chart patterns say, and a reversal warning when patterns point against the trend.
+  - Upcoming **high-impact US news** only, with why each event matters and a link to the source.
+- **My trades**
+  - Tap *I took this trade* on a signal, then *TP hit*, *SL hit* or the price you closed at.
+  - Shows your balance in rand, this week's result, win rate, and the plan's daily limits: 5 trades, 3 losses in a row, 3% a day, 5% a week.
+- **Settings (⚙)**
+  - Your balance in rand and risk %.
+  - The dollar-to-rand rate, automatic or typed in.
+  - Which signals to show (your plan, or intraday + swing), advance orders, and the news pause.
+- **How it works (?)**: the rules in plain words and the full backtest table.
 
-## TradingView setup
-1. Pine Editor → paste `SMC_Signals_Centre.pine` → *Add to chart*. If you see a compile error, send me the line number and message.
-2. Chart: your broker's symbol (e.g. `OANDA:XAUUSD`, `OANDA:SPX500USD`, `OANDA:NAS100USD`), 15-minute.
-3. Inputs: *Account balance used for risk* = 5053, and check *Units per 1.0 lot*.
-4. Alert: Condition *SMC Signals Centre* → *alert() function calls only* → Notify in app. One alert per instrument.
-5. **Backtest before trading it live:** open *Strategy Tester* on each instrument. Look at net profit, profit factor, max drawdown and number of trades. Fewer than ~50 trades is not enough to trust.
+## The rules (engine.js)
+- **Direction:** Daily and 4H structure must agree (higher highs and higher lows, or lower highs and lower lows).
+  - Optional intraday: the 4H trend alone decides, with 1H or 15M entries.
+  - Optional swing: the Daily trend alone decides, with 1H entries.
+- **Setup:** a liquidity or inducement sweep, then a break of structure on a candle close.
+- **Entry:** a limit order at 50% of the order block.
+  - Optional advance orders: placed right after any break of structure, at the edge of the order block.
+- **Stop loss:** beyond the sweep, at least 1 ATR away.
+- **Take profit:** the next untouched liquidity paying at least 2R.
+- **Trade management:** half off at 2R and stop moved to entry. Exit if structure breaks the other way. Flat before the weekend.
+- **When:** London and New York sessions only, with no new setups 30 minutes before high-impact US news.
+- **Chart patterns:** head and shoulders (and inverse), double top (M), double bottom (W), bull and bear flags and pennants, RSI divergence and change of character, on 1H and 4H. They are shown on every signal and can optionally be used as a filter.
 
-## Live signals on the website
-1. Open the website and go to **Live signals**. It connects to Deriv's free public price feed by itself: no account, no key.
-2. It checks gold, US500 and NAS100 every minute (1H by default; 15M can be chosen) and shows any setup with entry, SL, TP, R:R and lot size.
-3. Turn on **Alerts** to get a sound and a browser notification when a new setup appears.
-4. Before you place an order, check the levels on your broker's own chart. Deriv's prices can be slightly different from your broker's, especially on the US500 and NAS100 indices.
+## Backtest results (honest summary)
+`node research/full_backtest.js` runs every style on every data set, with spreads included. The full output is in `research/full_backtest_output.txt`.
 
-Optional: if you have an OANDA account, choose OANDA under **Change data source** and paste its API token.
+**Data sets:**
+- **Deriv:** 1 year of 1H and 15M candles. That's as far back as Deriv's free feed goes.
+- **Gold:** 2020–2025.
+- **US 500 and NASDAQ 100:** 2021–2026, built from Dukascopy tick data.
 
-An OANDA token, if you use one, is stored only in your browser and sent only to OANDA. The journal on the website is saved in that browser: use *Plan and settings → Back up* to move it between devices.
+**Results:**
 
-## Gold backtest (XAUUSD, public history 2012 to Sep 2025, $0.30 spread)
-| Test | Trades | Win rate | Net | Profit factor |
-|---|---|---|---|---|
-| 15M entries, 2020–2025 | 140 | 28% | −35.9R | 0.66 |
-| 1H entries, 2020–2025 | 25 | 52% | +5.2R | 1.43 |
-| 1H entries, 2012–2019 (unseen) | 45 | 29% | −7.9R | 0.76 |
+| Style (all markets combined) | Orders filled | Winners | Result |
+|---|---|---|---|
+| Your plan (Daily+4H agree) | 30% | 31% | −91.7R over 596 trades |
+| Intraday (4H direction) | 29% | 29% | −231.6R over 999 trades |
+| Swing (Daily direction) | 24% | 29% | −40.4R over 176 trades |
+| Advance orders (BOS, OB edge)* | 42% | 36% | +20.4R over 363 trades |
+| Your plan + pattern must agree | 30% | 30% | −88.2R over 513 trades |
 
-Verdict: coded as fixed rules, the plan has **no proven edge** on gold. 15M lost clearly. 1H is roughly breakeven over 70 trades. The website defaults to 1H. Forward-test on demo for 20+ trades before risking real money. Run it again with `node research/gold_backtest.js <XAU_15m.jsonl> <XAU_1h.jsonl>` (data: huggingface.co/datasets/ZombitX64/xauusd-gold-price-historical-data-2004-2025).
+\* The advance-order settings were chosen with these same 1H tests. On data they were not chosen on (gold 2010–2019 and all 15M data, `research/holdout.js`), they lost money on 7 of 10 tests. So this is **not** a proven edge.
 
-## Research so far (EUR/USD sanity check)
-- The engine is built and runs without errors. Every rule in the plan is coded: D+4H bias, liquidity/inducement sweep, BOS on close, OB/FVG 50% entry, minimum 2R to the next liquidity, kill zones, 5 trades a day, 3 losses in a row, -3% day, -5% week.
-- The only free intraday history available here was **EUR/USD** (Oct–Dec 2026 on 15M, May–Dec 2026 on 1H). Over that period the strict plan produced **only 2–5 filled trades**. That proves the plan is very selective, but **it is far too few to say whether it makes money**. No settings were tuned on it, to avoid fitting noise.
-- A filter breakdown on 52 days of EUR/USD 15M: 1,041 sweeps → 148 BOS → 60 aligned with D+4H → 20 in a kill zone → 13 with a 2R target → 5 filled. Expect roughly **1–3 A+ setups per instrument per week**. That matches your "be patient" rule.
-- One fix came out of testing: stops are kept at least 1× ATR away. Stops right at the sweep wick came out at 2–6 pips and are too easily wicked out by noise or the spread.
-- **Real validation needs gold/index data:** run the TradingView Strategy Tester (step 5 above) or give a free Twelve Data API key and the engine can be run on 1–2 years of XAU/USD.
+**Bottom line:**
+- No version is reliably profitable.
+- Your original plan on the 1H chart loses the least, and gold 1H 2020–2025 (+6.2R) is its best result.
+- No order type comes close to a 95% fill rate. About 3 to 4 in 10 limit orders get filled.
+- Trade it on demo, log every trade, and judge it by your own numbers after 20+ trades.
 
-Nothing here guarantees profit. Use the backtest plus 20+ demo or small-size trades logged in the journal before you trust it with full risk.
+## Data sources
+- **Prices:** Deriv's public WebSocket feed (`wss://api.derivws.com/trading/v1/options/ws/public`). No account or key needed, with live ticks. OANDA is optional (Settings → Advanced).
+- **News:** `news.json`, refreshed every 4 hours by `.github/workflows/news.yml` from Forex Factory's weekly calendar. It keeps high-impact USD events only.
+- **USD/ZAR:** open.er-api.com (Rates By Exchange Rate API), updated daily, or typed in by hand.
+- **Your trades:** stored only in your browser. Use Settings → *Back up my trades* to move them.
+
+## Files
+- `index.html` + `engine.js`: the website (GitHub Pages, branch `main`, folder `/`).
+- `research/`: backtests (`full_backtest.js`, `holdout.js`, `tweak_grid.js`, `pattern_study.js`). Data files are not in the repo; `research/data.js` says where they go.
+- `tradingview/SMC_Signals_Centre.pine`: a TradingView version of the original rules with alerts.

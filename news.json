@@ -1,0 +1,38 @@
+{
+ "updated": "2026-12-16T19:34:56+00:00",
+ "source": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+ "events": [
+  {
+   "title": "Core PPI m/m",
+   "country": "USD",
+   "date": "2026-12-15T08:30:00-05:00",
+   "impact": "High",
+   "forecast": "0.2%",
+   "previous": "0.3%"
+  },
+  {
+   "title": "PPI m/m",
+   "country": "USD",
+   "date": "2026-12-15T08:30:00-05:00",
+   "impact": "High",
+   "forecast": "-0.1%",
+   "previous": "0.3%"
+  },
+  {
+   "title": "Core Retail Sales m/m",
+   "country": "USD",
+   "date": "2026-12-16T08:30:00-05:00",
+   "impact": "High",
+   "forecast": "-0.1%",
+   "previous": "0.6%"
+  },
+  {
+   "title": "Retail Sales m/m",
+   "country": "USD",
+   "date": "2026-12-16T08:30:00-05:00",
+   "impact": "High",
+   "forecast": "0.0%",
+   "previous": "0.2%"
+  }
+ ]
+}

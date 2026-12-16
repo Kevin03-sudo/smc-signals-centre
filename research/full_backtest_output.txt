@@ -1,0 +1,72 @@
+
+=== Deriv XAUUSD 1H (1 year)  (2025-12-16 -> 2026-12-16, spread 0.3)
+Original plan (Daily+4H, sweep)        4 | fill  27% | win   0% |   -3.3R | PF 0.00 | DD  3.3R
+Intraday (4H direction, sweep)         6 | fill  21% | win  17% |   -3.2R | PF 0.18 | DD  3.2R
+Swing (Daily direction, sweep)         4 | fill  17% | win   0% |   -3.3R | PF 0.00 | DD  3.3R
+Advance orders (Daily+4H, BOS, OB edge)  14 | fill  31% | win  43% |    1.2R | PF 1.15 | DD  3.1R
+Original + pattern must agree          3 | fill  30% | win   0% |   -2.3R | PF 0.00 | DD  2.3R
+
+=== Deriv XAUUSD 15M (1 year)  (2026-02-16 -> 2026-12-16, spread 0.3)
+Original plan (Daily+4H, sweep)       20 | fill  26% | win  30% |   -5.0R | PF 0.62 | DD 10.7R
+Intraday (4H direction, sweep)        30 | fill  25% | win  27% |  -12.3R | PF 0.42 | DD 13.4R
+Original + pattern must agree         19 | fill  28% | win  26% |   -8.6R | PF 0.34 | DD 10.7R
+
+=== Deriv US500 1H (1 year)  (2025-12-16 -> 2026-12-16, spread 0.5)
+Original plan (Daily+4H, sweep)        0 trades
+Intraday (4H direction, sweep)         1 | fill   5% | win   0% |   -1.0R | PF 0.00 | DD  1.0R
+Swing (Daily direction, sweep)         2 | fill   8% | win   0% |   -1.6R | PF 0.00 | DD  1.6R
+Advance orders (Daily+4H, BOS, OB edge)  19 | fill  48% | win  42% |    2.0R | PF 1.19 | DD  4.1R
+Original + pattern must agree          0 trades
+
+=== Deriv US500 15M (1 year)  (2026-02-17 -> 2026-12-16, spread 0.5)
+Original plan (Daily+4H, sweep)       22 | fill  40% | win  18% |   -5.1R | PF 0.72 | DD 11.6R
+Intraday (4H direction, sweep)        36 | fill  35% | win  19% |  -10.9R | PF 0.63 | DD 17.4R
+Original + pattern must agree         16 | fill  38% | win  13% |   -7.2R | PF 0.49 | DD 10.3R
+
+=== Deriv NAS100 1H (1 year)  (2025-12-16 -> 2026-12-16, spread 1.5)
+Original plan (Daily+4H, sweep)        1 | fill   7% | win   0% |   -1.0R | PF 0.00 | DD  1.0R
+Intraday (4H direction, sweep)         6 | fill  24% | win  17% |   -2.3R | PF 0.55 | DD  4.0R
+Swing (Daily direction, sweep)         4 | fill  11% | win  50% |    1.2R | PF 1.61 | DD  1.0R
+Advance orders (Daily+4H, BOS, OB edge)  10 | fill  36% | win  50% |    8.0R | PF 2.59 | DD  2.0R
+Original + pattern must agree          1 | fill  13% | win   0% |   -1.0R | PF 0.00 | DD  1.0R
+
+=== Deriv NAS100 15M (1 year)  (2026-02-17 -> 2026-12-16, spread 1.5)
+Original plan (Daily+4H, sweep)       20 | fill  33% | win  15% |  -12.1R | PF 0.31 | DD 12.4R
+Intraday (4H direction, sweep)        29 | fill  27% | win  17% |  -16.3R | PF 0.34 | DD 18.6R
+Original + pattern must agree         14 | fill  30% | win   0% |  -14.4R | PF 0.00 | DD 14.4R
+
+=== Gold 1H 2020-2025  (2020-01-02 -> 2025-09-30, spread 0.3)
+Original plan (Daily+4H, sweep)       30 | fill  26% | win  50% |    6.2R | PF 1.40 | DD  4.3R
+Intraday (4H direction, sweep)        53 | fill  24% | win  40% |   -3.3R | PF 0.89 | DD  9.4R
+Swing (Daily direction, sweep)        53 | fill  23% | win  38% |   -6.9R | PF 0.79 | DD 10.3R
+Advance orders (Daily+4H, BOS, OB edge) 109 | fill  44% | win  34% |    0.2R | PF 1.00 | DD 17.3R
+Original + pattern must agree         21 | fill  26% | win  48% |    1.6R | PF 1.15 | DD  3.5R
+
+=== Gold 15M 2020-2025  (2020-01-02 -> 2025-09-30, spread 0.3)
+Original plan (Daily+4H, sweep)      141 | fill  30% | win  30% |  -22.0R | PF 0.78 | DD 27.1R
+Intraday (4H direction, sweep)       233 | fill  29% | win  28% |  -57.6R | PF 0.67 | DD 57.6R
+Original + pattern must agree        137 | fill  31% | win  31% |  -22.6R | PF 0.77 | DD 28.2R
+
+=== US500 1H 2021-2026  (2021-09-21 -> 2026-05-22, spread 0.5)
+Original plan (Daily+4H, sweep)       26 | fill  23% | win  31% |   -6.3R | PF 0.65 | DD  7.6R
+Intraday (4H direction, sweep)        48 | fill  26% | win  31% |   -7.2R | PF 0.79 | DD 11.0R
+Swing (Daily direction, sweep)        54 | fill  26% | win  28% |  -13.9R | PF 0.65 | DD 17.7R
+Advance orders (Daily+4H, BOS, OB edge) 108 | fill  43% | win  35% |    5.2R | PF 1.07 | DD 19.9R
+Original + pattern must agree         22 | fill  25% | win  27% |   -9.3R | PF 0.42 | DD 10.9R
+
+=== US500 15M 2021-2026  (2021-09-21 -> 2026-05-22, spread 0.5)
+Original plan (Daily+4H, sweep)      171 | fill  34% | win  34% |  -13.9R | PF 0.89 | DD 19.6R
+Intraday (4H direction, sweep)       260 | fill  32% | win  30% |  -52.2R | PF 0.74 | DD 61.6R
+Original + pattern must agree        147 | fill  33% | win  35% |   -3.8R | PF 0.96 | DD 15.3R
+
+=== NAS100 1H 2021-2026  (2021-09-22 -> 2026-05-22, spread 1.5)
+Original plan (Daily+4H, sweep)       31 | fill  28% | win  26% |   -5.2R | PF 0.77 | DD 12.3R
+Intraday (4H direction, sweep)        48 | fill  24% | win  21% |  -17.2R | PF 0.55 | DD 18.3R
+Swing (Daily direction, sweep)        59 | fill  28% | win  24% |  -15.8R | PF 0.65 | DD 23.4R
+Advance orders (Daily+4H, BOS, OB edge) 103 | fill  41% | win  37% |    3.7R | PF 1.06 | DD 15.0R
+Original + pattern must agree         22 | fill  28% | win  18% |   -9.2R | PF 0.48 | DD 10.3R
+
+=== NAS100 15M 2021-2026  (2021-09-22 -> 2026-05-22, spread 1.5)
+Original plan (Daily+4H, sweep)      130 | fill  29% | win  29% |  -23.9R | PF 0.75 | DD 29.2R
+Intraday (4H direction, sweep)       249 | fill  31% | win  29% |  -48.1R | PF 0.74 | DD 58.0R
+Original + pattern must agree        111 | fill  28% | win  31% |  -11.4R | PF 0.86 | DD 19.8R
