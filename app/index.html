@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c211c">
+<meta name="theme-color" content="#07140f">
 <title>SMC Signals Centre</title>
 <meta name="claude:search" content="A personal trading desk for Smart Money Concepts trading on gold, US500 and NAS100. It shows whether the trading plan allows a trade right now, checks each signal against the plan's rules, sizes the position for 1% risk, and keeps a trade journal with weekly review statistics. Looks like a premium dark trading terminal in deep green with ivory type, a large status readout and a session timeline; also called a trading journal, risk manager or signal checklist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -126,6 +126,48 @@ details{border-top:1px solid var(--rule);padding:12px 0}summary{cursor:pointer;f
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#0c211c;padding:12px 20px;border-radius:999px;font-weight:600;display:none;z-index:9;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.strip{grid-template-columns:7em minmax(0,1fr) auto;padding:12px 18px}.card,.panel{padding:18px;border-radius:18px}.readout{padding:22px}.bars .row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 8.5em}}
+
+/* ===== glass layer ===== */
+:root{--bg:#07140f;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.085);--edge:rgba(255,255,255,.13);--rule:rgba(255,255,255,.09);--card:var(--glass);--panel:rgba(255,255,255,.05);--panel2:rgba(255,255,255,.07)}
+body{background:#07140f}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(60vmax 45vmax at 8% 0%,rgba(52,170,135,.38),transparent 60%),
+ radial-gradient(50vmax 40vmax at 100% 8%,rgba(233,216,166,.16),transparent 60%),
+ radial-gradient(60vmax 50vmax at 80% 100%,rgba(38,112,150,.30),transparent 60%),
+ radial-gradient(40vmax 40vmax at 0% 100%,rgba(20,90,70,.35),transparent 60%),#07140f}
+.glass,.hero,.card,.panel,.tr,header{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:0 18px 50px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.09)}
+header{border-width:0 0 1px;border-radius:0;position:sticky;top:0;z-index:5;background:rgba(7,20,15,.55)}
+.top{padding-top:16px}.top .t h1{font-size:clamp(28px,3.6vw,38px)}.top p{font-size:14px}
+nav{margin-top:12px;padding-bottom:12px}
+nav a[aria-current=page]{background:rgba(255,255,255,.92);color:#07140f}
+.hero{border-radius:24px}
+.readout,.readout[data-s=stop]{background:transparent}
+.word{gap:0;line-height:1;padding-bottom:.16em}.word::after{display:none}
+.readout .why{margin-top:4px}
+.statusdot{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.statusdot::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.readout[data-s=ready] .statusdot{color:var(--slate)}.readout[data-s=wait] .statusdot{color:var(--gold)}.readout[data-s=stop] .statusdot{color:var(--red)}
+.timeline{padding-top:26px}
+.tl{overflow:visible;background:rgba(255,255,255,.06);border:1px solid var(--edge)}
+.tl span{border-radius:10px;text-overflow:ellipsis}
+.tl span.kz{top:3px;bottom:3px}
+.tl .now{top:-8px;bottom:-8px;width:2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px rgba(7,20,15,.7);z-index:2;overflow:visible}
+.tl .now::before{content:"now";position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--ink);font-weight:600}
+.kpis div,.lot div,.lv div,.card .kpis div,.panel .kpis div{background:rgba(255,255,255,.05);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.lot div:first-child{background:rgba(233,216,166,.92);border-color:transparent}
+input,select,textarea{background:rgba(0,0,0,.28);border-color:var(--edge)}
+.seg{background:rgba(0,0,0,.25);border-color:var(--edge)}
+button.ghost{background:rgba(255,255,255,.04);border-color:var(--edge)}
+.note{background:rgba(255,255,255,.06)}
+.tag,.chip{background:rgba(255,255,255,.08)}
+.mini{background:rgba(0,0,0,.22);border-color:var(--edge)}
+.tr{border-radius:18px}.panel,.card{border-radius:22px}
+.lv b{font-size:16px;line-height:1.25;display:block}
+.sigc .hd h3{font-size:20px}
+#sync{background:rgba(255,255,255,.05);border-color:var(--edge)}
+.panel[style*="sticky"]{top:150px}
+@media(max-width:820px){header{position:static}.panel[style*="sticky"]{position:static!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.hero,.card,.panel,.tr,header{background:rgba(16,40,34,.92)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -150,7 +192,7 @@ details{border-top:1px solid var(--rule);padding:12px 0}summary{cursor:pointer;f
 <section id="v-desk">
   <div class="hero">
     <div class="readout" id="readout" data-s="wait">
-      <div class="small">Can I trade right now?</div>
+      <div class="statusdot" id="sdot">Can I trade right now?</div>
       <div class="word" id="word">Wait</div>
       <p class="why" id="why">Loading your plan</p>
       <div class="clock" id="clock"></div>
