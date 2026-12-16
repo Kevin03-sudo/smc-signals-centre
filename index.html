@@ -255,7 +255,7 @@ legend{padding:0 6px;font-weight:700;font-size:14px;color:var(--gold)}
       </fieldset>
       <fieldset><legend>Signals</legend>
         <div class="f" style="grid-template-columns:minmax(0,1fr)">
-          <div><label for="st-style">Which signals<span class="hint">TGK is your main strategy. The older versions are kept for comparison.</span></label><select id="st-style"><option value="tgk">TGK (your videos): Daily direction, 4H pro/counter, POI entries</option><option value="plan">Older plan: sweep + BOS, Daily and 4H agree</option><option value="all">Intraday + swing: 4H direction (1H and 15M entries) and Daily direction (1H entries)</option></select></div>
+          <div><label for="st-style">Which signals<span class="hint">Your strategy is the main one. The older versions are kept for comparison.</span></label><select id="st-style"><option value="tgk">Your strategy: Daily direction, 4H pro/counter, POI entries</option><option value="plan">Older plan: sweep + BOS, Daily and 4H agree</option><option value="all">Intraday + swing: 4H direction (1H and 15M entries) and Daily direction (1H entries)</option></select></div>
           <div><label for="st-swing">Daily trend swing<span class="hint">The only version that made money on every long test, including years and markets it was not tuned on. Small edge: about +1 to +2R a year per market. A market order each weekday morning when Daily and 4H agree.</span></label><select id="st-swing"><option value="1">On (recommended)</option><option value="0">Off</option></select></div>
           <div><label for="st-adv">Advance orders<span class="hint">Limit orders you can set as soon as structure breaks, before a sweep. Filled more often in testing but were not reliably profitable.</span></label><select id="st-adv"><option value="0">Off</option><option value="1">Show them too</option></select></div>
           <div><label for="st-pat">Chart patterns<span class="hint">Patterns are shown as support. Filtering by them did not improve results in 21 years of tests.</span></label><select id="st-pat"><option value="tag">Show them on each signal</option><option value="confirm">Only show signals a pattern agrees with</option><option value="veto">Hide signals a pattern disagrees with</option></select></div>
@@ -289,8 +289,8 @@ legend{padding:0 6px;font-weight:700;font-size:14px;color:var(--gold)}
 <dialog id="helpDlg" aria-labelledby="helpTitle">
   <div class="dh"><h3 id="helpTitle">How the signals work</h3><button type="button" class="ghost icon" data-close aria-label="Close">✕</button></div>
   <div class="db about">
-    <div><h4>TGK signals (the default)</h4>
-    <p>The signals follow your TGK videos (Parts 1 to 3.3), in their order. Every rule, with the video and minute it comes from, is in research/tgk/TGK_RULES.md.</p>
+    <div><h4>Your strategy (the default)</h4>
+    <p>The signals follow your strategy videos (Parts 1 to 3.3), in their order. Every rule is written down with the video and minute it comes from.</p>
     <ol>
       <li><b>Direction:</b> the Daily trend decides buys or sells. The 4H is either with it (pro-trend) or in its counter.</li>
       <li><b>Price first:</b> before any point of interest, the scanner finds where buyers (or sellers) last found value. Points of interest before that price are void.</li>
@@ -301,7 +301,7 @@ legend{padding:0 6px;font-weight:700;font-size:14px;color:var(--gold)}
       <li><b>Sweeps</b> (direct, indirect and takeout), <b>flag sweeps</b> on the 1H and 4H, <b>re-entries</b> when a point of interest is swept, and <b>non-standard</b> fast moves follow the videos too.</li>
       <li><b>Exits:</b> Parts 1-3 don't cover stop loss, take profit or size (that is probably Part 4). Until then your plan is used: 1% risk, at least 2R, take profit at the next opposite zone. A small-counter trade is closed as soon as a medium counter starts.</li>
     </ol>
-    <p><b>Tested honestly (Dec 2026):</b> about breakeven to slightly negative on 21 years of gold and on US 500 and NASDAQ 100 2021-2026, after spread. It was positive on the last year of Deriv US 500 and NASDAQ 100, but that sample is small. Entries at the video's points of interest did better than random entries in the same zone on 3 of the 4 long tests. Each card shows the tested numbers for its own kind of signal. Details: research/tgk_test_output.txt and research/tgk_ablation_output.txt.</p></div>
+    <p><b>Tested honestly (Dec 2026):</b> about breakeven to slightly negative on 21 years of gold and on US 500 and NASDAQ 100 2021-2026, after spread. It was positive on the last year of Deriv US 500 and NASDAQ 100, but that sample is small. Entries at the video's points of interest did better than random entries in the same zone on 3 of the 4 long tests. Each card shows the tested numbers for its own kind of signal.</p></div>
     <div><h4>The older plan scanner (Settings → Which signals)</h4>
     <p>Every minute it reads live prices for gold, US 500 and NASDAQ 100 and applies your plan:</p>
     <ol>
@@ -498,7 +498,7 @@ function configs() {
   return c;
 }
 const tfs = () => [...new Set(configs().map(c => c.tf))];
-const tfName = tf => tf === 'H1' ? '1H' : tf === 'swing' ? 'Daily swing' : tf === 'tgk' ? 'TGK' : '15M';
+const tfName = tf => tf === 'H1' ? '1H' : tf === 'swing' ? 'Daily swing' : tf === 'tgk' ? 'Strategy' : '15M';
 function onTick(dv, q) {
   const sym = SYMS.find(k => INST[k].dv === dv); if (!sym || !isFinite(q)) return;
   const m = market[sym] ||= {res: {}}; const prev = m.live ?? m.price; m.live = q;
@@ -604,7 +604,7 @@ function liveAlerts() {
     <div class="big">${s.dir > 0 ? 'BUY' : 'SELL'} ${NAME[sym]} at market <span data-px="${sym}">${pf(sym, px)}</span></div>
     <div class="lv"><span>Stop loss <b class="bad">${pf(sym, s.sl)}</b></span><span>Take profit <b class="ok">${pf(sym, s.tp)}</b></span><span>Lots <b>${lots ? lots.toFixed(2) : 'too small'}</b></span></div>
     ${lots ? '' : `<p class="warnc" style="margin:0">${esc(minLotNote(sym, px, s.sl))}</p>`}
-    <p class="small" style="margin:0">${s.swing ? 'Daily trend swing.' : s.market ? `TGK ${TGK_KIND[s.kind] || 'entry'}: enter at market.` : 'Limit order already set? It has filled.'} <b class="warnc">${esc(expiryLine(sym, key, s))}</b></p>
+    <p class="small" style="margin:0">${s.swing ? 'Daily trend swing.' : s.market ? `${(TGK_KIND[s.kind] || 'entry').replace(/^./, c => c.toUpperCase())}: enter at market.` : 'Limit order already set? It has filled.'} <b class="warnc">${esc(expiryLine(sym, key, s))}</b></p>
     <div class="row">${took ? '<span class="chip bull">✓ Logged in My trades</span>' : `<button type="button" class="green" data-take="${sym}|${key}|mkt">I took this trade</button>`}<button type="button" class="ghost sm" data-copy="${sym}|${key}|mkt">Copy levels</button></div></div>`; }).join('');
   for (const o of L) { const id = sigId(o.sym, o.key, o.s); if (liveSeen.has(id)) continue; liveSeen.add(id);
     const title = `ENTER NOW: ${o.s.dir > 0 ? 'BUY' : 'SELL'} ${NAME[o.sym]}`, body = `At market ~${pf(o.sym, priceOf(o.sym))} · SL ${pf(o.sym, o.s.sl)} · TP ${pf(o.sym, o.s.tp)}`;
@@ -821,7 +821,7 @@ function orderBlock(sym, o, bias, taken) {
   const tm = o.swing ? ['Close by', s.validUntil] : s.status === 'pending' ? ['Cancel if not filled by', s.validUntil] : ['Filled', s.fillT];
   const todo = o.st === 'live' ? `<b class="warnc">${esc(expiryLine(sym, o.key, s))}</b>` : `Set a limit order at ${pf(sym, s.entry)}. It fills by itself if price comes back.`;
   return `<div class="sig" style="gap:10px">
-    <div class="row between"><div class="state ${s.dir > 0 ? 'buy' : 'sell'}">${s.dir > 0 ? 'BUY' : 'SELL'} <span style="font-size:17px">${o.st === 'live' ? '<span class="nowtag">ENTER NOW</span>' : 'limit order'}</span></div><span class="chip">${o.swing ? 'Daily trend swing' : o.tgk ? 'TGK · ' + TGK_KIND[s.kind] : tfName(o.tf) + (o.adv ? ' · advance order' : '')}</span></div>
+    <div class="row between"><div class="state ${s.dir > 0 ? 'buy' : 'sell'}">${s.dir > 0 ? 'BUY' : 'SELL'} <span style="font-size:17px">${o.st === 'live' ? '<span class="nowtag">ENTER NOW</span>' : 'limit order'}</span></div><span class="chip">${o.swing ? 'Daily trend swing' : o.tgk ? TGK_KIND[s.kind].replace(/^./, c => c.toUpperCase()) : tfName(o.tf) + (o.adv ? ' · advance order' : '')}</span></div>
     <div class="levels">
       <div class="e"><span>Entry</span><b>${pf(sym, s.entry)}</b><small>${o.st === 'live' ? 'at market' : 'limit order'}</small></div>
       <div class="s"><span>Stop loss</span><b>${pf(sym, s.sl)}</b><small>${lots ? '−' + rand(moneyAt(sym, lots, risk)) : ''}</small></div>
