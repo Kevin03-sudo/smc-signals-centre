@@ -24,7 +24,7 @@ Live site: https://kevin03-sudo.github.io/smc-signals-centre/
 - **How it works** (question-mark icon): the rules in plain words and the full backtest table.
 
 ## Design (Dec 2026)
-The interface follows [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (@heydamir, CC BY 4.0): graphite surfaces, one accent (gold), green and red only for gain and loss, Geist and Geist Mono type, one line-icon set, no glows, gradients, emoji or looping animation. The signature detail is the price ladder; the rich moment is the price-action chart.
+The interface follows [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (@heydamir, CC BY 4.0): deep midnight-navy surfaces, one accent (gold), green and red only for gain and loss, Geist and Geist Mono type, one line-icon set, no glows, gradients, emoji or looping animation. The signature detail is the price ladder; the rich moment is the price-action chart.
 
 ![Signals](screenshots/v8-signals-desktop.png)
 ![Price action](screenshots/v8-price-action.png)

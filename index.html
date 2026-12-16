@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f0f10">
+<meta name="theme-color" content="#0a1120">
 <title>SMC Signals Centre</title>
 <script src="engine.js?v=13"></script>
 <script src="tgk.js?v=4"></script>
@@ -12,13 +12,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Design pass follows unslop by Damir Sokolovsky (@heydamir), CC BY 4.0: https://github.com/heydamir/unslop
-   Direction: a trading desk at night. Graphite surfaces, one accent (bullion gold), green and red only for gain and loss.
+   Direction: a trading desk at night. Midnight-navy surfaces (user's choice over graphite), one accent (bullion gold), green and red only for gain and loss.
    Signature: the price ladder (stop, entry, take profit on one rail with the live price on it). */
 :root{color-scheme:dark;
- --bg0:#0f0f10;--bg:#141415;--card:#19191b;--raised:#232325;--raised2:#2b2b2e;
- --line:rgba(237,237,237,.08);--line2:rgba(237,237,237,.13);
- --ink:#ededed;--ink2:#a1a1a6;--mute:#85858b;
- --gold:#d8b45c;--green:#4cc38a;--red:#e5484d;--blue:#a1a1a6;
+ --bg0:#0a1120;--bg:#0d1628;--card:#132038;--raised:#1b2a45;--raised2:#233454;
+ --line:rgba(232,237,247,.08);--line2:rgba(232,237,247,.13);
+ --ink:#eef1f7;--ink2:#a9b3c6;--mute:#8290a8;
+ --gold:#d8b45c;--green:#4cc38a;--red:#e5484d;--blue:#a9b3c6;
  --edge:var(--line2);--rule:var(--line);--glass:var(--card);
  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
  --ease:cubic-bezier(.22,1,.36,1)}
@@ -68,10 +68,10 @@ button.okb{color:var(--green)}button.badb{color:var(--red)}
 button.sm{min-height:32px;padding:0 12px;font-size:13px}
 button:disabled{opacity:.4;cursor:not-allowed}
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:8px 12px;border:1px solid var(--line2);background:var(--bg0);color:var(--ink);border-radius:8px;min-height:40px;transition:border-color 160ms var(--ease)}
-input:hover,select:hover{border-color:rgba(237,237,237,.2)}
+input:hover,select:hover{border-color:rgba(232,237,247,.2)}
 input::placeholder{color:var(--mute)}
 input[type=file]{padding:8px;font-size:14px;color:var(--ink2)}
-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2385858b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:calc(100% - 12px) 50%;background-repeat:no-repeat;padding-right:36px}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238290a8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:calc(100% - 12px) 50%;background-repeat:no-repeat;padding-right:36px}
 label{display:block;font-size:13px;font-weight:500;margin-bottom:8px}
 .hint{display:block;font-weight:400;font-size:13px;line-height:20px;color:var(--mute);margin-top:4px}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--gold)}
@@ -144,8 +144,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .fc .two div{border-radius:8px;padding:8px 12px;background:var(--card)}
 .fc .two span{display:block;font-size:12px;line-height:16px;color:var(--mute)}.fc .two b{font:500 15px var(--mono)}
 .fc .rng{position:relative;height:28px;margin:0 4px}
-.fc .rng .band{position:absolute;top:12px;height:4px;border-radius:2px;background:rgba(237,237,237,.12)}
-.fc .rng .core{position:absolute;top:12px;height:4px;border-radius:2px;background:rgba(237,237,237,.32)}
+.fc .rng .band{position:absolute;top:12px;height:4px;border-radius:2px;background:rgba(232,237,247,.12)}
+.fc .rng .core{position:absolute;top:12px;height:4px;border-radius:2px;background:rgba(232,237,247,.32)}
 .fc .rng .now{position:absolute;top:6px;width:2px;height:16px;border-radius:1px;background:var(--gold);transform:translateX(-1px)}
 .fc .rng .tp{position:absolute;top:6px;width:2px;height:16px;border-radius:1px;background:var(--green)}
 .fc p{margin:0}
@@ -170,7 +170,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:500;color:var(--mute);font-size:12px;line-height:16px}
 tbody tr{transition:background-color 120ms var(--ease)}
-tbody tr:hover{background:rgba(237,237,237,.025)}
+tbody tr:hover{background:rgba(232,237,247,.025)}
 td.n,th.n{text-align:right}
 td.n{font-family:var(--mono);font-size:13px}
 .pos{color:var(--green);font-weight:500}.neg{color:var(--red);font-weight:500}
@@ -189,7 +189,7 @@ td.n{font-family:var(--mono);font-size:13px}
 /* dialogs */
 dialog{color:var(--ink);border:1px solid var(--line2);border-radius:16px;padding:0;width:min(640px,94vw);max-height:90vh;background:var(--card);box-shadow:0 24px 64px rgba(0,0,0,.5)}
 dialog[open]{animation:rise 300ms var(--ease)}
-dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(5,9,18,.7)}
 dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 12px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
 dialog .db{padding:24px;display:flex;flex-direction:column;gap:24px}
 dialog h4{margin:0 0 8px;font-size:15px;font-weight:500;color:var(--ink)}
@@ -218,7 +218,7 @@ svg.big{display:block}
 .lg{display:inline-block;width:16px;height:8px;border-radius:2px}
 .lg.z1{background:color-mix(in srgb,var(--green) 25%,transparent);border:1px solid color-mix(in srgb,var(--green) 45%,transparent)}
 .lg.z2{background:color-mix(in srgb,var(--red) 25%,transparent);border:1px solid color-mix(in srgb,var(--red) 45%,transparent)}
-.lg.l1,.lg.l2,.lg.l3{height:0;border-top:1.5px dashed #a1a1a6;border-radius:0}.lg.l2{border-top:1.5px dotted #6b6b71}.lg.l3{border-top:1.5px dotted #4f4f55}
+.lg.l1,.lg.l2,.lg.l3{height:0;border-top:1.5px dashed #a9b3c6;border-radius:0}.lg.l2{border-top:1.5px dotted #66748f}.lg.l3{border-top:1.5px dotted #4a5872}
 .kvs{display:grid;gap:0;padding:8px 20px}
 .kv{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
 .kv:last-child{border-bottom:0}
@@ -238,7 +238,7 @@ svg.big{display:block}
 <body>
 <header>
   <div class="wrap top">
-    <div class="brand"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2v16M14 4v14" stroke="#85858b" stroke-width="1.5" stroke-linecap="round"/><rect x="3.5" y="6" width="5" height="8" rx="1" fill="#d8b45c"/><rect x="11.5" y="8" width="5" height="5" rx="1" fill="#ededed"/></svg><h1>Signals Centre</h1></div>
+    <div class="brand"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2v16M14 4v14" stroke="#8290a8" stroke-width="1.5" stroke-linecap="round"/><rect x="3.5" y="6" width="5" height="8" rx="1" fill="#d8b45c"/><rect x="11.5" y="8" width="5" height="5" rx="1" fill="#eef1f7"/></svg><h1>Signals Centre</h1></div>
     <nav aria-label="Pages"><a href="#signals">Signals</a><a href="#analysis">Price action</a><a href="#trades">My trades</a></nav>
     <div class="row" style="gap:4px">
       <button class="ghost icon" id="helpBtn" type="button" aria-label="How the signals work" title="How the signals work"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
@@ -779,7 +779,7 @@ function mini(sym, key, s) {
   const r = market[sym].res[key] || Object.values(market[sym].res)[0], f = market[sym]['form' + r.tf], c = [...r.entry.slice(f ? -69 : -70), ...(f ? [f] : [])]; if (c.length < 5) return '';
   const W = 600, H = 190, lv = [...c.flatMap(x => [x.h, x.l]), ...(s ? [s.sl, s.tp] : [])], lo = Math.min(...lv), hi = Math.max(...lv);
   const y = v => 8 + (hi - v) / (hi - lo || 1) * (H - 16), bw = (W - 70) / c.length, x = i => i * bw + bw / 2;
-  let g = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${W - 74}" y1="${H * f}" y2="${H * f}" stroke="rgba(237,237,237,.05)"/>`).join('') + c.map((k, i) => { const col = k.c >= k.o ? '#9a9aa0' : '#55555b'; return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${col}"/><rect x="${x(i) - bw * .35}" width="${bw * .7}" y="${Math.min(y(k.o), y(k.c))}" height="${Math.max(1, Math.abs(y(k.o) - y(k.c)))}" fill="${col}"/>`; }).join('');
+  let g = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${W - 74}" y1="${H * f}" y2="${H * f}" stroke="rgba(232,237,247,.05)"/>`).join('') + c.map((k, i) => { const col = k.c >= k.o ? '#9ea9be' : '#4a5a78'; return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${col}"/><rect x="${x(i) - bw * .35}" width="${bw * .7}" y="${Math.min(y(k.o), y(k.c))}" height="${Math.max(1, Math.abs(y(k.o) - y(k.c)))}" fill="${col}"/>`; }).join('');
   const p = r.tf === 'H1' && (market[sym].pats || []).find(e => e.tf === '1H' && e.pts.length >= 3 && e.pts[0][0] >= c[0].t && !e.type.startsWith('choch'));
   if (p) { const xi = t => { const k = c.findIndex(b => b.t >= t); return k < 0 ? x(c.length - 1) : x(k); }; g += `<polyline fill="none" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4" opacity=".7" points="${p.pts.map(([t, v]) => xi(t) + ',' + y(Math.min(hi, Math.max(lo, v)))).join(' ')}"/>`; }
   if (s) {
@@ -1009,8 +1009,8 @@ function bigChart(sym, f, Wd) {
   const pad = (hi - lo) * .12; lo -= pad; hi += pad;
   const y = v => 12 + (hi - v) / (hi - lo) * (H - B - 24), bw = PW / c.length, x = i => i * bw + bw / 2, inR = v => v >= lo && v <= hi;
   let g = '';
-  for (let k = 1; k < 5; k++) { const yy = 12 + k * (H - B - 24) / 5; g += `<line x1="0" x2="${PW}" y1="${yy}" y2="${yy}" stroke="rgba(237,237,237,.05)"/>`; }
-  let lastDay = null, lastX = -99; c.forEach((k, i) => { const d = new Date(k.t); if (lastDay !== null && d.getDay() !== lastDay && i * bw - lastX >= 64) { lastX = i * bw; g += `<line x1="${i * bw}" x2="${i * bw}" y1="12" y2="${H - B - 12}" stroke="rgba(237,237,237,.04)"/><text x="${i * bw + 4}" y="${H - 8}" font-size="11" fill="#85858b">${d.toLocaleDateString('en-ZA', {weekday: 'short', day: 'numeric'})}</text>`; } lastDay = d.getDay(); });
+  for (let k = 1; k < 5; k++) { const yy = 12 + k * (H - B - 24) / 5; g += `<line x1="0" x2="${PW}" y1="${yy}" y2="${yy}" stroke="rgba(232,237,247,.05)"/>`; }
+  let lastDay = null, lastX = -99; c.forEach((k, i) => { const d = new Date(k.t); if (lastDay !== null && d.getDay() !== lastDay && i * bw - lastX >= 64) { lastX = i * bw; g += `<line x1="${i * bw}" x2="${i * bw}" y1="12" y2="${H - B - 12}" stroke="rgba(232,237,247,.04)"/><text x="${i * bw + 4}" y="${H - 8}" font-size="11" fill="#8290a8">${d.toLocaleDateString('en-ZA', {weekday: 'short', day: 'numeric'})}</text>`; } lastDay = d.getDay(); });
   // zones: the nearest live ones around price, drawn from where they formed
   const zs = [...f.inside.slice(0, 2), ...f.above.slice(0, 2), ...f.below.slice(0, 2)].filter((p, i, a) => a.indexOf(p) === i && p.top >= lo && p.bot <= hi);
   const used = [];
@@ -1019,11 +1019,11 @@ function bigChart(sym, f, Wd) {
     g += `<rect x="${i0 * bw}" width="${PW - i0 * bw}" y="${yt}" height="${Math.max(2, yb - yt)}" fill="${col}" opacity="${tall ? .035 : .08}"/><line x1="${i0 * bw}" x2="${PW}" y1="${yt}" y2="${yt}" stroke="${col}" opacity=".3"/><line x1="${i0 * bw}" x2="${PW}" y1="${yb}" y2="${yb}" stroke="${col}" opacity=".3"/>`;
     const ly = p.dir > 0 ? yb - 4 : yt + 13; if (used.some(u => Math.abs(u - ly) < 14)) continue; used.push(ly);
     const lx = i0 * bw + 6, right = PW - lx < 110;
-    g += `<text x="${right ? PW - 6 : lx}" y="${ly}" ${right ? 'text-anchor="end"' : ''} font-size="11" font-family="Geist,sans-serif" fill="${col}" stroke="#19191b" stroke-width="3" paint-order="stroke">${tfLbl(p.tf)} ${ZONE_SHORT[p.type]}</text>`; }
-  g += c.map((k, i) => { const col = k.c >= k.o ? '#a1a1a6' : '#55555b'; return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${col}"/><rect x="${x(i) - bw * .34}" width="${bw * .68}" y="${Math.min(y(k.o), y(k.c))}" height="${Math.max(1, Math.abs(y(k.o) - y(k.c)))}" fill="${col}" rx="${bw > 8 ? 1 : 0}"/>`; }).join('');
+    g += `<text x="${right ? PW - 6 : lx}" y="${ly}" ${right ? 'text-anchor="end"' : ''} font-size="11" font-family="Geist,sans-serif" fill="${col}" stroke="#132038" stroke-width="3" paint-order="stroke">${tfLbl(p.tf)} ${ZONE_SHORT[p.type]}</text>`; }
+  g += c.map((k, i) => { const col = k.c >= k.o ? '#a9b3c6' : '#4a5a78'; return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${col}"/><rect x="${x(i) - bw * .34}" width="${bw * .68}" y="${Math.min(y(k.o), y(k.c))}" height="${Math.max(1, Math.abs(y(k.o) - y(k.c)))}" fill="${col}" rx="${bw > 8 ? 1 : 0}"/>`; }).join('');
   // levels, labelled in the right gutter
-  const lv = [[f.D.hi, 'Daily swing high', '#a1a1a6', '6 4'], [f.D.lo, 'Daily swing low', '#a1a1a6', '6 4'], [f.F.hi, '4H swing high', '#6b6b71', '2 4'], [f.F.lo, '4H swing low', '#6b6b71', '2 4'],
-    [f.pdh?.v, 'Yesterday high', '#6b6b71', '1 3'], [f.pdl?.v, 'Yesterday low', '#6b6b71', '1 3'],
+  const lv = [[f.D.hi, 'Daily swing high', '#a9b3c6', '6 4'], [f.D.lo, 'Daily swing low', '#a9b3c6', '6 4'], [f.F.hi, '4H swing high', '#66748f', '2 4'], [f.F.lo, '4H swing low', '#66748f', '2 4'],
+    [f.pdh?.v, 'Yesterday high', '#66748f', '1 3'], [f.pdl?.v, 'Yesterday low', '#66748f', '1 3'],
     ...(sig ? [[sig.entry, 'Entry', 'var(--gold)', '5 4'], [sig.sl, 'Stop', 'var(--red)', '5 4'], [sig.tp, 'Target', 'var(--green)', '5 4']] : []), [f.px, 'Now', 'var(--gold)', '']]
     .filter(([v]) => v != null && inR(v)).map(([v, n2, col, da]) => ({v, n: n2, col, da, ly: y(v)})).sort((a, b) => a.ly - b.ly)
     .reduce((a, l) => { const p = a.at(-1); if (p && l.n !== 'Now' && p.n !== 'Now' && Math.abs(p.v - l.v) <= Math.abs(l.v) * 2e-5) { p.n += W < 600 ? '' : ' · ' + l.n.replace(/^Yesterday /, 'yday '); return a; } a.push(l); return a; }, []);
@@ -1032,8 +1032,8 @@ function bigChart(sym, f, Wd) {
   for (const l of lv) {
     const now = l.n === 'Now';
     g += `<line x1="0" x2="${PW}" y1="${y(l.v)}" y2="${y(l.v)}" stroke="${l.col}" ${l.da ? `stroke-dasharray="${l.da}"` : ''} opacity="${now ? .9 : .8}"/><path d="M${PW} ${y(l.v)} L${PW + 8} ${l.ly}" stroke="${l.col}" opacity=".5" fill="none"/>`;
-    g += now ? `<rect x="${PW + 8}" y="${l.ly - 10}" width="${G - 12}" height="20" rx="4" fill="var(--gold)"/><text x="${PW + 14}" y="${l.ly + 4}" font-size="12" font-weight="500" fill="#141415">${pf(sym, l.v)}</text>`
-      : `<text x="${PW + 12}" y="${l.ly - 1}" font-size="11" font-family="Geist,sans-serif" fill="#85858b">${l.n}</text><text x="${PW + 12}" y="${l.ly + 12}" font-size="12" fill="${l.col}">${pf(sym, l.v)}</text>`;
+    g += now ? `<rect x="${PW + 8}" y="${l.ly - 10}" width="${G - 12}" height="20" rx="4" fill="var(--gold)"/><text x="${PW + 14}" y="${l.ly + 4}" font-size="12" font-weight="500" fill="#0d1628">${pf(sym, l.v)}</text>`
+      : `<text x="${PW + 12}" y="${l.ly - 1}" font-size="11" font-family="Geist,sans-serif" fill="#8290a8">${l.n}</text><text x="${PW + 12}" y="${l.ly + 12}" font-size="12" fill="${l.col}">${pf(sym, l.v)}</text>`;
   }
   return `<svg class="big" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Geist Mono,monospace" role="img" aria-label="${NAME[sym]} ${ana.tf === 'H4' ? '4-hour' : '1-hour'} chart with zones and key levels">${g}</svg>`;
 }
