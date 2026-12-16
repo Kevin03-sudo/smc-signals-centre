@@ -470,6 +470,45 @@ function forecastApply(model, x) {
   return { raw: p, up: band.actual, n: band.n };
 }
 
-const SMC = { DEF, PDEF, run, stats, resample, pivots, htfStructure, patterns, patternRead, rsi, atr, forecastSeries, forecastApply };
+// ================= Daily trend swing (validated in research/grid2.js + trend_swing.js)
+// Once a day at 07:00 UTC (09:00 South Africa): if the Daily and 4H structure agree and price is
+// on the trend side of the daily EMA20, enter at market in that direction.
+// Stop 1.5 x daily ATR, target 3 x daily ATR (2R), close after 5 days if neither is hit.
+// One trade at a time per market. Returns all trades and the one still open (if any).
+// the daily decision bar: the first 1H bar of the UTC day that starts at or after hourUTC-1
+// (= the 06:00 bar on 24-hour data; on a feed that opens at 07:00 it is the 07:00 bar)
+function weekdayHoursAfter(t, n) { let u = t; while (n > 0) { u += 36e5; const wd = new Date(u - 1).getUTCDay(); if (wd >= 1 && wd <= 5) n--; } return u; }
+function decisionBar(h1, i, hourUTC) {
+  const hr = new Date(h1[i].t).getUTCHours(); if (hr < hourUTC - 1) return false;
+  const p = h1[i - 1]; return !p || Math.floor(p.t / 864e5) !== Math.floor(h1[i].t / 864e5) || new Date(p.t).getUTCHours() < hourUTC - 1;
+}
+const TSDEF = { hourUTC: 7, sA: 1.5, tA: 3, maxBars: 120, spread: 0 };
+function trendSwing(h1, dl, opt = {}) {
+  const o = { ...TSDEF, ...opt };
+  dl = dl || resample(h1, 864e5);
+  const k2 = 2 / 21, e20 = []; let e = dl.length ? dl[0].c : 0; for (const x of dl) { e = x.c * k2 + e * (1 - k2); e20.push(e); }
+  const dA = atr(dl), DS = htfStructure(dl, 3), H4 = htfStructure(resample(h1, 4 * 36e5), 3);
+  const last = (arr, t) => { let lo = 0, hi = arr.length - 1, a = -1; while (lo <= hi) { const md = (lo + hi) >> 1; if (arr[md].end <= t) { a = md; lo = md + 1; } else hi = md - 1; } return a; };
+  const trades = []; let pos = null;
+  for (let i = 1; i < h1.length; i++) {
+    const b = h1[i];
+    if (pos) {
+      const d = pos.dir; let ex = null, why = '';
+      if (d > 0 ? b.l <= pos.sl : b.h >= pos.sl) { ex = pos.sl; why = 'SL'; } else if (d > 0 ? b.h >= pos.tp : b.l <= pos.tp) { ex = pos.tp; why = 'TP'; } else if (b.t >= pos.until - 36e5) { ex = b.c; why = 'time'; } // 5 trading days by the clock
+      if (ex !== null) { trades.push({ ...pos, exit: ex, exitT: b.t, why, r: d * (ex - pos.entry) / pos.risk - o.spread / pos.risk }); pos = null; }
+      continue;
+    }
+    if (!decisionBar(h1, i, o.hourUTC)) continue;
+    const t = b.t + 36e5, k = last(dl, t), k4 = last(H4, t); if (k < 30 || !dA[k] || k4 < 0) continue;
+    const tr = DS[k].trend;
+    if (!tr || tr !== H4[k4].trend || !(tr > 0 ? b.c > e20[k] : b.c < e20[k])) continue;
+    const risk = o.sA * dA[k];
+    const until = weekdayHoursAfter(t, o.maxBars);
+    pos = { dir: tr, i, t, entry: b.c, risk, sl: b.c - tr * risk, tp: b.c + tr * o.tA * dA[k], rr: o.tA / o.sA, until, atrD: dA[k] };
+  }
+  return { trades, open: pos };
+}
+
+const SMC = { DEF, PDEF, run, stats, resample, pivots, htfStructure, patterns, patternRead, rsi, atr, forecastSeries, forecastApply, trendSwing, TSDEF, decisionBar, weekdayHoursAfter };
 if (typeof module !== 'undefined' && module.exports) module.exports = SMC; else self.SMC = SMC;
 })();

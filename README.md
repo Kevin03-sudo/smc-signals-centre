@@ -73,7 +73,13 @@ Everything below was measured on years and markets the rules were not tuned on. 
 | Next-24h **direction** model (16 readings, walk-forward by year) | `research/forecast.js` | Right 52% of the time on unseen years, 53% on the Deriv year. Only slightly better than a coin flip. |
 | Next-24h **range** (high/low from 09:00 SA time, in daily ATR) | `research/forecast.js` | 80% lines held on 79–82% of unseen days, and on about 66–86% of the Deriv year. |
 
+| 120 daily-scale versions built from the plan's pieces (direction, sweep of yesterday's high or low, discount/premium, pullback), decided at London open | `research/grid2.js` | 22 made money on development **and** on all three unseen long sets. |
+| Realistic check of those (one trade at a time, spread, entry at 07:00 / 08:00 / 13:00 UTC) | `research/trend_swing.js` | **Daily trend swing** (Daily + 4H agree, price on the trend side of the daily EMA20, SL 1.5 × daily ATR, TP 3 × daily ATR, 5-day limit): positive on all 4 long sets at all 3 entry hours, and on 2 of 3 Deriv sets. About +0.02R to +0.06R per trade, +1R to +2R a year per market, drawdowns of 10R to 12R. A buys-only version did better on history but lost on the last year of gold. |
+
 What the site shows because of this:
+
+- The **Daily trend swing** is on by default (`SMC.trendSwing` in `engine.js`, checked against the research script trade by trade). Each weekday morning it shows an **ENTER NOW** market signal: 09:00 SA time for gold, and 10:00 for the indices, because Deriv's index prices start at 07:00 UTC. The decision bar is the first 1H bar of the day at or after 06:00 UTC.
+- Each market shows one thing: ENTER NOW, then a limit order, then nothing. Other setups are tucked away; if two point opposite ways, the card says stand aside. A live signal raises a banner, three beeps, a notification and a flashing tab title.
 
 - Each card has a **Next 24 hours** box. It shows the chance that price ends higher, with that model's real accuracy printed next to it. It also shows the typical high and low for today, and the band price stays inside on 8 in 10 days. It flags a take profit that sits beyond that band.
 - Each signal says what history says about setups like it: fill rate, how often take profit was reached, and the average result. These numbers come from `research/signal_stats.json`.

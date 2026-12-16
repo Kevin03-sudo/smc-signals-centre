@@ -1,0 +1,36 @@
+
+=== Trend swing: D1+4H agree, price on trend side of EMA20, SL1/TP2, 48h
+  entry 07:00 UTC | Gold 2004-14 +0.028R x659 | Gold 2015-25 +0.017R x667 | US500 2021-26 -0.009R x336 | NAS100 2021-26 +0.018R x306 | Deriv XAUUSD +0.053R x54 | Deriv US500 +0.002R x53 | Deriv NAS100 +0.070R x53 | 
+  entry 08:00 UTC | Gold 2004-14 +0.004R x658 | Gold 2015-25 +0.033R x666 | US500 2021-26 -0.022R x343 | NAS100 2021-26 +0.042R x304 | Deriv XAUUSD +0.199R x56 | Deriv US500 +0.045R x54 | Deriv NAS100 -0.017R x56 | 
+  entry 13:00 UTC | Gold 2004-14 +0.039R x636 | Gold 2015-25 +0.036R x650 | US500 2021-26 +0.014R x337 | NAS100 2021-26 +0.008R x304 | Deriv XAUUSD +0.151R x49 | Deriv US500 -0.096R x53 | Deriv NAS100 -0.059R x52 | 
+    07:00 Gold 2004-14     659 trades (63/yr) win 50% total   18.6R (1.8R/yr) worst drawdown 21.3R, longest losing run 8
+    07:00 Gold 2015-25     667 trades (61/yr) win 49% total   11.5R (1.1R/yr) worst drawdown 18.1R, longest losing run 8
+    07:00 US500 2021-26    336 trades (69/yr) win 49% total   -3.0R (-0.6R/yr) worst drawdown 18.0R, longest losing run 7
+    07:00 NAS100 2021-26   306 trades (64/yr) win 50% total    5.6R (1.2R/yr) worst drawdown 12.5R, longest losing run 8
+    07:00 Deriv XAUUSD      54 trades (63/yr) win 50% total    2.9R (3.3R/yr) worst drawdown 4.2R, longest losing run 4
+    07:00 Deriv US500       53 trades (62/yr) win 47% total    0.1R (0.1R/yr) worst drawdown 7.8R, longest losing run 5
+    07:00 Deriv NAS100      53 trades (63/yr) win 49% total    3.7R (4.4R/yr) worst drawdown 3.7R, longest losing run 4
+
+=== Same, SL1.5/TP3, 5 days
+  entry 07:00 UTC | Gold 2004-14 +0.034R x388 | Gold 2015-25 +0.047R x395 | US500 2021-26 +0.047R x199 | NAS100 2021-26 +0.026R x187 | Deriv XAUUSD +0.008R x34 | Deriv US500 -0.054R x34 | Deriv NAS100 +0.023R x33 | 
+  entry 08:00 UTC | Gold 2004-14 +0.032R x389 | Gold 2015-25 +0.054R x397 | US500 2021-26 +0.068R x198 | NAS100 2021-26 +0.019R x185 | Deriv XAUUSD +0.090R x35 | Deriv US500 +0.059R x32 | Deriv NAS100 +0.047R x33 | 
+  entry 13:00 UTC | Gold 2004-14 +0.004R x382 | Gold 2015-25 +0.005R x394 | US500 2021-26 +0.097R x194 | NAS100 2021-26 +0.052R x182 | Deriv XAUUSD +0.177R x30 | Deriv US500 +0.033R x32 | Deriv NAS100 +0.188R x29 | 
+    07:00 Gold 2004-14     388 trades (37/yr) win 50% total   13.3R (1.3R/yr) worst drawdown 10.2R, longest losing run 7
+    07:00 Gold 2015-25     395 trades (36/yr) win 49% total   18.7R (1.7R/yr) worst drawdown 10.1R, longest losing run 10
+    07:00 US500 2021-26    199 trades (41/yr) win 55% total    9.3R (1.9R/yr) worst drawdown 11.4R, longest losing run 7
+    07:00 NAS100 2021-26   187 trades (39/yr) win 53% total    4.9R (1.0R/yr) worst drawdown 11.5R, longest losing run 10
+    07:00 Deriv XAUUSD      34 trades (42/yr) win 44% total    0.3R (0.4R/yr) worst drawdown 2.7R, longest losing run 3
+    07:00 Deriv US500       34 trades (40/yr) win 44% total   -1.8R (-2.2R/yr) worst drawdown 7.3R, longest losing run 5
+    07:00 Deriv NAS100      33 trades (41/yr) win 42% total    0.7R (0.9R/yr) worst drawdown 4.5R, longest losing run 4
+
+=== Buys only: price above EMA20, SL1.5/TP3, 5 days
+  entry 07:00 UTC | Gold 2004-14 +0.053R x348 | Gold 2015-25 +0.104R x357 | US500 2021-26 +0.008R x179 | NAS100 2021-26 +0.047R x177 | Deriv XAUUSD -0.204R x19 | Deriv US500 -0.158R x30 | Deriv NAS100 -0.047R x26 | 
+  entry 08:00 UTC | Gold 2004-14 +0.061R x347 | Gold 2015-25 +0.094R x367 | US500 2021-26 +0.020R x177 | NAS100 2021-26 +0.066R x181 | Deriv XAUUSD -0.114R x20 | Deriv US500 -0.117R x31 | Deriv NAS100 -0.057R x30 | 
+  entry 13:00 UTC | Gold 2004-14 +0.100R x341 | Gold 2015-25 +0.131R x356 | US500 2021-26 +0.035R x177 | NAS100 2021-26 +0.108R x176 | Deriv XAUUSD -0.136R x19 | Deriv US500 -0.201R x33 | Deriv NAS100 +0.083R x26 | 
+    07:00 Gold 2004-14     348 trades (34/yr) win 51% total   18.4R (1.8R/yr) worst drawdown 13.8R, longest losing run 6
+    07:00 Gold 2015-25     357 trades (33/yr) win 51% total   37.2R (3.4R/yr) worst drawdown 8.6R, longest losing run 7
+    07:00 US500 2021-26    179 trades (37/yr) win 53% total    1.5R (0.3R/yr) worst drawdown 9.6R, longest losing run 6
+    07:00 NAS100 2021-26   177 trades (37/yr) win 55% total    8.4R (1.7R/yr) worst drawdown 12.7R, longest losing run 5
+    07:00 Deriv XAUUSD      19 trades (22/yr) win 26% total   -3.9R (-4.5R/yr) worst drawdown 4.1R, longest losing run 7
+    07:00 Deriv US500       30 trades (36/yr) win 43% total   -4.8R (-5.7R/yr) worst drawdown 5.7R, longest losing run 5
+    07:00 Deriv NAS100      26 trades (31/yr) win 38% total   -1.2R (-1.5R/yr) worst drawdown 4.5R, longest losing run 4
