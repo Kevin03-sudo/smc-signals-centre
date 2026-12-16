@@ -304,7 +304,8 @@ legend{padding:0 6px;font-weight:700;font-size:14px;color:var(--gold)}
     <ul><li><b>ENTER NOW</b> (gold banner at the top, three beeps and a notification if alerts are on): price has reached the entry and is still within 0.3R of it. Enter at market now. If you had already set the limit order, it has filled and there is nothing to do.</li>
     <li><b>Limit order</b>: set it at your broker and it fills by itself if price comes back.</li>
     <li><b>Nothing</b>: the card says what it is waiting for.</li></ul>
-    <p class="small">If a market has more than one setup, the others are tucked under "more setups" so they can't clash. If two point opposite ways, the card says stand aside. Once price has run more than 0.3R past the entry, the card says "too late to enter" and you should not chase it.</p></div>
+    <p class="small">If a market has more than one setup, the others are tucked under "more setups" so they can't clash. If two point opposite ways, the card says stand aside. </p>
+    <p><b>When does a signal expire if I don't take it?</b> At the first of these: (1) price moves <b>0.3R past the entry</b> in the trade's direction (for example, with a 10-point stop, 3 points past the entry); (2) <b>2 hours</b> after price first reached the entry; (3) the stop loss or take profit is hit. Every live signal shows its exact expiry price and time. After that the signal disappears and the card says why. Don't chase it: wait for the next one. A limit order that has not filled is cancelled at its "Cancel if not filled by" time.</p></div>
     <div><h4>Daily trend swing (on by default)</h4>
     <p>Every weekday morning each market is checked (09:00 South Africa time for gold, 10:00 for US 500 and NASDAQ 100). If the Daily and 4H structure agree and price is on the trend side of the daily 20 EMA, it is an <b>ENTER NOW</b> market signal in that direction. Stop: 1.5 × the daily ATR. Target: 3 × the daily ATR (2R). If neither is hit in 5 days, close it. One at a time per market.</p>
     <p>It is the only version of your rules that made money on every long test, including the years and markets it was not tuned on: gold 2004–2014 and 2015–2025, US 500 and NASDAQ 100 2021–2026. That held whether entries were at 09:00, 10:00 or 15:00 SA time. The edge is <b>small</b>: about +0.03R to +0.05R per trade, or roughly +1R to +2R a year per market, with drawdowns of 10R to 12R. On the last year of Deriv prices it was positive on gold and NASDAQ and negative on US 500. Its stop is wide, so on a small account even 0.01 lots on gold can be more than 1% risk; the card tells you when that happens.</p></div>
@@ -531,21 +532,40 @@ function activeAll(sym) {
 }
 const sigId = (sym, key, s) => `${sym}|${key}|${s.bosT}`;
 // ---------- one thing per market: LIVE (enter now) > ORDER (limit, waiting) > nothing
-// live = the live price has reached the entry and is still within 0.3R of it (stop not hit)
-const touched = new Set(), LIVE_R = 0.3;
+// A signal you did not take EXPIRES, for good, at the first of:
+//   1) price moves LIVE_R (0.3R) past the entry in the trade's direction (checked on every tick and on the candles)
+//   2) ENTRY_WINDOW (2 hours) after price first reached the entry
+//   3) the stop loss or take profit is hit
+const touched = new Map(), expired = new Map(), LIVE_R = 0.3, ENTRY_WINDOW = 2 * 36e5;
+const hhmm = t => new Date(t).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+const runLevel = s => s.entry + s.dir * LIVE_R * Math.abs(s.entry - s.sl);
+const entryT = (sym, key, s) => s.swing ? s.bosT : s.status === 'filled' ? s.fillT : touched.get(sigId(sym, key, s));
+// did any candle since the entry reach the run-away level? (so a reload can't bring an old signal back)
+function ranPast(sym, s, t0) {
+  const m = market[sym], lvl = runLevel(s), from = s.swing ? t0 : t0 + 1; // a limit fill bar may have gone past BEFORE filling
+  for (const tf of ['M15', 'H1']) { const cs = [...(m?.[tf] || []), ...(m?.['form' + tf] ? [m['form' + tf]] : [])].filter(c => c.t >= from); if (!cs.length) continue;
+    const hit = cs.find(c => s.dir > 0 ? c.h >= lvl : c.l <= lvl); return hit ? hit.t : 0; }
+  return 0;
+}
 function stateOf(sym, key, s) {
   const px = priceOf(sym), d = s.dir, risk = Math.abs(s.entry - s.sl), id = sigId(sym, key, s);
-  if (!isFinite(px) || !(risk > 0)) return s.status === 'filled' ? 'running' : 'order';
-  if (d > 0 ? px <= s.sl : px >= s.sl) return 'gone';
-  if (d > 0 ? px >= s.tp : px <= s.tp) return 'gone';
-  if (s.status === 'pending' && (d > 0 ? px <= s.entry : px >= s.entry)) touched.add(id);
+  if (expired.has(id)) return 'expired';
+  const kill = why => { expired.set(id, {why, t: Date.now(), sym, s}); return 'expired'; };
+  if (!isFinite(px) || !(risk > 0)) return s.status === 'pending' ? 'order' : 'live';
+  if (d > 0 ? px <= s.sl : px >= s.sl) return kill('the stop loss level was hit');
+  if (d > 0 ? px >= s.tp : px <= s.tp) return kill('price reached the take profit');
+  if (s.status === 'pending' && (d > 0 ? px <= s.entry : px >= s.entry) && !touched.has(id)) touched.set(id, Date.now());
   if (s.status === 'pending' && !touched.has(id)) return 'order';
-  if (s.liveUntil && Date.now() > s.liveUntil) return 'running';
-  return d * (px - s.entry) / risk <= LIVE_R ? 'live' : 'running';
+  const t0 = entryT(sym, key, s);
+  if (Date.now() > t0 + ENTRY_WINDOW) return kill(`the 2-hour entry window ended (${tDate(t0 + ENTRY_WINDOW)})`);
+  if (d * (px - runLevel(s)) >= 0) return kill(`price moved ${LIVE_R}R past the entry (to ${pf(sym, runLevel(s))})`);
+  const ht = ranPast(sym, s, t0); if (ht) return kill(`price moved ${LIVE_R}R past the entry (to ${pf(sym, runLevel(s))}) (${tDate(ht)})`);
+  return 'live';
 }
+const expiryLine = (sym, key, s) => { const t0 = entryT(sym, key, s); return `Expires if price reaches ${pf(sym, runLevel(s))} (${LIVE_R}R past the entry)${t0 ? ` or at ${hhmm(t0 + ENTRY_WINDOW)}` : ''}, whichever comes first. After that, don't enter.`; };
 function marketView(sym) {
-  const rank = {live: 0, order: 1, running: 2};
-  const all = activeAll(sym).map(o => ({...o, st: stateOf(sym, o.key, o.s)})).filter(o => o.st !== 'gone');
+  const rank = {live: 0, order: 1};
+  const all = activeAll(sym).map(o => ({...o, st: stateOf(sym, o.key, o.s)})).filter(o => o.st === 'live' || o.st === 'order');
   all.sort((a, b) => rank[a.st] - rank[b.st] || b.s.bosT - a.s.bosT);
   return {main: all[0] || null, rest: all.slice(1), clash: new Set(all.map(o => o.s.dir)).size > 1};
 }
@@ -557,11 +577,11 @@ function liveAlerts() {
   const sig = L.map(o => sigId(o.sym, o.key, o.s)).join(',');
   const idx = L.filter(o => o.sym !== 'XAUUSD'), corr = idx.length === 2 && idx[0].s.dir === idx[1].s.dir ? `<div class="banner warn">US 500 and NASDAQ 100 move almost together. Taking both is like taking one trade at double risk: pick one, or halve the size on each.</div>` : '';
   $('#liveAlert').innerHTML = corr + L.map(({sym, key, s}) => { const px = priceOf(sym), lots = lotsFor(sym, px, s.sl), id = sigId(sym, key, s), took = store.trades.some(t => t.signal === id);
-    return `<div class="livealert"><div class="row between"><span class="nowtag">ENTER NOW</span><span class="small">price reached the entry ${s.fillT ? esc(ago(s.fillT)) : 'just now'}</span></div>
+    return `<div class="livealert"><div class="row between"><span class="nowtag">ENTER NOW</span><span class="small">price reached the entry ${entryT(sym, key, s) ? esc(ago(entryT(sym, key, s))) : 'just now'}</span></div>
     <div class="big">${s.dir > 0 ? 'BUY' : 'SELL'} ${NAME[sym]} at market <span data-px="${sym}">${pf(sym, px)}</span></div>
     <div class="lv"><span>Stop loss <b class="bad">${pf(sym, s.sl)}</b></span><span>Take profit <b class="ok">${pf(sym, s.tp)}</b></span><span>Lots <b>${lots ? lots.toFixed(2) : 'too small'}</b></span></div>
     ${lots ? '' : `<p class="warnc" style="margin:0">${esc(minLotNote(sym, px, s.sl))}</p>`}
-    <p class="small" style="margin:0">${s.swing ? `Daily trend swing, made at ${new Date(s.bosT).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})}. Enter now while price is within ${LIVE_R}R of ${pf(sym, s.entry)}; after that, don't chase it.` : `If you already set the limit order, it has filled: nothing to do. If not, enter now while price is within ${LIVE_R}R of the entry (${pf(sym, s.entry)}). If it runs further, don't chase it.`}</p>
+    <p class="small" style="margin:0">${s.swing ? `Daily trend swing, made at ${new Date(s.bosT).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})}. Enter at market now.` : `If you already set the limit order, it has filled: nothing to do. If not, enter at market now.`} <b class="warnc">${esc(expiryLine(sym, key, s))}</b></p>
     <div class="row">${took ? '<span class="chip bull">✓ Logged in My trades</span>' : `<button type="button" class="green" data-take="${sym}|${key}|mkt">I took this trade</button>`}<button type="button" class="ghost sm" data-copy="${sym}|${key}|mkt">Copy levels</button></div></div>`; }).join('');
   for (const o of L) { const id = sigId(o.sym, o.key, o.s); if (liveSeen.has(id)) continue; liveSeen.add(id);
     const title = `ENTER NOW: ${o.s.dir > 0 ? 'BUY' : 'SELL'} ${NAME[o.sym]}`, body = `At market ~${pf(o.sym, priceOf(o.sym))} · SL ${pf(o.sym, o.s.sl)} · TP ${pf(o.sym, o.s.tp)}`;
@@ -664,7 +684,7 @@ const isWk = t => { const d = new Date(t).getUTCDay(); return d >= 1 && d <= 5; 
 // Daily trend swing -> the same signal objects the cards use (status filled = entered at 09:00)
 function swingResult(m, entry) {
   const h1 = entry.filter(c => isWk(c.t)), dl = (m.D || []).filter(c => c.done && isWk(c.t)).map(c => ({...c, end: c.t + 864e5}));
-  const sig = x => ({dir: x.dir, entry: x.entry, sl: x.sl, tp: x.tp, rr: x.rr, risk: x.risk, bosT: x.t, fillT: x.t, sweepT: x.t, zoneTop: x.entry, zoneBot: x.entry, validUntil: x.until, liveUntil: x.t + 4 * 36e5, swing: true, tag: 'Daily trend swing', patterns: null});
+  const sig = x => ({dir: x.dir, entry: x.entry, sl: x.sl, tp: x.tp, rr: x.rr, risk: x.risk, bosT: x.t, fillT: x.t, sweepT: x.t, zoneTop: x.entry, zoneBot: x.entry, validUntil: x.until, swing: true, tag: 'Daily trend swing', patterns: null});
   const out = {signals: [], tf: 'H1', entry, swing: true, ctx: null};
   if (dl.length < 40) return out;
   const r = SMC.trendSwing(h1, dl);
@@ -724,7 +744,7 @@ function trackLine(adv, sym, tf) {
 function orderBlock(sym, o, bias, taken) {
   const s = o.s, lots = lotsFor(sym, s.entry, s.sl), risk = Math.abs(s.entry - s.sl), rew = Math.abs(s.tp - s.entry), id = sigId(sym, o.key, s);
   return `<div class="sig" style="gap:10px">
-    <div class="row between"><div class="state ${s.dir > 0 ? 'buy' : 'sell'}">${s.dir > 0 ? 'BUY' : 'SELL'} <span style="font-size:17px">${o.st === 'live' ? '<span class="nowtag">ENTER NOW</span>' : o.st === 'running' ? '· running, too late to enter' : 'limit order'}</span></div><span class="chip">${o.swing ? 'Daily trend swing' : tfName(o.tf) + ' entry' + (o.adv ? ' · advance order' : '')}</span></div>
+    <div class="row between"><div class="state ${s.dir > 0 ? 'buy' : 'sell'}">${s.dir > 0 ? 'BUY' : 'SELL'} <span style="font-size:17px">${o.st === 'live' ? '<span class="nowtag">ENTER NOW</span>' : 'limit order'}</span></div><span class="chip">${o.swing ? 'Daily trend swing' : tfName(o.tf) + ' entry' + (o.adv ? ' · advance order' : '')}</span></div>
     <div class="levels">
       <div class="e"><span>Entry</span><b>${pf(sym, s.entry)}</b><small>${o.swing ? 'market, ' + new Date(s.bosT).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : 'limit order'}</small></div>
       <div class="s"><span>Stop loss</span><b>${pf(sym, s.sl)}</b><small>${lots ? '−' + rand(moneyAt(sym, lots, risk)) : ''}</small></div>
@@ -733,7 +753,7 @@ function orderBlock(sym, o, bias, taken) {
     <div class="facts"><div><span>Lot size</span><b>${lots ? lots.toFixed(2) : 'Stop too wide'}</b></div><div><span>Reward : risk</span><b>${fx(s.rr, 1)} : 1</b></div><div><span>${o.swing ? 'Close by (if still open)' : s.status === 'pending' ? 'Cancel if not filled by' : 'Filled'}</span><b>${esc(tShort(o.swing ? s.validUntil : s.status === 'pending' ? s.validUntil : s.fillT))}</b></div></div>
     ${lots ? '' : `<p class="warnc" style="margin:0;font-size:14px">${esc(minLotNote(sym, s.entry, s.sl))}</p>`}
     ${o.swing ? '' : patternBox(sym, s, bias)}
-    <p class="small" style="margin:0">${o.swing ? 'Rule: Daily and 4H structure agree and price is on the trend side of the daily 20 EMA. Stop 1.5 × daily ATR, target 3 × daily ATR (2R). If neither is hit in 5 days, close it. ' : ''}${o.st === 'live' ? 'Price has reached the entry and is still close to it: enter at market now (or your limit order has filled). ' : o.st === 'running' ? `Price reached the entry and has already moved more than ${LIVE_R}R away. Don't chase it; wait for the next signal. ` : 'Place a limit order now; it fills by itself if price comes back. '}${esc(o.swing ? swingLine(sym) : trackLine(o.adv, sym, o.tf))}</p>
+    <p class="small" style="margin:0">${o.swing ? 'Rule: Daily and 4H structure agree and price is on the trend side of the daily 20 EMA. Stop 1.5 × daily ATR, target 3 × daily ATR (2R). If neither is hit in 5 days, close it. ' : ''}${o.st === 'live' ? `Price has reached the entry and is still close to it: enter at market now (or your limit order has filled). <b class="warnc">${esc(expiryLine(sym, o.key, s))}</b> ` : `Place a limit order now; it fills by itself if price comes back. Cancel it if it has not filled by ${esc(tShort(s.validUntil))}. Once it fills, the 2-hour / ${LIVE_R}R expiry applies. `}${esc(o.swing ? swingLine(sym) : trackLine(o.adv, sym, o.tf))}</p>
     <div class="row">${taken.has(id) ? '<span class="chip bull">✓ Logged in My trades</span>' : `<button type="button" class="green" data-take="${sym}|${o.key}">I took this trade</button>`}<button type="button" class="ghost sm" data-copy="${sym}|${o.key}">Copy levels</button></div>
   </div>`;
 }
@@ -751,14 +771,16 @@ function renderSignals() {
     if (act.length) {
       body = orderBlock(sym, view.main, c.bias, taken);
       if (view.clash) body = `<div class="banner warn" style="margin:0">Two setups on this market point in opposite directions (the 4-hour and daily trends disagree). Stand aside: skip both.</div>` + body;
-      if (view.rest.length) body += `<details class="pat"><summary>${view.rest.length} more setup${view.rest.length > 1 ? 's' : ''} on this market (hidden so they don't clash)</summary>${view.rest.map(o => `<p class="small" style="margin-top:6px">${o.s.dir > 0 ? 'BUY' : 'SELL'} ${{order: 'limit order', live: 'live', running: 'running'}[o.st]} · ${tfName(o.tf)} · entry ${pf(sym, o.s.entry)}, SL ${pf(sym, o.s.sl)}, TP ${pf(sym, o.s.tp)}</p>`).join('')}</details>`;
+      if (view.rest.length) body += `<details class="pat"><summary>${view.rest.length} more setup${view.rest.length > 1 ? 's' : ''} on this market (hidden so they don't clash)</summary>${view.rest.map(o => `<p class="small" style="margin-top:6px">${o.s.dir > 0 ? 'BUY' : 'SELL'} ${{order: 'limit order', live: 'live'}[o.st]} · ${tfName(o.tf)} · entry ${pf(sym, o.s.entry)}, SL ${pf(sym, o.s.sl)}, TP ${pf(sym, o.s.tp)}</p>`).join('')}</details>`;
     } else {
       const r = m.res[configs()[0].key], cc = r?.ctx || c;
       const wait = cc.bias === 0 && S().style !== 'all' ? 'Daily and 4-hour trends disagree, so no trades on this market for now.' :
         (cc.bias >= 0 && cc.bullSweep ? `Price swept a low at ${tShort(r.entry[cc.bullSweep.i]?.t)}. Waiting for a candle to close above ${pf(sym, cc.bullSweep.bos)} to confirm a buy.` :
          cc.bias <= 0 && cc.bearSweep ? `Price swept a high at ${tShort(r.entry[cc.bearSweep.i]?.t)}. Waiting for a candle to close below ${pf(sym, cc.bearSweep.bos)} to confirm a sell.` :
          c.bias > 0 ? 'Uptrend: waiting for price to dip and sweep a recent low during London or New York hours.' : c.bias < 0 ? 'Downtrend: waiting for price to spike and sweep a recent high during London or New York hours.' : 'Waiting for the trend to become clear.');
-      body = `<div class="state none">No signal right now</div><p style="margin:0;font-size:15px">${esc(wait)}</p>${patternBox(sym, null, c.bias)}`;
+      const ex = [...expired.values()].filter(e => e.sym === sym && e.t > Date.now() - 24 * 36e5).at(-1), swOpen = m.res.ts?.signals?.at(-1);
+      const exNote = ex ? `<p class="small" style="margin:0">Last signal expired: ${ex.s.dir > 0 ? 'BUY' : 'SELL'} at ${pf(sym, ex.s.entry)}, because ${esc(ex.why)}.${ex.s.swing && swOpen && swOpen.status === 'filled' ? ` The trend swing rule takes no new swing on ${NAME[sym]} until that one would have closed (${esc(tShort(swOpen.validUntil))}).` : ''}</p>` : '';
+      body = `<div class="state none">No signal right now</div><p style="margin:0;font-size:15px">${esc(wait)}</p>${exNote}${patternBox(sym, null, c.bias)}`;
     }
     cards.push(`<article class="card sig${view.main?.st === 'live' && !view.clash ? ' islive' : ''}">
       <div class="hd"><div class="nm"><h3>${NAME[sym]}</h3><span>${sym}</span></div><span class="px" data-px="${sym}">${pf(sym, priceOf(sym))}</span></div>
@@ -773,7 +795,7 @@ function renderSignals() {
   const hist = [];
   for (const sym of SYMS) for (const cf of configs()) for (const s of market[sym]?.res?.[cf.key]?.signals || []) if (!hist.some(h => h.sym === sym && h.s.dir === s.dir && Math.abs(h.s.entry - s.entry) < 1e-9)) hist.push({sym, tf: cf.swing ? 'swing' : cf.tf, s});
   hist.sort((a, b) => b.s.bosT - a.s.bosT);
-  const lab = s => ({pending: 'Waiting for entry', filled: 'Open now', expired: 'Never filled', ranAway: 'Missed (went to TP without filling)', cancelled: 'Skipped (outside session)', closed: s.result === 'TP' ? 'Take profit hit' : s.result === 'SL' ? 'Stop loss hit' : s.result === 'BE' ? 'Half profit, rest at entry' : s.result === 'oppBOS' ? 'Closed early (structure broke)' : s.result === 'time' ? 'Closed after 5 days' : 'Closed before weekend'}[s.status]);
+  const lab = s => ({pending: 'Waiting for entry', filled: s.swing ? 'Rule trade still running' : 'Open now', expired: 'Never filled', ranAway: 'Missed (went to TP without filling)', cancelled: 'Skipped (outside session)', closed: s.result === 'TP' ? 'Take profit hit' : s.result === 'SL' ? 'Stop loss hit' : s.result === 'BE' ? 'Half profit, rest at entry' : s.result === 'oppBOS' ? 'Closed early (structure broke)' : s.result === 'time' ? 'Closed after 5 days' : 'Closed before weekend'}[s.status]);
   $('#sigHist').innerHTML = hist.length ? `<table class="stack"><thead><tr><th>When</th><th>Signal</th><th class="n">Entry</th><th class="n">Stop</th><th class="n">Target</th><th>What happened</th><th class="n">Result</th></tr></thead><tbody>${hist.slice(0, 40).map(({sym, tf, s}) => `<tr><td data-l="When">${esc(tDate(s.bosT))}</td><td data-l="Signal"><b class="${s.dir > 0 ? 'pos' : 'neg'}">${s.dir > 0 ? 'BUY' : 'SELL'}</b> ${NAME[sym]} <span class="small">${tfName(tf)}</span></td><td class="n" data-l="Entry">${pf(sym, s.entry)}</td><td class="n" data-l="Stop">${pf(sym, s.sl)}</td><td class="n" data-l="Target">${pf(sym, s.tp)}</td><td data-l="What happened">${esc(lab(s))}</td><td class="n ${s.r > 0 ? 'pos' : s.r < 0 ? 'neg' : ''}" data-l="Result">${s.status === 'closed' ? (s.r > 0 ? '+' : '') + fx(s.r, 1) + 'R' : ''}</td></tr>`).join('')}</tbody></table><p class="small">R = multiples of your risk. +2R at 1% risk is +2% of your account.</p>` : '<p class="small">No signals in the loaded history yet.</p>';
 }
 
@@ -897,7 +919,7 @@ fetch('research/full_backtest_results.json?v=7').then(r => r.ok ? r.json() : nul
 document.addEventListener('click', async e => {
   const b = e.target.closest('button, summary'); if (!b) return;
   if (b.hasAttribute('data-close')) b.closest('dialog').close();
-  if (b.dataset.take) { const [sym, key, mkt] = b.dataset.take.split('|'), s = activeOf(sym, key); if (s) { const st = stateOf(sym, key, s), e = mkt || st === 'live' || st === 'running' ? +pf(sym, priceOf(sym)) : s.entry; openLog({sym, dir: s.dir, entry: e, sl: s.sl, tp: s.tp, lots: lotsFor(sym, e, s.sl), signal: sigId(sym, key, s), note: s.tag}); } }
+  if (b.dataset.take) { const [sym, key, mkt] = b.dataset.take.split('|'), s = activeOf(sym, key); if (s) { const st = stateOf(sym, key, s), e = mkt || st === 'live' ? +pf(sym, priceOf(sym)) : s.entry; openLog({sym, dir: s.dir, entry: e, sl: s.sl, tp: s.tp, lots: lotsFor(sym, e, s.sl), signal: sigId(sym, key, s), note: s.tag}); } }
   if (b.dataset.copy) { const [sym, key, mkt] = b.dataset.copy.split('|'), s = activeOf(sym, key); if (!s) return; const t = mkt ? `${s.dir > 0 ? 'BUY' : 'SELL'} NOW (market) ${sym} SL ${pf(sym, s.sl)} TP ${pf(sym, s.tp)} lots ${lotsFor(sym, priceOf(sym), s.sl).toFixed(2)}` : `${s.dir > 0 ? 'BUY' : 'SELL'} LIMIT ${sym} entry ${pf(sym, s.entry)} SL ${pf(sym, s.sl)} TP ${pf(sym, s.tp)} lots ${lotsFor(sym, s.entry, s.sl).toFixed(2)}`; try { await navigator.clipboard.writeText(t); toast('Copied'); } catch (err) { toast(t); } }
   if (b.dataset.closeAt) { const card = b.closest('[data-id]'); closeTrade(card.dataset.id, b.dataset.closeAt, card.querySelector('[data-closepx]')?.value); }
   if (b.dataset.del && confirm('Delete this trade from your log?')) { store.trades = store.trades.filter(t => t.id !== b.dataset.del); save(); renderAll(); }

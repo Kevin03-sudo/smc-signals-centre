@@ -79,6 +79,7 @@ Everything below was measured on years and markets the rules were not tuned on. 
 What the site shows because of this:
 
 - The **Daily trend swing** is on by default (`SMC.trendSwing` in `engine.js`, checked against the research script trade by trade). Each weekday morning it shows an **ENTER NOW** market signal: 09:00 SA time for gold, and 10:00 for the indices, because Deriv's index prices start at 07:00 UTC. The decision bar is the first 1H bar of the day at or after 06:00 UTC.
+- A signal you didn't take **expires** at the first of: price moving 0.3R past the entry in the trade's direction (checked on every tick and on the candles, so a reload can't bring it back), 2 hours after price first reached the entry, or the stop or target being hit. Live cards show the exact expiry price and time.
 - Each market shows one thing: ENTER NOW, then a limit order, then nothing. Other setups are tucked away; if two point opposite ways, the card says stand aside. A live signal raises a banner, three beeps, a notification and a flashing tab title.
 
 - Each card has a **Next 24 hours** box. It shows the chance that price ends higher, with that model's real accuracy printed next to it. It also shows the typical high and low for today, and the band price stays inside on 8 in 10 days. It flags a take profit that sits beyond that band.
