@@ -1,0 +1,27 @@
+
+as coded: share of turns where price reached the value level before breaking the turn's high
+  Gold 2004-14     medium 48% (random walk 45%, edge +2.7 pts) of 1089 | small 48% (random walk 48%, edge +0.7 pts) of 2200
+  Gold 2015-25     medium 49% (random walk 46%, edge +3.0 pts) of 1315 | small 49% (random walk 48%, edge +0.7 pts) of 2377
+  US500 2021-26    medium 43% (random walk 44%, edge -0.9 pts) of 506 | small 48% (random walk 48%, edge +0.7 pts) of 1279
+  NAS100 2021-26   medium 44% (random walk 44%, edge +0.5 pts) of 564 | small 46% (random walk 45%, edge +0.9 pts) of 1096
+  Deriv XAUUSD     medium 47% (random walk 50%, edge -2.5 pts) of 91 | small 51% (random walk 47%, edge +3.2 pts) of 223
+  Deriv US500      medium 47% (random walk 49%, edge -2.3 pts) of 53 | small 44% (random walk 47%, edge -2.3 pts) of 153
+  Deriv NAS100     medium 58% (random walk 53%, edge +5.4 pts) of 67 | small 48% (random walk 49%, edge -0.9 pts) of 125
+
+h1 swings 5 bars: share of turns where price reached the value level before breaking the turn's high
+  Gold 2004-14     medium 44% (random walk 44%, edge +0.6 pts) of 760 | small 45% (random walk 45%, edge +0.3 pts) of 1330
+  Gold 2015-25     medium 48% (random walk 44%, edge +3.5 pts) of 888 | small 48% (random walk 47%, edge +1.3 pts) of 1437
+  US500 2021-26    medium 40% (random walk 43%, edge -3.4 pts) of 320 | small 46% (random walk 46%, edge -0.0 pts) of 808
+  NAS100 2021-26   medium 43% (random walk 42%, edge +0.9 pts) of 389 | small 42% (random walk 42%, edge -0.4 pts) of 651
+  Deriv XAUUSD     medium 40% (random walk 44%, edge -3.5 pts) of 65 | small 54% (random walk 50%, edge +4.0 pts) of 134
+  Deriv US500      medium 41% (random walk 45%, edge -4.6 pts) of 37 | small 45% (random walk 43%, edge +2.1 pts) of 103
+  Deriv NAS100     medium 49% (random walk 49%, edge -0.1 pts) of 49 | small 42% (random walk 43%, edge -1.2 pts) of 76
+
+any HTF POI (no turn / previous-structure check): share of turns where price reached the value level before breaking the turn's high
+  Gold 2004-14     medium 48% (random walk 46%, edge +2.3 pts) of 1407 | small 49% (random walk 48%, edge +0.7 pts) of 1882
+  Gold 2015-25     medium 48% (random walk 46%, edge +2.1 pts) of 1658 | small 49% (random walk 48%, edge +1.0 pts) of 2034
+  US500 2021-26    medium 45% (random walk 46%, edge -1.0 pts) of 604 | small 48% (random walk 47%, edge +0.9 pts) of 1181
+  NAS100 2021-26   medium 45% (random walk 44%, edge +0.3 pts) of 681 | small 46% (random walk 45%, edge +1.0 pts) of 979
+  Deriv XAUUSD     medium 51% (random walk 50%, edge +1.2 pts) of 114 | small 49% (random walk 47%, edge +1.8 pts) of 200
+  Deriv US500      medium 52% (random walk 50%, edge +1.8 pts) of 64 | small 42% (random walk 46%, edge -4.2 pts) of 142
+  Deriv NAS100     medium 60% (random walk 53%, edge +7.2 pts) of 70 | small 47% (random walk 49%, edge -2.1 pts) of 122

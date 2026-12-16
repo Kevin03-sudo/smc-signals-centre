@@ -19,6 +19,29 @@ Live site: https://kevin03-sudo.github.io/smc-signals-centre/
   - Which signals to show (your plan, or intraday + swing), advance orders, and the news pause.
 - **How it works (?)**: the rules in plain words and the full backtest table.
 
+## TGK strategy: the default signals (Dec 2026)
+
+The signals follow the user's TGK videos (Market Direction, POIs and Structure, Entries 3.1-3.3). The rules are
+written down, with the video and time for each, in `research/tgk/TGK_RULES.md`. Section 8 of that file maps every
+rule, in video order, to the code in `tgk.js`. Word-for-word transcripts are in `research/tgk/transcripts/`.
+Chart patterns, the forecast and the trend swing are support layers only.
+
+Backtest (`node research/tgk_test.js`): average R per closed trade after spread, all TGK signal kinds together.
+
+| Set | Trades | Avg R |
+|---|---|---|
+| Gold 2004-14 (development) | 1635 | -0.095 |
+| Gold 2015-25 | 1880 | -0.076 |
+| US500 2021-26 | 827 | -0.005 |
+| NAS100 2021-26 | 768 | -0.049 |
+| Deriv XAUUSD (last year) | 118 | -0.012 |
+| Deriv US500 (last year) | 88 | +0.103 |
+| Deriv NAS100 (last year) | 97 | +0.244 |
+
+- Results by kind are in `research/tgk_test_output.txt`. Switching each rule off in turn (`research/tgk_ablation_output.txt`) changes results only within noise.
+- POI limit entries beat random entry levels in the same zone on 3 of the 4 long sets.
+- No long-run edge is proven. Stop loss, take profit and management are not in Parts 1-3; the user's plan is used until Part 4 (Market Approach) is supplied.
+
 ## The rules (engine.js)
 - **Direction:** Daily and 4H structure must agree (higher highs and higher lows, or lower highs and lower lows).
   - Optional intraday: the 4H trend alone decides, with 1H or 15M entries.

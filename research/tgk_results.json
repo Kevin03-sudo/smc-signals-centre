@@ -1,0 +1,401 @@
+{
+ "Gold 2004-14": {
+  "medium": {
+   "n": 116,
+   "avg": -0.221,
+   "win": 28
+  },
+  "inner": {
+   "n": 90,
+   "avg": -0.352,
+   "win": 22
+  },
+  "extension": {
+   "n": 11,
+   "avg": -0.323,
+   "win": 27
+  },
+  "reeval": {
+   "n": 60,
+   "avg": -0.126,
+   "win": 30
+  },
+  "h4": {
+   "n": 89,
+   "avg": -0.023,
+   "win": 37
+  },
+  "h4re": {
+   "n": 105,
+   "avg": -0.044,
+   "win": 41
+  },
+  "h4ext": {
+   "n": 2,
+   "avg": -0.723,
+   "win": 0
+  },
+  "nonStd": {
+   "n": 64,
+   "avg": 0.111,
+   "win": 39
+  },
+  "small": {
+   "n": 660,
+   "avg": -0.067,
+   "win": 35
+  },
+  "reentry": {
+   "n": 275,
+   "avg": -0.08,
+   "win": 33
+  },
+  "sweep": {
+   "n": 163,
+   "avg": -0.12,
+   "win": 33
+  }
+ },
+ "Gold 2015-25": {
+  "medium": {
+   "n": 113,
+   "avg": -0.21,
+   "win": 27
+  },
+  "inner": {
+   "n": 115,
+   "avg": -0.056,
+   "win": 33
+  },
+  "extension": {
+   "n": 16,
+   "avg": -0.537,
+   "win": 19
+  },
+  "reeval": {
+   "n": 62,
+   "avg": 0.118,
+   "win": 37
+  },
+  "h4": {
+   "n": 89,
+   "avg": -0.14,
+   "win": 31
+  },
+  "h4re": {
+   "n": 115,
+   "avg": 0.026,
+   "win": 41
+  },
+  "h4ext": {
+   "n": 1,
+   "avg": -1.01,
+   "win": 0
+  },
+  "nonStd": {
+   "n": 55,
+   "avg": 0.065,
+   "win": 36
+  },
+  "small": {
+   "n": 792,
+   "avg": -0.072,
+   "win": 35
+  },
+  "reentry": {
+   "n": 297,
+   "avg": -0.045,
+   "win": 34
+  },
+  "sweep": {
+   "n": 225,
+   "avg": -0.148,
+   "win": 33
+  }
+ },
+ "US500 2021-26": {
+  "medium": {
+   "n": 41,
+   "avg": 0.645,
+   "win": 49
+  },
+  "inner": {
+   "n": 33,
+   "avg": 0.048,
+   "win": 36
+  },
+  "extension": {
+   "n": 3,
+   "avg": 0.445,
+   "win": 33
+  },
+  "reeval": {
+   "n": 20,
+   "avg": -0.289,
+   "win": 25
+  },
+  "h4": {
+   "n": 39,
+   "avg": 0.001,
+   "win": 31
+  },
+  "h4re": {
+   "n": 46,
+   "avg": 0.132,
+   "win": 39
+  },
+  "h4ext": {
+   "n": 0,
+   "avg": null,
+   "win": null
+  },
+  "nonStd": {
+   "n": 28,
+   "avg": -0.102,
+   "win": 29
+  },
+  "small": {
+   "n": 433,
+   "avg": -0.099,
+   "win": 31
+  },
+  "reentry": {
+   "n": 90,
+   "avg": 0.019,
+   "win": 36
+  },
+  "sweep": {
+   "n": 94,
+   "avg": 0.11,
+   "win": 43
+  }
+ },
+ "NAS100 2021-26": {
+  "medium": {
+   "n": 50,
+   "avg": 0.171,
+   "win": 38
+  },
+  "inner": {
+   "n": 31,
+   "avg": -0.395,
+   "win": 19
+  },
+  "extension": {
+   "n": 13,
+   "avg": 0.432,
+   "win": 46
+  },
+  "reeval": {
+   "n": 24,
+   "avg": -0.494,
+   "win": 17
+  },
+  "h4": {
+   "n": 44,
+   "avg": -0.082,
+   "win": 27
+  },
+  "h4re": {
+   "n": 55,
+   "avg": 0.025,
+   "win": 35
+  },
+  "h4ext": {
+   "n": 0,
+   "avg": null,
+   "win": null
+  },
+  "nonStd": {
+   "n": 45,
+   "avg": -0.118,
+   "win": 24
+  },
+  "small": {
+   "n": 312,
+   "avg": -0.065,
+   "win": 32
+  },
+  "reentry": {
+   "n": 123,
+   "avg": -0.075,
+   "win": 29
+  },
+  "sweep": {
+   "n": 71,
+   "avg": 0.129,
+   "win": 45
+  }
+ },
+ "Deriv XAUUSD": {
+  "medium": {
+   "n": 9,
+   "avg": -0.329,
+   "win": 22
+  },
+  "inner": {
+   "n": 9,
+   "avg": 0.528,
+   "win": 44
+  },
+  "extension": {
+   "n": 0,
+   "avg": null,
+   "win": null
+  },
+  "reeval": {
+   "n": 5,
+   "avg": 0.357,
+   "win": 40
+  },
+  "h4": {
+   "n": 5,
+   "avg": -1.006,
+   "win": 0
+  },
+  "h4re": {
+   "n": 3,
+   "avg": -1.009,
+   "win": 0
+  },
+  "h4ext": {
+   "n": 0,
+   "avg": null,
+   "win": null
+  },
+  "nonStd": {
+   "n": 0,
+   "avg": null,
+   "win": null
+  },
+  "small": {
+   "n": 64,
+   "avg": 0.124,
+   "win": 42
+  },
+  "reentry": {
+   "n": 15,
+   "avg": -0.192,
+   "win": 27
+  },
+  "sweep": {
+   "n": 8,
+   "avg": -0.251,
+   "win": 25
+  }
+ },
+ "Deriv US500": {
+  "medium": {
+   "n": 5,
+   "avg": 0.21,
+   "win": 40
+  },
+  "inner": {
+   "n": 2,
+   "avg": 0.49,
+   "win": 50
+  },
+  "extension": {
+   "n": 0,
+   "avg": null,
+   "win": null
+  },
+  "reeval": {
+   "n": 2,
+   "avg": -1.012,
+   "win": 0
+  },
+  "h4": {
+   "n": 6,
+   "avg": -0.009,
+   "win": 33
+  },
+  "h4re": {
+   "n": 4,
+   "avg": 0.506,
+   "win": 50
+  },
+  "h4ext": {
+   "n": 0,
+   "avg": null,
+   "win": null
+  },
+  "nonStd": {
+   "n": 3,
+   "avg": -1.043,
+   "win": 0
+  },
+  "small": {
+   "n": 51,
+   "avg": 0.104,
+   "win": 35
+  },
+  "reentry": {
+   "n": 9,
+   "avg": -0.155,
+   "win": 33
+  },
+  "sweep": {
+   "n": 6,
+   "avg": 1.051,
+   "win": 67
+  }
+ },
+ "Deriv NAS100": {
+  "medium": {
+   "n": 10,
+   "avg": 0.611,
+   "win": 40
+  },
+  "inner": {
+   "n": 3,
+   "avg": -0.009,
+   "win": 33
+  },
+  "extension": {
+   "n": 0,
+   "avg": null,
+   "win": null
+  },
+  "reeval": {
+   "n": 1,
+   "avg": -1.011,
+   "win": 0
+  },
+  "h4": {
+   "n": 8,
+   "avg": 0.945,
+   "win": 75
+  },
+  "h4re": {
+   "n": 8,
+   "avg": 0.558,
+   "win": 63
+  },
+  "h4ext": {
+   "n": 0,
+   "avg": null,
+   "win": null
+  },
+  "nonStd": {
+   "n": 0,
+   "avg": null,
+   "win": null
+  },
+  "small": {
+   "n": 47,
+   "avg": -0.038,
+   "win": 30
+  },
+  "reentry": {
+   "n": 15,
+   "avg": 0.208,
+   "win": 47
+  },
+  "sweep": {
+   "n": 5,
+   "avg": 1.036,
+   "win": 80
+  }
+ }
+}

@@ -123,25 +123,55 @@ Inside the H4 pro-trend are smaller pro, counter, pro moves, and the counters ar
 - "Price + points of interest + structure = entries" `[P3.3 end card]`.
 - "A systematic approach to price, governed by a set of rules, is the key to consistency" `[P3.3 2:43]`. That is the topic of **Part 4 (Market Approach), which was not supplied.**
 
-## 8. How the signals centre applies this (checklist, buys; mirror for sells)
+## 8. How the signals centre applies this, rule by rule, in the videos' order
 
-Each step points to the rules above. The code lives in `engine.js` (`tgk*` functions).
+The code is `tgk.js` (`tgk()`), run on 1H candles; 4H and Daily candles are built from them. Nothing uses a candle
+before it has closed. Every rule in sections 1-6 is listed here. "Choice" means the video gives no number, so a
+measurement choice in `TGKDEF` is used (section 9).
 
-1. **Daily direction** (D2, D3): the Daily pro-trend sets which side we trade. When the Daily is in its counter, the H4 pro-trend runs the other way (D7).
-2. **Where is H4 now?** H4 pro-trend (with the Daily) or H4 counter (S2, H1-H6).
-3. **Price first** (D5, M3): find where buyers last found value:
-   - medium counter → the low of the previous small counter (M3);
-   - option 2/4 → the small counter low or medium counter low (M9);
-   - H4 counter → the medium counter low (H1, H3).
-   Everything above that price is void (M3, H3). Never go below the floors: the previous medium counter low (M6) and the previous H4 counter low (H5).
-4. **POI in the desired zone** (POI table, M4): an H1/H4 POI at or below the value price, entered around the POI, not at the exact turn (POI0). The H4 counter ends only with an H4 POI reaction (§4).
-5. **Non-standard conditions** (M8): after a fast move into the H4 POI, a flag sweep after the reaction is the entry.
-6. **Small-counter entries** (E-FS, E-SW) are allowed but must be **exited when a medium counter starts** (M5).
+| Rule | How the code applies it | Kind of signal |
+|---|---|---|
+| D1-D3 pro, counter, pro; H4 and Daily | Daily trend (3-candle swings) sets the side; the H4 is "pro" when it trends with the Daily, else "counter" | – |
+| D4 direction is almost everything | Only trades in the Daily direction; no clear Daily trend = no trades | – |
+| D5 price first | Every limit order must have its entry at or beyond the value price (`makeLimit`) | all limit kinds |
+| D6 T-shirt example: early/late sellers, 55 never again | Value prices (M3, H3) and floors (M6, H5) | – |
+| D7 Daily counter turns the H4 the other way | When the Daily trend flips, all counters reset and the new side is traded | – |
+| POI0 entry around a POI, not the exact turn | Entries are limit orders at a POI, never at the swing extreme | – |
+| POI #1-#6, #8 | `findPOIs()` on 1H, 4H and Daily (choice: sizes in TGKDEF) | – |
+| POI #7 institutional reversal | On hold in the video: not used | – |
+| POI-L / FVG "just above, not into it" | FVG, shadow block, hidden POI, liquidity grab, range order block: entry at the near edge. Order and breaker blocks: 50% (user plan) | – |
+| E-FS flag sweep | 1H and 4H flag sweeps of the last retracement, any sweep type | small, nonStd |
+| E-RE re-entry | A filled limit trade's POI gets swept (direct, indirect or takeout): enter again | reentry |
+| E-SW sweeps of previous lows/highs | While a limit order waits, a sweep of an untouched previous 1H low inside its value zone replaces it with a market entry | sweep |
+| Sweep types (direct, indirect, takeout) | `sweptAt()`; used by every sweep above, and a POI closed through but swept back on the next candle stays alive | – |
+| Small counter: no previous POI | Flag sweeps in the pro-trend while no medium counter is waiting for value | small |
+| Medium counter: starts at a previous H4/Daily POI | A new 1H swing turns at a live 4H/Daily POI of the other side, formed before the current H4 trend and at a turn of that structure | – |
+| Medium counter ends at an H1 or H4 POI | Entry POI is from the 1H or 4H only | medium |
+| H4 counter ends only at an H4 POI | Entry POI is from the 4H only | h4, h4ext |
+| S2 inner structure of the H4 counter | Not traded: it runs against the Daily direction | – |
+| S3 simple vs complex | Counters are told apart by the POI they react to, never by size | – |
+| M1-M4 medium counter targets the small counter; value = its low; POIs above are void | Limit order only at or below the last 1H swing low before the turn | medium |
+| M5 exit small entries when a medium counter starts | A small trade closes the moment price reaches a POI that would start a medium counter | small |
+| M6 next medium counter not below the previous one's low | That low is the floor: no POI below it; the stop goes beyond it | all medium kinds |
+| M7 standard conditions | Normal case: wait for the value price | medium |
+| M8 non-standard (fast move) | Fast leg or huge candle (choice: size): no value wait; a flag sweep after the reaction is the entry | nonStd |
+| M9.1 small counter, buy, small counter, buy | Once value is reached, flag sweeps in the minor pro-trend are allowed | small |
+| M9.2 inner structure | A swing fails to pass the previous small counter high: limit order at that small counter's low and below | inner |
+| M9.3 sweep of the medium counter high | Confirmation: small counter flag sweeps. Extension: limit order at the medium counter low and below, cancelled if price goes past the sweep | small, extension |
+| M9.4 H4 reaction before the medium counter high | A 4H POI is touched, or a 4H pullback made during the medium counter is swept on the 4H: limit order at the medium counter low and below | reeval |
+| H6 no medium inside a medium | While a medium counter is open (its high not broken), no new one starts | – |
+| H1-H3 H4 counter targets the medium counter low; buying above it is "suicide" | 4H limit order only at or below the last medium counter low | h4 |
+| H4.1 react at an H4 POI and buy again | The h4 order above | h4 |
+| H4.2 fails before the H4 counter high, comes back | After a 1H swing turns at a 4H/1H POI below the H4 counter high: limit order near the H4 counter low (choice: within 25% of the bounce) or below it | h4re |
+| H4.3 extension (complex H4 counter) | H4 counter high swept: limit order at the H4 counter low and below with a 4H POI | h4ext |
+| H5 H4 counter not below the previous H4 counter low | That low is the floor and the stop for H4 kinds | all H4 kinds |
+| H6 no H4 counter inside an H4 counter | One H4 counter at a time; it ends when the H4 trend returns to the Daily direction | – |
+| SL, TP, size, management | Not in Parts 1-3. The user's plan: 1% risk, at least 2R, TP at the next opposite zone; stop beyond the floor/structure | – |
 
 ## 9. What the videos do NOT define (gaps; do not invent silently)
 
 The code needs a number for each of these. Each number used is a **measurement choice** written in
-`engine.js` (`TGKDEF`) and checked for sensitivity. It is not a TGK rule.
+`tgk.js` (`TGKDEF`) and checked for sensitivity. It is not a TGK rule.
 
 - How many candles, and how tight, make a "range order block"; what counts as "packed tightly".
 - How long a wick must be for "longer than usual" (liquidity grab), and for "short" vs "taller" (shadow/hidden).
@@ -149,6 +179,9 @@ The code needs a number for each of these. Each number used is a **measurement c
 - How big a swing must be to count as a pro/counter on each timeframe; how to measure "corrective" vs "covered a lot of prices in a short time" (standard vs non-standard).
 - **Stop loss, take profit, position size and trade management.** Not covered in Parts 1-3; probably Part 4 (Market Approach). Until the user supplies it, the user's own plan is used: 1% risk, minimum 2R, take profit at the next zone, close on an opposing break of structure, partials, 3%/5% daily/weekly limits.
 - Exact entry trigger inside the POI ("around" the POI). The examples show the entry as price trades into the POI.
+- How far above the H4 counter low is "slightly above" (H4.2). Choice: within 25% of the bounce.
+- How many failures make option 2 ("fails multiple times"). Choice: the first failure places the order.
+- The exact moment "the medium counter starts" for the small-counter exit (M5). Choice: when price first reaches a POI that would start one.
 - Which timeframe confirms an "H4 reaction" beyond the given example (a sweep of an H4 pullback on the H4 timeframe, M9.4).
 
 ## 10. Support layers (lower priority than TGK)
