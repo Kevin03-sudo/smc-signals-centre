@@ -207,6 +207,7 @@ button.ghost{background:rgba(255,255,255,.04);border-color:var(--edge)}
 <main class="wrap">
 <section id="v-signals">
   <div class="sec-title"><h2>Live signals</h2><span class="small live" id="scanStatus">Not connected</span></div>
+  <details class="panel" id="scanDiag" hidden><summary>Connection details (screenshot this if signals don't load)</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;margin:10px 0 0"></pre></details>
   <div class="panel" id="connectBox">
     <h3>Market data</h3>
     <p class="small" style="margin-top:0"><b>Deriv</b> works in South Africa and needs no account or key: the scanner reads Gold/USD, US 500 and US Tech 100 candles from Deriv's public feed and applies your plan every minute. <b>OANDA</b> needs an API token from an OANDA account.</p>
@@ -809,26 +810,69 @@ const saveSeen = () => { try { localStorage.setItem('smcsc.seen', JSON.stringify
 const market = {}; // sym -> {H1:[], M15:[], price, res:{H1,M15}}
 let scanning = false, lastScan = 0, firstScan = true, audio = null;
 const host = () => md.env === 'live' ? 'https://api-fxtrade.oanda.com' : 'https://api-fxpractice.oanda.com';
+const showDiag = lines => { const d = $('#scanDiag'); if (!d) return; d.hidden = !lines.length; d.querySelector('pre').textContent = lines.join('\n') + (lines.length ? '\n\nTried at ' + new Date().toLocaleTimeString() + ' · ' + navigator.userAgent.split(') ')[0] + ')' : ''); };
 const setScan = (t, cls) => { const e = $('#scanStatus'); e.textContent = t; e.className = 'small live ' + (cls || ''); };
 // Deriv public WebSocket feed (no account needed)
-let dws = null, dwsOpen = null, rid = 1; const dq = new Map();
+let dws = null, dwsOpen = null, rid = 1, dwsUrl = null, dLog = []; const dq = new Map();
+// Deriv has moved to a new API in 2026; try the new public address first, then the older ones.
+const DERIV_URLS = () => [
+  'wss://api.derivws.com/trading/v1/options/ws/public',
+  'wss://api.derivws.com/trading/v1/options/ws/public?app_id=' + (md.appId || 1089),
+  'wss://ws.derivws.com/websockets/v3?app_id=' + (md.appId || 1089),
+  'wss://ws.binaryws.com/websockets/v3?app_id=' + (md.appId || 1089),
+];
+function openOne(url) {
+  return new Promise((res, rej) => {
+    let w; try { w = new WebSocket(url); } catch (e) { return rej(new Error('blocked')); }
+    let opened = false;
+    const t = setTimeout(() => { rej(new Error('no answer')); try { w.close(); } catch (e) {} }, 10000);
+    w.onopen = () => {
+      // check that this address really answers API requests
+      w.send(JSON.stringify({ping: 1, req_id: 0}));
+    };
+    w.onmessage = ev => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (!opened) {
+        opened = true; clearTimeout(t);
+        if (m.error && m.msg_type !== 'ping') { rej(new Error(m.error.message || 'refused')); try { w.close(); } catch (e) {} return; }
+        w.onmessage = onDerivMsg; res(w); return;
+      }
+    };
+    w.onerror = () => { if (!opened) { clearTimeout(t); rej(new Error('could not connect')); } };
+    w.onclose = ev => { if (!opened) { clearTimeout(t); rej(new Error('closed (' + ev.code + ')')); } else { if (dws === w) dws = null; for (const [, p] of dq) p.rej(new Error('Deriv connection closed')); dq.clear(); } };
+  });
+}
+function onDerivMsg(ev) { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } const p = dq.get(m.req_id); if (!p) return; dq.delete(m.req_id); m.error ? p.rej(new Error('Deriv: ' + m.error.message)) : p.res(m); }
 function derivSocket() {
   if (dws && dws.readyState === 1) return Promise.resolve();
   if (dwsOpen) return dwsOpen;
-  dwsOpen = new Promise((res, rej) => {
-    const w = new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=' + (md.appId || 1089));
-    const t = setTimeout(() => { rej(new Error('Deriv did not answer. Check your connection.')); try { w.close(); } catch (e) {} }, 15000);
-    w.onopen = () => { clearTimeout(t); dws = w; res(); };
-    w.onerror = () => { clearTimeout(t); rej(new Error('Could not reach Deriv.')); };
-    w.onclose = () => { dws = null; for (const [, p] of dq) p.rej(new Error('Deriv connection closed')); dq.clear(); };
-    w.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } const p = dq.get(m.req_id); if (!p) return; dq.delete(m.req_id); m.error ? p.rej(new Error('Deriv: ' + m.error.message)) : p.res(m); };
-  }).finally(() => { dwsOpen = null; });
+  dwsOpen = (async () => {
+    dLog = [];
+    const urls = DERIV_URLS(); if (dwsUrl) urls.unshift(dwsUrl);
+    for (const u of [...new Set(urls)]) {
+      try { dws = await openOne(u); dwsUrl = u; dLog.push(u.replace('wss://', '') + ': OK'); await resolveSymbols(); return; }
+      catch (e) { dLog.push(u.replace('wss://', '') + ': ' + e.message); }
+    }
+    dwsUrl = null;
+    throw new Error('Could not reach Deriv.');
+  })().finally(() => { dwsOpen = null; });
   return dwsOpen;
 }
-async function derivReq(o) {
-  await derivSocket();
+// confirm the symbol names with Deriv's own list (they can change)
+let symsChecked = false;
+const SYM_MATCH = {XAUUSD: s => s.symbol === 'frxXAUUSD' || /gold/i.test(s.display_name) && /usd/i.test(s.display_name), US500: s => /^us ?500$/i.test(s.display_name) || s.symbol === 'OTC_SPC', NAS100: s => /us tech ?100/i.test(s.display_name) || s.symbol === 'OTC_NDX'};
+async function resolveSymbols() {
+  if (symsChecked) return; symsChecked = true;
+  try {
+    const m = await derivReqRaw({active_symbols: 'brief'});
+    const list = m.active_symbols || [];
+    for (const k of Object.keys(SYM_MATCH)) { const f = list.find(s => s.symbol === INST[k].dv) || list.find(SYM_MATCH[k]); if (f) INST[k].dv = f.symbol; else dLog.push(k + ': not in Deriv list'); }
+  } catch (e) { dLog.push('symbol list: ' + e.message); }
+}
+function derivReqRaw(o) {
   return new Promise((res, rej) => { const id = rid++; dq.set(id, {res, rej}); dws.send(JSON.stringify({...o, req_id: id})); setTimeout(() => { if (dq.has(id)) { dq.delete(id); rej(new Error('Deriv timed out')); } }, 20000); });
 }
+async function derivReq(o) { await derivSocket(); return derivReqRaw(o); }
 async function candles(sym, gran, count) {
   if (md.provider === 'deriv') {
     const g = gran === 'H1' ? 3600 : 900;
@@ -868,8 +912,9 @@ async function scan() {
       }
     }
     lastScan = Date.now(); notifyNew(); firstScan = false;
+    showDiag([]);
     setScan(`Live · ${md.provider === 'deriv' ? 'Deriv' : 'OANDA'} · checked ${new Date(lastScan).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}`, 'on');
-  } catch (e) { setScan(e.message || 'Connection problem', 'err'); }
+  } catch (e) { setScan(e.message || 'Connection problem', 'err'); showDiag(md.provider === 'deriv' ? dLog : []); }
   scanning = false; renderSignals();
 }
 function activeOf(sym, tf) {
