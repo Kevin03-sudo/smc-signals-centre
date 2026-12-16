@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07140f">
 <title>SMC Signals Centre</title>
-<script src="engine.js?v=6"></script>
+<script src="engine.js?v=7"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +96,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .pat{font-size:14px;border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.04);border:1px solid var(--edge)}
 .pat p{margin:2px 0}
 .ok{color:var(--green)}.bad{color:var(--red)}.warnc{color:var(--gold)}
+.fc{border-radius:14px;padding:12px 14px;background:rgba(0,0,0,.22);border:1px solid var(--edge);display:grid;gap:9px;font-size:14px}
+.fc h4{margin:0;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.02em}
+.fc .dirbar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06)}
+.fc .dirbar i{display:block;background:var(--green)}.fc .dirbar em{display:block;flex:1;background:var(--red);opacity:.75}
+.fc .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fc .two div{border-radius:10px;padding:7px 10px;background:rgba(255,255,255,.04)}
+.fc .two span{display:block;font-size:12px;color:var(--mute)}.fc .two b{font-size:16px}
+.fc .rng{position:relative;height:30px;margin:2px 4px}
+.fc .rng .band{position:absolute;top:11px;height:8px;border-radius:999px;background:color-mix(in srgb,var(--blue) 30%,transparent)}
+.fc .rng .core{position:absolute;top:11px;height:8px;border-radius:999px;background:color-mix(in srgb,var(--blue) 65%,transparent)}
+.fc .rng .now{position:absolute;top:4px;width:3px;height:22px;border-radius:2px;background:var(--gold);transform:translateX(-1px)}
+.fc .rng .tp{position:absolute;top:2px;width:2px;height:26px;background:var(--green)}
+.fc p{margin:0}
 .mini{width:100%;height:190px;display:block;background:rgba(0,0,0,.22);border-radius:12px;border:1px solid var(--edge)}
 details{border-top:1px solid var(--rule);padding-top:10px}summary{cursor:pointer;font-weight:600;min-height:30px}
 .tv{width:100%;height:420px;border:0;border-radius:12px;margin-top:8px}
@@ -283,7 +296,13 @@ legend{padding:0 6px;font-weight:700;font-size:14px;color:var(--gold)}
     <p>The scanner also looks for head and shoulders, double tops (M) and bottoms (W), bull and bear flags and pennants, RSI divergence and changes of character on the 1-hour and 4-hour charts. Each signal shows which recent patterns agree with it and which point the other way. A <b>reversal warning</b> appears when patterns are pointing against the current Daily and 4H direction.</p></div>
     <div><h4>How well has it done? (honest answer)</h4>
     <div id="btTable"></div>
-    <p>None of the versions has shown a <b>reliable profit</b> across gold, US 500 and NASDAQ 100. Your original plan on the 1-hour chart lost the least; gold 2020–2025 was its only clearly positive test. Loosening the rules (intraday, swing) gave more trades and bigger losses, and the chart-pattern filters did not fix it. Please trade it on a <b>demo account</b> and log every trade here before risking real money. After 20+ logged trades, your own numbers in My trades will tell you more than any backtest.</p></div>
+    <p>None of the versions has shown a <b>reliable profit</b> across gold, US 500 and NASDAQ 100. Your original plan on the 1-hour chart lost the least; gold 2020–2025 was its only clearly positive test. Loosening the rules (intraday, swing) gave more trades and bigger losses, and the chart-pattern filters did not fix it.</p>
+    <p><b>Deeper test (Dec 2026):</b> every setup the rules found since 2004 was played out on its own: about 24,000 setups. Then each was compared with random orders of the same size placed at random times. The setups did <b>not</b> beat the random orders: before spread both came out close to zero, and after spread both lost. Trying 192 versions of the open choices (which trend filter, sweep type, session, minimum stop, exit) gave no version that made money on the years it was tuned on (gold 2004–2014), so your rules were kept as they are rather than swapped for a lucky fit. Waiting for a confirmation candle at the 50% level, and running the plan on the Daily chart, did not beat random either.</p>
+    <p>Please trade it on a <b>demo account</b> and log every trade here before risking real money. After 20+ logged trades, your own numbers in My trades will tell you more than any backtest.</p></div>
+    <div><h4>The 24-hour forecast</h4>
+    <p>Each day at 09:00 (South Africa) every market gets a forecast for the next 24 hours, built from 16 readings: Daily and 4H structure, recent moves, RSI, where price sits in yesterday's and the 20-day range, sweeps of yesterday's high or low, chart patterns and volatility.</p>
+    <ul><li><b>Direction</b> is hard to predict. On years the model never saw, it was right about 52% of the time (gold 2008–2025, US 500 and NASDAQ 2021–2026) and 53% on the last year of Deriv prices. That is only slightly better than a coin flip, so the card shows the real percentage and says so.</li>
+    <li><b>Range</b> (how far price is likely to move) is much more predictable. The two lines on the card held on 8 in 10 unseen days in the long history, and on about 7–8 in 10 days on the last year of Deriv prices. Use it to judge whether a take profit is realistic for today.</li></ul></div>
     <div><h4>Where the data comes from</h4>
     <p class="small">Prices: Deriv's free public feed (live, updates every second) (prices can differ slightly from your broker, so check the levels on your broker's chart). News: the weekly economic calendar from Forex Factory, refreshed every few hours. Rand rate: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. Everything you log is saved only in this browser: use Settings → Back up my trades.</p></div>
   </div>
@@ -404,7 +423,7 @@ function subscribeTicks() {
 const host = () => S().env === 'live' ? 'https://api-fxtrade.oanda.com' : 'https://api-fxpractice.oanda.com';
 async function candles(sym, gran, count) {
   if (S().provider !== 'oanda') {
-    const g = gran === 'H1' ? 3600 : 900;
+    const g = gran === 'H1' ? 3600 : gran === 'D' ? 86400 : 900;
     const m = await derivReq({ticks_history: INST[sym].dv, style: 'candles', granularity: g, count, end: 'latest', adjust_start_time: 1});
     const now = Date.now() / 1000;
     return (m.candles || []).filter(x => x.epoch % g === 0).map(x => ({t: x.epoch * 1000, o: +x.open, h: +x.high, l: +x.low, c: +x.close, done: x.epoch + g <= now}));
@@ -459,6 +478,7 @@ async function scan() {
       m.ctx = SMC.run(h1, {sessionFn: sessFn, patternMode: 'off', ...H1x}, h1).ctx;
       // pattern watch: 1H and 4H, including changes of character
       const h4 = SMC.resample(h1, 4 * 36e5);
+      try { if (!m.D || Date.now() - (m.Dt || 0) > 36e5) { m.D = await candles(sym, 'D', 300); m.Dt = Date.now(); } m.fc = forecastNow(m); } catch (e) { m.fc = null; }
       m.pats = [...SMC.patterns(h1, {dur: 36e5}).map(e => ({...e, tf: '1H'})), ...SMC.patterns(h4, {dur: 4 * 36e5}).map(e => ({...e, tf: '4H'}))].sort((a, b) => b.avail - a.avail);
     }
     if (s.provider !== 'oanda') subscribeTicks();
@@ -563,9 +583,43 @@ function patternBox(sym, s, bias) {
   const rev = bias ? pats.filter(e => e.kind === 'reversal' && e.dir === -bias) : [];
   return `<div class="pat">${rev.length ? `<p><b class="warnc">⚠ Reversal warning:</b> ${rev.slice(0, 3).map(line).join('; ')} against the ${bias > 0 ? 'bullish' : 'bearish'} trend.</p>` : ''}<p class="small" style="margin-top:${rev.length ? 6 : 0}px">Recent patterns: ${pats.slice(0, 4).map(e => `<span class="${e.dir > 0 ? 'ok' : 'bad'}">${e.dir > 0 ? '▲' : '▼'}</span> ${line(e)}`).join(' · ')}</p></div>`;
 }
+// ---------- next-24h forecast (model and its measured accuracy: research/forecast_model.json)
+let fcModel = null, sigStats = null;
+const isWk = t => { const d = new Date(t).getUTCDay(); return d >= 1 && d <= 5; };
+function forecastNow(m) {
+  if (!fcModel || !m.D) return null;
+  const h1 = m.H1.filter(c => c.done && isWk(c.t)), dl = m.D.filter(c => c.done && isWk(c.t)).map(c => ({...c, end: c.t + 864e5}));
+  let i = h1.length - 1; while (i >= 0 && new Date(h1[i].t).getUTCHours() !== fcModel.hourUTC - 1) i--;
+  if (i < 0) return null;
+  const f = SMC.forecastSeries(h1, dl)(i); if (!f) return null;
+  return {...f, ...SMC.forecastApply(fcModel, f.x), made: h1[i].t + 36e5, until: h1[i].t + 36e5 + fcModel.horizonH * 36e5};
+}
+function forecastBox(sym, sig) {
+  const m = market[sym], f = m.fc; if (!fcModel) return '';
+  if (!f) return `<div class="fc"><h4>NEXT 24 HOURS</h4><p class="small">The forecast needs today's 09:00 candle and 300 days of history. It appears after the next price check.</p></div>`;
+  const R = fcModel.range[sym], acc = fcModel.accuracy[sym === 'XAUUSD' ? 'Gold 2004-2025' : sym + ' 2021-2026'], accD = fcModel.accuracy['Deriv ' + sym];
+  const up = Math.round(f.up * 100), hi50 = f.c + R.up50 * f.a, lo50 = f.c - R.dn50 * f.a, hi80 = f.c + R.up80 * f.a, lo80 = f.c - R.dn80 * f.a;
+  const lean = up >= 53 ? 'a slight lean up' : up <= 47 ? 'a slight lean down' : 'no real lean either way';
+  const px = priceOf(sym), lo = Math.min(lo80, px, sig ? sig.tp : Infinity), hi = Math.max(hi80, px, sig ? sig.tp : -Infinity), pos = v => ((v - lo) / (hi - lo || 1) * 100).toFixed(1) + '%';
+  const stale = Date.now() > f.until;
+  let tpNote = '';
+  if (sig) { const beyond = sig.dir > 0 ? sig.tp > hi80 : sig.tp < lo80; tpNote = beyond ? `<p class="warnc">The take profit is beyond the usual daily range (it is past the line price stays inside on 8 in 10 days), so expect this trade to need more than a day.</p>` : `<p class="small">The take profit is inside the usual daily range.</p>`; }
+  return `<div class="fc">
+    <h4>NEXT 24 HOURS · forecast made ${esc(tShort(f.made))}${stale ? ' · a new one comes at 09:00' : ''}</h4>
+    <div class="row between"><b>Chance price is higher in 24 hours: <span class="${up >= 53 ? 'ok' : up <= 47 ? 'bad' : ''}">${up}%</span></b><span class="small">${lean}</span></div>
+    <div class="dirbar" aria-hidden="true"><i style="width:${up}%"></i><em></em></div>
+    <p class="small">This is the share of past days that looked like today and ended higher. On years the model never saw it called the direction right ${acc ? Math.round(acc.acc * 100) : '–'}% of the time${accD ? ` (${Math.round(accD.acc * 100)}% on the last year of Deriv prices)` : ''}, so it is only slightly better than a coin flip. Use it as a tie-breaker, never as a reason to trade.</p>
+    <div class="two"><div><span>Typical high today</span><b>${pf(sym, hi50)}</b></div><div><span>Typical low today</span><b>${pf(sym, lo50)}</b></div></div>
+    <div class="rng" aria-hidden="true"><div class="band" style="left:${pos(lo80)};width:calc(${pos(hi80)} - ${pos(lo80)})"></div><div class="core" style="left:${pos(lo50)};width:calc(${pos(hi50)} - ${pos(lo50)})"></div>${sig ? `<div class="tp" style="left:${pos(sig.tp)}" title="Take profit"></div>` : ''}<div class="now" style="left:${pos(px)}" title="Price now"></div></div>
+    <p class="small">On 8 in 10 days price stays between <b>${pf(sym, lo80)}</b> and <b>${pf(sym, hi80)}</b> (from ${pf(sym, f.c)} at 09:00). On the last year of Deriv prices these lines held on about ${Math.round(Math.min(R.checkSecondHalf.up80, R.checkSecondHalf.dn80) * 10)}–${Math.round(Math.max(R.checkSecondHalf.up80, R.checkSecondHalf.dn80) * 10)} days in 10. Gold line = price now${sig ? ', green = take profit' : ''}.</p>
+    ${tpNote}
+  </div>`;
+}
 // measured track record per kind of order, from research/full_backtest_results.json
 let track = null;
-function trackLine(adv) {
+function trackLine(adv, sym, tf) {
+  const sk = S().style === 'all' ? null : 'plan';
+  if (!adv && sigStats && sk) { const v = sigStats[`${sym}|${tfName(tf)}|${sk}`]; if (v) return `What history says about setups like this on ${NAME[sym]} ${tfName(tf)} (${v.setups} of them since ${sym === 'XAUUSD' ? '2004' : '2021'}): about ${Math.round(v.fill * 10)} in 10 got filled, and ${Math.round(v.tp * 100)}% of filled ones reached the take profit (more were stopped out or closed at entry after the half-profit). Average result ${v.avgR > 0 ? '+' : ''}${v.avgR.toFixed(2)}R per filled trade after spread.`; }
   if (!track) return '';
   const k = adv ? 'Advance orders (Daily+4H, BOS, OB edge)' : S().style === 'all' ? ['Intraday (4H direction, sweep)', 'Swing (Daily direction, sweep)'] : ['Original plan (Daily+4H, sweep)'];
   const a = {n: 0, r: 0, o: 0, f: 0, w: 0};
@@ -584,7 +638,7 @@ function orderBlock(sym, o, bias, taken) {
     </div>
     <div class="facts"><div><span>Lot size</span><b>${lots ? lots.toFixed(2) : 'Stop too wide'}</b></div><div><span>Reward : risk</span><b>${fx(s.rr, 1)} : 1</b></div><div><span>${s.status === 'pending' ? 'Cancel if not filled by' : 'Filled'}</span><b>${esc(tShort(s.status === 'pending' ? s.validUntil : s.fillT))}</b></div></div>
     ${patternBox(sym, s, bias)}
-    <p class="small" style="margin:0">${s.status === 'filled' ? 'Price already touched the entry. Only join if it is still close to the entry price. ' : ''}${esc(trackLine(o.adv))}</p>
+    <p class="small" style="margin:0">${s.status === 'filled' ? 'Price already touched the entry. Only join if it is still close to the entry price. ' : ''}${esc(trackLine(o.adv, sym, o.tf))}</p>
     <div class="row">${taken.has(id) ? '<span class="chip bull">✓ Logged in My trades</span>' : `<button type="button" class="green" data-take="${sym}|${o.key}">I took this trade</button>`}<button type="button" class="ghost sm" data-copy="${sym}|${o.key}">Copy levels</button></div>
   </div>`;
 }
@@ -614,6 +668,7 @@ function renderSignals() {
       <div class="hd"><div class="nm"><h3>${NAME[sym]}</h3><span>${sym}</span></div><span class="px" data-px="${sym}">${pf(sym, priceOf(sym))}</span></div>
       <div class="chips">${chip('Daily', c.d)}${chip('4H', c.h4)}<span class="chip">${c.bias > 0 ? 'Buys only' : c.bias < 0 ? 'Sells only' : 'Stand aside'}</span></div>
       ${body}
+      ${forecastBox(sym, act[0]?.s)}
       ${mini(sym, firstKey, act[0]?.s)}
       <details><summary>Open the full chart (TradingView)</summary><div data-tv="${INST[sym].tv}|${act[0]?.tf === 'M15' ? 15 : 60}"></div></details>
     </article>`);
@@ -730,8 +785,10 @@ $('#csvBtn').addEventListener('click', () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], {type: 'text/csv'})); a.download = 'my-trades.csv'; a.click();
 });
 
+fetch('research/forecast_model.json?v=7').then(r => r.ok ? r.json() : null).then(j => { if (j) { fcModel = j; for (const sym of SYMS) if (market[sym]?.H1) market[sym].fc = forecastNow(market[sym]); renderSignals(); } }).catch(() => {});
+fetch('research/signal_stats.json?v=7').then(r => r.ok ? r.json() : null).then(j => { if (j) { sigStats = j; renderSignals(); } }).catch(() => {});
 // ---------- backtest table in "How it works"
-fetch('research/full_backtest_results.json?v=6').then(r => r.ok ? r.json() : null).then(j => {
+fetch('research/full_backtest_results.json?v=7').then(r => r.ok ? r.json() : null).then(j => {
   if (!j) return; track = j; renderSignals();
   const cols = [['Original plan (Daily+4H, sweep)', 'Your plan'], ['Intraday (4H direction, sweep)', 'Intraday'], ['Swing (Daily direction, sweep)', 'Swing'], ['Advance orders (Daily+4H, BOS, OB edge)', 'Advance orders']];
   const cell = s => !s ? '<td class="n small">–</td>' : `<td class="n ${s.netR > 0 ? 'pos' : s.netR < 0 ? 'neg' : ''}">${s.n ? (s.netR > 0 ? '+' : '') + s.netR.toFixed(1) + 'R' : '0'}<br><span class="small">${s.n} trades · ${s.n ? Math.round(s.winRate * 100) : 0}% won</span></td>`;

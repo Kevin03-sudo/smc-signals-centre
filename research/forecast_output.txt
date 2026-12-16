@@ -1,0 +1,48 @@
+Gold 2004-2025   5233 forecast days
+US500 2021-2026  1220 forecast days
+NAS100 2021-2026 1217 forecast days
+Deriv XAUUSD     196 forecast days
+Deriv US500      157 forecast days
+Deriv NAS100     157 forecast days
+
+DIRECTION (next 24h), every prediction made on data the model had not seen:
+Gold 2004-2025     n=4424 | model right 52.3% | price was up on 51.4% of days | simply following the Daily structure: 50.0%
+US500 2021-2026    n=1220 | model right 51.9% | price was up on 53.6% of days | simply following the Daily structure: 52.0%
+NAS100 2021-2026   n=1217 | model right 52.0% | price was up on 53.4% of days | simply following the Daily structure: 51.9%
+Deriv XAUUSD       n= 196 | model right 54.1% | price was up on 42.3% of days | simply following the Daily structure: 56.1%
+Deriv US500        n= 157 | model right 56.1% | price was up on 54.8% of days | simply following the Daily structure: 50.3%
+Deriv NAS100       n= 157 | model right 49.7% | price was up on 54.8% of days | simply following the Daily structure: 51.6%
+ALL history          model right 52.1%
+ALL Deriv year       model right 53.3%
+
+What the model output really meant (unseen data): model output -> share of days price went up
+  0.00-0.45:  567 days, up on 45.0%
+  0.45-0.50: 1912 days, up on 51.0%
+  0.50-0.55: 3044 days, up on 53.4%
+  0.55-1.00: 1848 days, up on 52.8%
+
+What the final model leans on (standardized weights):
+  1H RSI14                  0.194
+  1-day move                -0.160
+  vs daily EMA20            -0.142
+  place in 20-day range     0.138
+  daily RSI2                -0.093
+  daily RSI14               0.080
+  volatility vs normal      0.035
+  place in yesterday range  0.035
+  5-day move                0.034
+  20-day move               -0.031
+  PDH/PDL sweep             0.030
+  vs 1H EMA200              -0.027
+  D1 structure              -0.022
+  4H structure              0.022
+  chart patterns (36h)      -0.012
+  daily EMA50 slope         0.010
+
+RANGE (next 24h from 07:00 UTC), in daily-ATR units:
+XAUUSD  history: on half the days the high gets 0.40 ATR above the 07:00 price and the low 0.41 below; 80% lines +0.81 / -0.82 held on 81.0% / 80.5% of unseen days
+        Deriv feed: median +0.30 / -0.38; 80% lines +0.75 / -0.80. Lines from its first half held on its second half: 71.4% / 77.6%
+US500   history: on half the days the high gets 0.42 ATR above the 07:00 price and the low 0.40 below; 80% lines +0.81 / -0.90 held on 80.0% / 82.0% of unseen days
+        Deriv feed: median +0.54 / -0.48; 80% lines +0.93 / -1.08. Lines from its first half held on its second half: 83.5% / 65.8%
+NAS100  history: on half the days the high gets 0.41 ATR above the 07:00 price and the low 0.42 below; 80% lines +0.81 / -0.88 held on 79.0% / 82.2% of unseen days
+        Deriv feed: median +0.51 / -0.61; 80% lines +0.99 / -1.09. Lines from its first half held on its second half: 86.1% / 69.6%

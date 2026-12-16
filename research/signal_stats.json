@@ -1,0 +1,191 @@
+{
+ "XAUUSD|1H|plan": {
+  "setups": 399,
+  "fill": 0.373,
+  "tp": 0.201,
+  "avgR": -0.191,
+  "from": [
+   "Gold 1H 2004-2009",
+   "Gold 1H 2010-2014",
+   "Gold 1H 2015-2019",
+   "Gold 1H 2020-2025"
+  ]
+ },
+ "XAUUSD|1H|h4": {
+  "setups": 762,
+  "fill": 0.374,
+  "tp": 0.207,
+  "avgR": -0.109,
+  "from": [
+   "Gold 1H 2004-2009",
+   "Gold 1H 2010-2014",
+   "Gold 1H 2015-2019",
+   "Gold 1H 2020-2025"
+  ]
+ },
+ "XAUUSD|1H|d1": {
+  "setups": 808,
+  "fill": 0.342,
+  "tp": 0.203,
+  "avgR": -0.186,
+  "from": [
+   "Gold 1H 2004-2009",
+   "Gold 1H 2010-2014",
+   "Gold 1H 2015-2019",
+   "Gold 1H 2020-2025"
+  ]
+ },
+ "XAUUSD|15M|plan": {
+  "setups": 1612,
+  "fill": 0.344,
+  "tp": 0.186,
+  "avgR": -0.216,
+  "from": [
+   "Gold 15M 2004-2009",
+   "Gold 15M 2010-2014",
+   "Gold 15M 2015-2019",
+   "Gold 15M 2020-2025",
+   "Deriv XAUUSD 15M"
+  ]
+ },
+ "XAUUSD|15M|h4": {
+  "setups": 2794,
+  "fill": 0.346,
+  "tp": 0.182,
+  "avgR": -0.27,
+  "from": [
+   "Gold 15M 2004-2009",
+   "Gold 15M 2010-2014",
+   "Gold 15M 2015-2019",
+   "Gold 15M 2020-2025",
+   "Deriv XAUUSD 15M"
+  ]
+ },
+ "XAUUSD|15M|d1": {
+  "setups": 2904,
+  "fill": 0.334,
+  "tp": 0.188,
+  "avgR": -0.247,
+  "from": [
+   "Gold 15M 2004-2009",
+   "Gold 15M 2010-2014",
+   "Gold 15M 2015-2019",
+   "Gold 15M 2020-2025",
+   "Deriv XAUUSD 15M"
+  ]
+ },
+ "US500|1H|plan": {
+  "setups": 114,
+  "fill": 0.439,
+  "tp": 0.28,
+  "avgR": 0.172,
+  "from": [
+   "US500 1H 2021-26"
+  ]
+ },
+ "US500|1H|h4": {
+  "setups": 184,
+  "fill": 0.462,
+  "tp": 0.235,
+  "avgR": -0.026,
+  "from": [
+   "US500 1H 2021-26"
+  ]
+ },
+ "US500|1H|d1": {
+  "setups": 209,
+  "fill": 0.435,
+  "tp": 0.242,
+  "avgR": 0.221,
+  "from": [
+   "US500 1H 2021-26"
+  ]
+ },
+ "US500|15M|plan": {
+  "setups": 568,
+  "fill": 0.391,
+  "tp": 0.207,
+  "avgR": -0.015,
+  "from": [
+   "US500 15M 2021-26",
+   "Deriv US500 15M"
+  ]
+ },
+ "US500|15M|h4": {
+  "setups": 916,
+  "fill": 0.384,
+  "tp": 0.179,
+  "avgR": -0.138,
+  "from": [
+   "US500 15M 2021-26",
+   "Deriv US500 15M"
+  ]
+ },
+ "US500|15M|d1": {
+  "setups": 960,
+  "fill": 0.382,
+  "tp": 0.177,
+  "avgR": -0.118,
+  "from": [
+   "US500 15M 2021-26",
+   "Deriv US500 15M"
+  ]
+ },
+ "NAS100|1H|plan": {
+  "setups": 110,
+  "fill": 0.427,
+  "tp": 0.149,
+  "avgR": -0.409,
+  "from": [
+   "NAS100 1H 2021-26"
+  ]
+ },
+ "NAS100|1H|h4": {
+  "setups": 200,
+  "fill": 0.395,
+  "tp": 0.152,
+  "avgR": -0.421,
+  "from": [
+   "NAS100 1H 2021-26"
+  ]
+ },
+ "NAS100|1H|d1": {
+  "setups": 211,
+  "fill": 0.393,
+  "tp": 0.157,
+  "avgR": -0.26,
+  "from": [
+   "NAS100 1H 2021-26"
+  ]
+ },
+ "NAS100|15M|plan": {
+  "setups": 517,
+  "fill": 0.36,
+  "tp": 0.167,
+  "avgR": -0.237,
+  "from": [
+   "NAS100 15M 2021-26",
+   "Deriv NAS100 15M"
+  ]
+ },
+ "NAS100|15M|h4": {
+  "setups": 911,
+  "fill": 0.37,
+  "tp": 0.181,
+  "avgR": -0.213,
+  "from": [
+   "NAS100 15M 2021-26",
+   "Deriv NAS100 15M"
+  ]
+ },
+ "NAS100|15M|d1": {
+  "setups": 942,
+  "fill": 0.378,
+  "tp": 0.154,
+  "avgR": -0.285,
+  "from": [
+   "NAS100 15M 2021-26",
+   "Deriv NAS100 15M"
+  ]
+ }
+}

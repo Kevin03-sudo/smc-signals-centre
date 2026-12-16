@@ -1,0 +1,20 @@
+Gold 1H 2004-2009    plan setups: real -0.442R (gross -0.310) n=23 | random twins 0.087R (gross 0.233) n=55
+Gold 15M 2004-2009   plan setups: real -0.158R (gross 0.088) n=87 | random twins -0.513R (gross -0.157) n=199
+Gold 1H 2010-2014    plan setups: real -0.128R (gross -0.045) n=41 | random twins -0.054R (gross 0.022) n=98
+Gold 15M 2010-2014   plan setups: real -0.332R (gross -0.165) n=146 | random twins -0.099R (gross 0.075) n=385
+Gold 1H 2015-2019    plan setups: real -0.536R (gross -0.417) n=41 | random twins -0.095R (gross 0.013) n=99
+Gold 15M 2015-2019   plan setups: real -0.148R (gross 0.077) n=130 | random twins -0.342R (gross -0.106) n=344
+Gold 1H 2020-2025    plan setups: real 0.202R (gross 0.266) n=44 | random twins 0.090R (gross 0.151) n=113
+Gold 15M 2020-2025   plan setups: real -0.170R (gross -0.049) n=167 | random twins -0.080R (gross 0.047) n=447
+US500 1H 2021-26     plan setups: real 0.172R (gross 0.218) n=50 | random twins -0.154R (gross -0.112) n=103
+US500 15M 2021-26    plan setups: real -0.026R (gross 0.082) n=198 | random twins -0.129R (gross -0.025) n=444
+NAS100 1H 2021-26    plan setups: real -0.409R (gross -0.379) n=47 | random twins 0.176R (gross 0.203) n=100
+NAS100 15M 2021-26   plan setups: real -0.196R (gross -0.132) n=163 | random twins 0.020R (gross 0.084) n=386
+Deriv XAUUSD 15M     plan setups: real -0.405R (gross -0.373) n=25 | random twins 0.022R (gross 0.054) n=88
+Deriv US500 15M      plan setups: real 0.072R (gross 0.126) n=24 | random twins -0.537R (gross -0.488) n=60
+Deriv NAS100 15M     plan setups: real -0.528R (gross -0.503) n=23 | random twins -0.322R (gross -0.295) n=63
+
+dev|all   real -0.266R net / -0.066R before costs (n=2230) | random -0.274R net / -0.054R before costs (n=6222)
+dev|plan  real -0.261R net / -0.085R before costs (n=297) | random -0.191R net / 0.017R before costs (n=737)
+val|all   real -0.247R net / -0.126R before costs (n=6396) | random -0.142R net / -0.026R before costs (n=17691)
+val|plan  real -0.141R net / -0.037R before costs (n=912) | random -0.112R net / -0.005R before costs (n=2247)

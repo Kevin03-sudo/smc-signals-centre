@@ -350,15 +350,16 @@ function run(entry, opt = {}, htfBase = entry) {
     }
     for (const [dir, sp] of cand) {
       F.bos++;
-      if (!o._nobias && bias !== dir) continue;       // must align with D + 4H
+      const C = o.collectAll; // research mode: record every setup with its context, place no orders
+      if (!C && !o._nobias && bias !== dir) continue;       // must align with D + 4H
       F.biasOk++;
-      if (pos || order) continue;
+      if (!C && (pos || order)) continue;
       F.free++;
-      if (!inSession(b.t, o.sessions)) continue;      // no illiquid-session setups
+      if (!C && !inSession(b.t, o.sessions)) continue;      // no illiquid-session setups
       F.session++;
-      if (blocked()) continue;
+      if (!C && blocked()) continue;
       F.notBlocked++;
-      if (o.newsFn && o.newsFn(b.t + barMs)) continue;
+      if (!C && o.newsFn && o.newsFn(b.t + barMs)) continue;
       F.news++;
 
       const k = dir > 0 ? sp.lowI : sp.highI;
@@ -408,14 +409,15 @@ function run(entry, opt = {}, htfBase = entry) {
         const nm = e => e.name + (e.tf === '4H' ? ' (4H)' : '');
         const uniq = l => [...new Set(l.map(nm))];
         pat = { for: uniq(dir > 0 ? r.bull : r.bear), against: uniq(dir > 0 ? r.bear : r.bull) };
-        if (o.patternMode === 'confirm' && !pat.for.length) continue;
-        if (o.patternMode === 'veto' && pat.against.length) continue;
+        if (!C && o.patternMode === 'confirm' && !pat.for.length) continue;
+        if (!C && o.patternMode === 'veto' && pat.against.length) continue;
       }
       F.pattern++;
       const rr = dir * (tp - ent) / risk;
       const sess = new Date(b.t).getUTCHours() < 12 ? 'London' : 'New York';
       order = { dir, entry: ent, sl, tp, risk, rr, bosI: i, bosT: b.t, src, status: 'pending', validUntil: b.t + (o.orderValidBars + 1) * (b.t - entry[i - 1].t), zoneTop: zone.top, zoneBot: zone.bot, sweepT: entry[k].t, ext, hasFvg: !!fvg, session: sess,
         sweepKind: sp.kind, patterns: pat, tag: sp.kind === 'Structure' ? `BOS + ${src} 50%${fvg ? ' + FVG' : ''}` : `${sp.kind} sweep + BOS + ${src} 50%${fvg ? ' + FVG' : ''}` };
+      if (C) { Object.assign(order, { status: 'cand', i, d1: dd.trend, h4: d4.trend, atr: A[i], hi4: d4.hi, lo4: d4.lo, hiD: dd.hi, loD: dd.lo, inSess: inSession(b.t, o.sessions), close: b.c, bosLvl: sp.bos }); signals.push(order); order = null; continue; }
       signals.push(order);
     }
   }
@@ -433,6 +435,41 @@ function stats(trades) {
   return { n, winRate: wins.length / n, netR: net, avgR: net / n, pf: gl ? gw / gl : Infinity, maxDDR: dd, maxLossStreak: maxStreak };
 }
 
-const SMC = { DEF, PDEF, run, stats, resample, pivots, htfStructure, patterns, patternRead, rsi, atr };
+// ================= next-24h forecast features (shared by research/forecast.js and the site)
+// Made once a day at the close of the 06:00 UTC 1H bar (07:00 UTC = 09:00 South Africa).
+// h1 = 1H bars (weekdays), dl = daily bars with .end (default: built from h1).
+function forecastSeries(h1, dl) {
+  dl = dl || resample(h1, 864e5);
+  const ema = (v, n) => { const k = 2 / (n + 1), o = []; let e = v[0]; for (const x of v) { e = x * k + e * (1 - k); o.push(e); } return o; };
+  const dA = atr(dl), dC = dl.map(x => x.c), dE20 = ema(dC, 20), dE50 = ema(dC, 50);
+  const dR2 = rsi(dl, 2), dR14 = rsi(dl, 14), H4 = htfStructure(resample(h1, 4 * 36e5), 3), D1 = htfStructure(dl, 3);
+  const hE200 = ema(h1.map(x => x.c), 200), hR14 = rsi(h1, 14);
+  const pats = [...patterns(h1, { dur: 36e5 }), ...patterns(resample(h1, 4 * 36e5), { dur: 4 * 36e5 })].sort((a, b) => a.avail - b.avail);
+  const lastIdx = (arr, t) => { let lo = 0, hi = arr.length - 1, a = -1; while (lo <= hi) { const md = (lo + hi) >> 1; if (arr[md].end <= t) { a = md; lo = md + 1; } else hi = md - 1; } return a; };
+  return function at(i) {
+    if (i < 480) return null;
+    const t = h1[i].t + 36e5, di = lastIdx(dl, t); if (di < 60 || !dA[di]) return null;
+    const a = dA[di], c = h1[i].c, k4 = lastIdx(H4, t), h4 = k4 >= 0 ? H4[k4] : null, dd = D1[di], pd = dl[di];
+    const rng = dl.slice(di - 19, di + 1), hi20 = Math.max(...rng.map(x => x.h)), lo20 = Math.min(...rng.map(x => x.l));
+    let ps = 0; for (const e of pats) if (e.avail <= t && e.avail > t - 36 * 36e5) ps += e.dir;
+    let sw = 0; for (let j = i - 23; j <= i; j++) { if (h1[j].l < pd.l && h1[j].c > pd.l) sw = 1; if (h1[j].h > pd.h && h1[j].c < pd.h) sw = -1; }
+    const avgA = dA.slice(Math.max(1, di - 99), di + 1).filter(Boolean), volR = a / (avgA.reduce((s, x) => s + x, 0) / avgA.length);
+    const x = [dd.trend, h4 ? h4.trend : 0, (c - h1[i - 24].c) / a, (c - h1[i - 120].c) / a, (c - h1[i - 480].c) / a,
+      (c - hE200[i]) / a, (c - dE20[di]) / a, (dE50[di] - dE50[di - 5]) / a,
+      (hR14[i] ?? 50) / 50 - 1, (dR2[di] ?? 50) / 50 - 1, (dR14[di] ?? 50) / 50 - 1,
+      (c - pd.l) / Math.max(1e-9, pd.h - pd.l) - 0.5, (c - lo20) / Math.max(1e-9, hi20 - lo20) - 0.5,
+      Math.max(-3, Math.min(3, ps)), sw, volR - 1];
+    return { x, a, c, t };
+  };
+}
+// model = research/forecast_model.json. Returns the raw model output and the measured
+// hit-rate of that output band on unseen years (calibrated), which is what the site shows.
+function forecastApply(model, x) {
+  const z = x.reduce((s, v, j) => s + Math.max(-5, Math.min(5, (v - model.mu[j]) / model.sd[j])) * model.w[j], model.b), p = 1 / (1 + Math.exp(-z));
+  const band = model.calib.find(c => p >= c.lo && p < c.hi) || model.calib.at(-1);
+  return { raw: p, up: band.actual, n: band.n };
+}
+
+const SMC = { DEF, PDEF, run, stats, resample, pivots, htfStructure, patterns, patternRead, rsi, atr, forecastSeries, forecastApply };
 if (typeof module !== 'undefined' && module.exports) module.exports = SMC; else self.SMC = SMC;
 })();

@@ -1,0 +1,63 @@
+
+=== Gold 2004-14 (development)
+  Daily BOS entry         99 trades | win 34% |  0.05R avg |    5.3R total | worst drawdown  7.2R | held 38 days avg | best 5.9R
+  Trend-change BOS only   95 trades | win 35% |  0.07R avg |    6.8R total | worst drawdown  7.2R | held 38 days avg | best 5.9R
+  Pullback to BOS 50%     85 trades | win 32% | -0.08R avg |   -6.6R total | worst drawdown 16.6R | held 31 days avg | best 5.3R
+  Daily BOS, swing 2     146 trades | win 40% |  0.01R avg |    0.8R total | worst drawdown 10.5R | held 25 days avg | best 4.0R
+  Daily BOS, swing 5      59 trades | win 42% |  0.11R avg |    6.5R total | worst drawdown  8.5R | held 59 days avg | best 5.5R
+  Random days, same rules (20 runs): 0.07R avg per trade, 63 trades per run
+  (buy and hold over the same span: 49.2 daily-ATRs)
+
+=== Gold 2015-25 (unseen)
+  Daily BOS entry         94 trades | win 31% |  0.04R avg |    3.9R total | worst drawdown  6.7R | held 39 days avg | best 9.2R
+  Trend-change BOS only   85 trades | win 31% |  0.04R avg |    3.1R total | worst drawdown  6.6R | held 40 days avg | best 9.2R
+  Pullback to BOS 50%     82 trades | win 29% |  0.11R avg |    8.9R total | worst drawdown  7.4R | held 35 days avg | best 12.5R
+  Daily BOS, swing 2     143 trades | win 33% | -0.07R avg |  -10.3R total | worst drawdown 13.6R | held 26 days avg | best 8.5R
+  Daily BOS, swing 5      51 trades | win 39% |  0.26R avg |   13.0R total | worst drawdown  6.0R | held 64 days avg | best 5.0R
+  Random days, same rules (20 runs): 0.02R avg per trade, 64 trades per run
+  (buy and hold over the same span: 64.3 daily-ATRs)
+
+=== US500 2021-26 (unseen)
+  Daily BOS entry         48 trades | win 42% |  0.01R avg |    0.5R total | worst drawdown  3.9R | held 35 days avg | best 2.7R
+  Trend-change BOS only   43 trades | win 44% | -0.02R avg |   -1.0R total | worst drawdown  3.9R | held 34 days avg | best 2.7R
+  Pullback to BOS 50%     36 trades | win 36% | -0.10R avg |   -3.7R total | worst drawdown  6.7R | held 27 days avg | best 3.0R
+  Daily BOS, swing 2      66 trades | win 41% | -0.04R avg |   -2.6R total | worst drawdown  5.8R | held 25 days avg | best 2.7R
+  Daily BOS, swing 5      34 trades | win 32% | -0.28R avg |   -9.6R total | worst drawdown  9.6R | held 48 days avg | best 1.6R
+  Random days, same rules (20 runs): 0.07R avg per trade, 30 trades per run
+  (buy and hold over the same span: 41.0 daily-ATRs)
+
+=== NAS100 2021-26 (unseen)
+  Daily BOS entry         47 trades | win 34% | -0.07R avg |   -3.1R total | worst drawdown  5.2R | held 34 days avg | best 3.6R
+  Trend-change BOS only   44 trades | win 34% | -0.06R avg |   -2.7R total | worst drawdown  4.5R | held 34 days avg | best 3.6R
+  Pullback to BOS 50%     37 trades | win 27% | -0.09R avg |   -3.3R total | worst drawdown  5.0R | held 28 days avg | best 4.3R
+  Daily BOS, swing 2      69 trades | win 42% | -0.02R avg |   -1.5R total | worst drawdown  7.2R | held 24 days avg | best 3.6R
+  Daily BOS, swing 5      31 trades | win 32% | -0.22R avg |   -6.9R total | worst drawdown  6.9R | held 52 days avg | best 4.4R
+  Random days, same rules (20 runs): -0.07R avg per trade, 31 trades per run
+  (buy and hold over the same span: 40.5 daily-ATRs)
+
+=== Deriv XAUUSD (unseen)
+  Daily BOS entry          7 trades | win 57% |  0.12R avg |    0.8R total | worst drawdown  1.0R | held 37 days avg | best 1.4R
+  Trend-change BOS only    5 trades | win 60% | -0.00R avg |   -0.0R total | worst drawdown  1.0R | held 28 days avg | best 0.7R
+  Pullback to BOS 50%      6 trades | win 50% |  0.22R avg |    1.3R total | worst drawdown  1.0R | held 37 days avg | best 1.7R
+  Daily BOS, swing 2      13 trades | win 46% |  0.05R avg |    0.6R total | worst drawdown  1.6R | held 25 days avg | best 1.6R
+  Daily BOS, swing 5       3 trades | win 67% |  0.70R avg |    2.1R total | worst drawdown  0.1R | held 82 days avg | best 1.1R
+  Random days, same rules (20 runs): 0.36R avg per trade, 5 trades per run
+  (buy and hold over the same span: -5.7 daily-ATRs)
+
+=== Deriv US500 (unseen)
+  Daily BOS entry          8 trades | win 25% | -0.34R avg |   -2.7R total | worst drawdown  2.8R | held 35 days avg | best 1.1R
+  Trend-change BOS only    7 trades | win 29% | -0.25R avg |   -1.8R total | worst drawdown  1.8R | held 38 days avg | best 1.1R
+  Pullback to BOS 50%      7 trades | win 29% | -0.34R avg |   -2.4R total | worst drawdown  2.7R | held 35 days avg | best 1.1R
+  Daily BOS, swing 2      12 trades | win 17% | -0.47R avg |   -5.7R total | worst drawdown  5.7R | held 21 days avg | best 1.1R
+  Daily BOS, swing 5       7 trades | win 14% | -0.74R avg |   -5.2R total | worst drawdown  5.2R | held 28 days avg | best 0.1R
+  Random days, same rules (20 runs): -0.11R avg per trade, 5 trades per run
+  (buy and hold over the same span: 2.0 daily-ATRs)
+
+=== Deriv NAS100 (unseen)
+  Daily BOS entry          8 trades | win 13% | -0.47R avg |   -3.7R total | worst drawdown  3.7R | held 35 days avg | best 1.5R
+  Trend-change BOS only    7 trades | win 14% | -0.42R avg |   -2.9R total | worst drawdown  3.3R | held 35 days avg | best 1.5R
+  Pullback to BOS 50%      8 trades | win 13% | -0.42R avg |   -3.4R total | worst drawdown  3.4R | held 33 days avg | best 1.6R
+  Daily BOS, swing 2      11 trades | win  9% | -0.46R avg |   -5.1R total | worst drawdown  5.1R | held 21 days avg | best 1.7R
+  Daily BOS, swing 5       8 trades | win 13% | -0.54R avg |   -4.3R total | worst drawdown  4.3R | held 36 days avg | best 1.2R
+  Random days, same rules (20 runs): -0.57R avg per trade, 5 trades per run
+  (buy and hold over the same span: 2.2 daily-ATRs)

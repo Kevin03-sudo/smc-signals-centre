@@ -58,6 +58,26 @@ Live site: https://kevin03-sudo.github.io/smc-signals-centre/
 - No order type comes close to a 95% fill rate. About 3 to 4 in 10 limit orders get filled.
 - Trade it on demo, log every trade, and judge it by your own numbers after 20+ trades.
 
+## Does the strategy have an edge? Forecasting (Dec 2026)
+
+Everything below was measured on years and markets the rules were not tuned on. Nothing was assumed.
+
+| Test | Script | Result |
+|---|---|---|
+| Every setup the rules found since 2004 (~24,000), each played out on its own | `research/edge.js` | Loses about 0.25R per filled trade after spread. Before spread it is close to zero. |
+| The same setups compared with random orders of the same size and direction | `research/edge_control.js` | The SMC setups did **not** beat the random orders. Your plan's filters: −0.14R real vs −0.11R random (unseen data). |
+| 192 versions of the open choices (trend filter, sweep type, session, minimum stop, exit), ranked on gold 2004–2014 only | `research/search.js` | No version made money on the development years. The best one lost on unseen data too, so the rules were left unchanged. |
+| Plan wording "confirmation close" at the 50% level, instead of a blind limit order | `research/confirm.js` | No better than the limit order or than random orders. |
+| Session/daily SMC ideas: Asian-range sweep, PDH/PDL sweep, PDH/PDL break, daily pullback | `research/hypotheses.js` | All within ±0.05R per trade on gold. Nothing held up on both the development and the unseen data. |
+| Plan applied on the Daily chart (BOS entry, structure stop, exit on opposing BOS) | `research/swing.js` | +0.04R to +0.07R on gold, about zero on the indices. The same as random entry days. |
+| Next-24h **direction** model (16 readings, walk-forward by year) | `research/forecast.js` | Right 52% of the time on unseen years, 53% on the Deriv year. Only slightly better than a coin flip. |
+| Next-24h **range** (high/low from 09:00 SA time, in daily ATR) | `research/forecast.js` | 80% lines held on 79–82% of unseen days, and on about 66–86% of the Deriv year. |
+
+What the site shows because of this:
+
+- Each card has a **Next 24 hours** box. It shows the chance that price ends higher, with that model's real accuracy printed next to it. It also shows the typical high and low for today, and the band price stays inside on 8 in 10 days. It flags a take profit that sits beyond that band.
+- Each signal says what history says about setups like it: fill rate, how often take profit was reached, and the average result. These numbers come from `research/signal_stats.json`.
+
 ## Data sources
 - **Prices:** Deriv's public WebSocket feed (`wss://api.derivws.com/trading/v1/options/ws/public`). No account or key needed, with live ticks. OANDA is optional (Settings → Advanced).
 - **News:** `news.json`, refreshed every 4 hours by `.github/workflows/news.yml` from Forex Factory's weekly calendar. It keeps high-impact USD events only.

@@ -1,0 +1,68 @@
+
+===== DEVELOPMENT (gold 2004-2014) — every setup, played out on its own
+ALL setups (no filters)            setups  6485 | fill  34% | 1R first  45% | 2R first  30% | avg liq -0.266R | total  -593R
+Plan: D1+4H agree, in session      setups   839 | fill  35% | 1R first  45% | 2R first  30% | avg liq -0.261R | total   -78R
+Against both D1 and 4H             setups  2055 | fill  33% | 1R first  43% | 2R first  30% | avg liq -0.276R | total  -184R
+4H agrees only                     setups  3048 | fill  37% | 1R first  46% | 2R first  31% | avg liq -0.264R | total  -295R
+Daily agrees only                  setups  3074 | fill  35% | 1R first  45% | 2R first  30% | avg liq -0.278R | total  -297R
+Liquidity sweep                    setups  2814 | fill  30% | 1R first  46% | 2R first  31% | avg liq -0.280R | total  -234R
+Inducement sweep                   setups  3671 | fill  38% | 1R first  44% | 2R first  30% | avg liq -0.257R | total  -359R
+With FVG                           setups  3737 | fill  28% | 1R first  45% | 2R first  31% | avg liq -0.285R | total  -300R
+No FVG                             setups  2748 | fill  43% | 1R first  45% | 2R first  30% | avg liq -0.249R | total  -292R
+In session (London/NY)             setups  3212 | fill  34% | 1R first  47% | 2R first  32% | avg liq -0.177R | total  -194R
+Out of session                     setups  3273 | fill  34% | 1R first  43% | 2R first  29% | avg liq -0.353R | total  -398R
+Stop 0-1.01 ATR                    setups  3727 | fill  33% | 1R first  44% | 2R first  30% | avg liq -0.313R | total  -382R
+Stop 1.01-1.5 ATR                  setups  1933 | fill  35% | 1R first  45% | 2R first  30% | avg liq -0.304R | total  -205R
+Stop 1.5-2.5 ATR                   setups   765 | fill  40% | 1R first  48% | 2R first  33% | avg liq -0.029R | total    -9R
+Stop 2.5-99 ATR                    setups    60 | fill  42% | 1R first  64% | 2R first  40% | avg liq  0.134R | total     3R
+Target 2-3R                        setups  1665 | fill  35% | 1R first  45% | 2R first  30% | avg liq -0.240R | total  -140R
+Target 3-5R                        setups  2566 | fill  35% | 1R first  44% | 2R first  31% | avg liq -0.239R | total  -212R
+Target 5-99R                       setups  2254 | fill  34% | 1R first  45% | 2R first  30% | avg liq -0.317R | total  -240R
+4H range: discount (buy low/sell high) setups  3926 | fill  33% | 1R first  45% | 2R first  31% | avg liq -0.230R | total  -296R
+4H range: premium (chasing)        setups  2511 | fill  37% | 1R first  45% | 2R first  30% | avg liq -0.318R | total  -295R
+Daily range: discount              setups  3438 | fill  33% | 1R first  43% | 2R first  29% | avg liq -0.339R | total  -386R
+Daily range: premium               setups  2856 | fill  36% | 1R first  47% | 2R first  32% | avg liq -0.164R | total  -169R
+Pattern agrees                     setups  5459 | fill  35% | 1R first  44% | 2R first  30% | avg liq -0.305R | total  -581R
+Pattern against                    setups  5374 | fill  35% | 1R first  45% | 2R first  31% | avg liq -0.270R | total  -506R
+Buys                               setups  3193 | fill  33% | 1R first  45% | 2R first  31% | avg liq -0.273R | total  -289R
+Sells                              setups  3292 | fill  35% | 1R first  45% | 2R first  30% | avg liq -0.260R | total  -303R
+  -- same plan setups, different exits (avg R per filled trade):
+   exit r1                         setups   839 | fill  35% | 1R first  45% | 2R first  30% | avg r1 -0.267R | total   -79R
+   exit r1_5                       setups   839 | fill  35% | 1R first  45% | 2R first  30% | avg r1_5 -0.258R | total   -77R
+   exit r2                         setups   839 | fill  35% | 1R first  45% | 2R first  30% | avg r2 -0.277R | total   -82R
+   exit r3                         setups   839 | fill  35% | 1R first  45% | 2R first  30% | avg r3 -0.300R | total   -89R
+   exit liq                        setups   839 | fill  35% | 1R first  45% | 2R first  30% | avg liq -0.261R | total   -78R
+
+===== VALIDATION (gold 2015-2025, US500, NAS100, Deriv) — every setup, played out on its own
+ALL setups (no filters)            setups 17794 | fill  36% | 1R first  44% | 2R first  30% | avg liq -0.247R | total -1581R
+Plan: D1+4H agree, in session      setups  2481 | fill  37% | 1R first  47% | 2R first  31% | avg liq -0.141R | total  -129R
+Against both D1 and 4H             setups  5611 | fill  37% | 1R first  45% | 2R first  31% | avg liq -0.278R | total  -574R
+4H agrees only                     setups  8289 | fill  36% | 1R first  44% | 2R first  30% | avg liq -0.217R | total  -648R
+Daily agrees only                  setups  8630 | fill  36% | 1R first  44% | 2R first  30% | avg liq -0.206R | total  -635R
+Liquidity sweep                    setups  7663 | fill  33% | 1R first  45% | 2R first  31% | avg liq -0.179R | total  -448R
+Inducement sweep                   setups 10131 | fill  38% | 1R first  44% | 2R first  29% | avg liq -0.292R | total -1133R
+With FVG                           setups  9766 | fill  28% | 1R first  43% | 2R first  30% | avg liq -0.302R | total  -811R
+No FVG                             setups  8028 | fill  46% | 1R first  45% | 2R first  30% | avg liq -0.208R | total  -770R
+In session (London/NY)             setups  9158 | fill  37% | 1R first  43% | 2R first  29% | avg liq -0.246R | total  -833R
+Out of session                     setups  8636 | fill  35% | 1R first  46% | 2R first  31% | avg liq -0.249R | total  -748R
+Stop 0-1.01 ATR                    setups 10863 | fill  34% | 1R first  43% | 2R first  28% | avg liq -0.301R | total -1117R
+Stop 1.01-1.5 ATR                  setups  4940 | fill  37% | 1R first  45% | 2R first  31% | avg liq -0.212R | total  -390R
+Stop 1.5-2.5 ATR                   setups  1832 | fill  42% | 1R first  46% | 2R first  34% | avg liq -0.093R | total   -72R
+Stop 2.5-99 ATR                    setups   159 | fill  53% | 1R first  55% | 2R first  35% | avg liq -0.037R | total    -3R
+Target 2-3R                        setups  4754 | fill  35% | 1R first  46% | 2R first  31% | avg liq -0.171R | total  -286R
+Target 3-5R                        setups  7116 | fill  35% | 1R first  44% | 2R first  29% | avg liq -0.223R | total  -549R
+Target 5-99R                       setups  5924 | fill  38% | 1R first  43% | 2R first  29% | avg liq -0.331R | total  -746R
+4H range: discount (buy low/sell high) setups 10720 | fill  35% | 1R first  44% | 2R first  29% | avg liq -0.250R | total  -935R
+4H range: premium (chasing)        setups  6832 | fill  37% | 1R first  44% | 2R first  30% | avg liq -0.237R | total  -604R
+Daily range: discount              setups  9736 | fill  36% | 1R first  44% | 2R first  30% | avg liq -0.250R | total  -866R
+Daily range: premium               setups  7700 | fill  36% | 1R first  44% | 2R first  30% | avg liq -0.233R | total  -653R
+Pattern agrees                     setups 15097 | fill  36% | 1R first  43% | 2R first  29% | avg liq -0.265R | total -1442R
+Pattern against                    setups 14930 | fill  37% | 1R first  44% | 2R first  30% | avg liq -0.242R | total -1317R
+Buys                               setups  8939 | fill  36% | 1R first  45% | 2R first  31% | avg liq -0.210R | total  -670R
+Sells                              setups  8855 | fill  36% | 1R first  44% | 2R first  29% | avg liq -0.285R | total  -911R
+  -- same plan setups, different exits (avg R per filled trade):
+   exit r1                         setups  2481 | fill  37% | 1R first  47% | 2R first  31% | avg r1 -0.170R | total  -155R
+   exit r1_5                       setups  2481 | fill  37% | 1R first  47% | 2R first  31% | avg r1_5 -0.153R | total  -140R
+   exit r2                         setups  2481 | fill  37% | 1R first  47% | 2R first  31% | avg r2 -0.167R | total  -152R
+   exit r3                         setups  2481 | fill  37% | 1R first  47% | 2R first  31% | avg r3 -0.182R | total  -166R
+   exit liq                        setups  2481 | fill  37% | 1R first  47% | 2R first  31% | avg liq -0.141R | total  -129R

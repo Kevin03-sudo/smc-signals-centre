@@ -1,0 +1,27 @@
+set                            Original plan     Stop at least 2 ATR  Real liquidity sweeps             Both changes     Both + 4H bias only
+Gold 1H 2004-2009          14 tr 29%   -1.9R       14 tr 29%   -1.8R        4 tr 25%   -0.2R        3 tr 33%    1.3R        9 tr 22%   -0.8R  dev
+Gold 15M 2004-2009         64 tr 36%   -6.9R       62 tr 32%  -12.4R       32 tr 34%   -1.5R       34 tr 32%   -8.8R       60 tr 33%  -15.4R  dev
+Gold 1H 2010-2014          30 tr 27%   -5.4R       26 tr 35%   -4.4R       11 tr 27%   -2.3R       10 tr 50%   -0.0R       22 tr 59%    7.6R  dev
+Gold 15M 2010-2014        119 tr 33%  -25.7R      123 tr 28%  -39.4R       67 tr 31%  -14.2R       72 tr 32%  -17.1R      125 tr 32%  -25.1R  dev
+Gold 1H 2015-2019          27 tr 33%   -3.4R       25 tr 40%   -1.1R       10 tr 40%    1.4R       10 tr 50%    3.2R       17 tr 35%   -0.7R  val
+Gold 15M 2015-2019        108 tr 33%  -14.2R      115 tr 44%   12.7R       52 tr 42%   15.1R       54 tr 48%   12.5R      101 tr 37%   -9.6R  val
+Gold 1H 2020-2025          30 tr 50%    6.2R       26 tr 38%   -4.3R       11 tr 91%   11.7R       11 tr 64%    0.8R       23 tr 48%   -1.0R  val
+Gold 15M 2020-2025        141 tr 30%  -22.0R      146 tr 30%  -34.0R       69 tr 29%  -17.0R       73 tr 34%  -12.6R      126 tr 31%  -28.1R  val
+US500 1H 2021-26           26 tr 31%   -6.3R       27 tr 22%  -11.3R        8 tr 38%    1.7R        9 tr 33%   -1.0R       19 tr 37%    0.6R  val
+US500 15M 2021-26         165 tr 35%   -7.4R      164 tr 34%   -5.6R       83 tr 25%  -23.2R       87 tr 33%   -0.9R      140 tr 29%  -26.5R  val
+NAS100 1H 2021-26          31 tr 26%   -5.2R       25 tr 40%   -1.0R        7 tr 43%    2.0R        6 tr 83%    4.4R       15 tr 40%   -1.1R  val
+NAS100 15M 2021-26        129 tr 29%  -25.7R      134 tr 37%    7.2R       77 tr 31%  -13.6R       80 tr 40%    7.7R      150 tr 39%    7.9R  val
+Deriv XAUUSD 15M           20 tr 30%   -5.0R       22 tr 45%    6.7R       10 tr 30%   -0.4R       10 tr 40%    2.5R       16 tr 44%    4.8R  val
+Deriv US500 15M            22 tr 18%   -5.1R       19 tr 21%   -5.1R       12 tr 25%    0.4R       13 tr 15%   -5.0R       21 tr 14%  -10.0R  val
+Deriv NAS100 15M           20 tr 15%  -12.1R       22 tr 14%  -13.4R       10 tr 20%   -3.8R       11 tr 27%   -3.2R       19 tr 21%   -8.0R  val
+
+dev|Original plan                      227 trades   -39.9R  -0.176R/trade  positive on 0/4 sets
+dev|Stop at least 2 ATR                225 trades   -58.0R  -0.258R/trade  positive on 0/4 sets
+dev|Real liquidity sweeps only         114 trades   -18.2R  -0.159R/trade  positive on 0/4 sets
+dev|Both changes                       119 trades   -24.6R  -0.207R/trade  positive on 1/4 sets
+dev|Both + 4H bias only                216 trades   -33.7R  -0.156R/trade  positive on 1/4 sets
+val|Original plan                      719 trades  -100.1R  -0.139R/trade  positive on 1/11 sets
+val|Stop at least 2 ATR                725 trades   -49.1R  -0.068R/trade  positive on 3/11 sets
+val|Real liquidity sweeps only         349 trades   -25.8R  -0.074R/trade  positive on 6/11 sets
+val|Both changes                       364 trades     8.4R  0.023R/trade  positive on 6/11 sets
+val|Both + 4H bias only                647 trades   -71.8R  -0.111R/trade  positive on 3/11 sets

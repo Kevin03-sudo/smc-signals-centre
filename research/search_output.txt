@@ -1,0 +1,42 @@
+192 variants. Ranked by DEVELOPMENT average R (gold 2004-2014); validation shown alongside.
+rank | variant                                                                | development                 | validation (unseen)          | val sets positive
+   1 | bias=h4 sweep=liquidity session=killzones minStop=2ATR exit=liq        |   207 trades  -0.081R avg   -17R |   692 trades  -0.085R avg   -59R | 6/11
+   2 | bias=plan sweep=liquidity session=any minStop=1ATR exit=liq            |   238 trades  -0.087R avg   -21R |   637 trades  -0.029R avg   -18R | 5/11
+   3 | bias=h4 sweep=liquidity session=killzones minStop=1ATR exit=liq        |   207 trades  -0.095R avg   -20R |   692 trades  -0.168R avg  -116R | 3/11
+   4 | bias=h4 sweep=liquidity session=killzones minStop=2ATR exit=r2         |   207 trades  -0.097R avg   -20R |   692 trades  -0.076R avg   -52R | 4/11
+   5 | bias=h4 sweep=liquidity session=any minStop=2ATR exit=r2               |   412 trades  -0.105R avg   -43R |  1134 trades  -0.054R avg   -61R | 4/11
+   6 | bias=none sweep=any session=killzones minStop=2ATR exit=r2             |  1101 trades  -0.113R avg  -124R |  3390 trades  -0.140R avg  -475R | 1/11
+   7 | bias=none sweep=any session=killzones minStop=2ATR exit=r1_5           |  1101 trades  -0.113R avg  -125R |  3390 trades  -0.145R avg  -492R | 0/11
+   8 | bias=h4 sweep=any session=killzones minStop=2ATR exit=liq              |   543 trades  -0.115R avg   -62R |  1563 trades  -0.136R avg  -212R | 1/11
+   9 | bias=h4 sweep=liquidity session=killzones minStop=1.5ATR exit=liq      |   207 trades  -0.120R avg   -25R |   692 trades  -0.102R avg   -70R | 4/11
+  10 | bias=none sweep=any session=killzones minStop=1.5ATR exit=r2           |  1101 trades  -0.125R avg  -137R |  3390 trades  -0.183R avg  -622R | 0/11
+  11 | bias=h4 sweep=liquidity session=killzones minStop=1.5ATR exit=r2       |   207 trades  -0.126R avg   -26R |   692 trades  -0.102R avg   -71R | 3/11
+  12 | bias=none sweep=any session=killzones minStop=2ATR exit=liq            |  1101 trades  -0.127R avg  -140R |  3390 trades  -0.169R avg  -572R | 1/11
+  13 | bias=none sweep=liquidity session=killzones minStop=2ATR exit=r2       |   437 trades  -0.130R avg   -57R |  1504 trades  -0.113R avg  -170R | 3/11
+  14 | bias=h4 sweep=liquidity session=killzones minStop=2ATR exit=r1_5       |   207 trades  -0.130R avg   -27R |   692 trades  -0.067R avg   -46R | 5/11
+  15 | bias=plan sweep=liquidity session=any minStop=1.5ATR exit=liq          |   238 trades  -0.131R avg   -31R |   637 trades  -0.015R avg   -10R | 6/11
+...worst on development:
+     | bias=plan sweep=any session=any minStop=1.5ATR exit=r2                 |   627 trades  -0.312R avg  -196R |  1741 trades  -0.106R avg  -185R | 2/11
+     | bias=d1 sweep=liquidity session=killzones minStop=1ATR exit=r1_5       |   212 trades  -0.320R avg   -68R |   706 trades  -0.171R avg  -121R | 2/11
+     | bias=plan sweep=any session=killzones minStop=1.5ATR exit=r2           |   297 trades  -0.343R avg  -102R |   912 trades  -0.126R avg  -115R | 2/11
+
+Rank correlation development vs validation over 180 variants: 0.39 (1 = development ranking carries over perfectly, 0 = no relation)
+
+Chosen on development: bias=h4 sweep=liquidity session=killzones minStop=2ATR exit=liq
+  Gold 1H 2004-2009    dev   13 trades    2.4R
+  Gold 15M 2004-2009   dev   55 trades  -10.6R
+  Gold 1H 2010-2014    dev   29 trades   -1.6R
+  Gold 15M 2010-2014   dev  110 trades   -7.0R
+  Gold 1H 2015-2019    val   27 trades   -6.8R
+  Gold 15M 2015-2019   val  107 trades   -4.2R
+  Gold 1H 2020-2025    val   31 trades   15.2R
+  Gold 15M 2020-2025   val  127 trades  -26.4R
+  US500 1H 2021-26     val   31 trades    8.1R
+  US500 15M 2021-26    val  147 trades  -39.6R
+  NAS100 1H 2021-26    val   23 trades    0.0R
+  NAS100 15M 2021-26   val  152 trades   -7.6R
+  Deriv XAUUSD 15M     val   16 trades    0.7R
+  Deriv US500 15M      val   16 trades    0.8R
+  Deriv NAS100 15M     val   15 trades    0.8R
+
+(For reference only, NOT used to choose: best variant on validation = bias=plan sweep=liquidity session=killzones minStop=2ATR exit=r1_5:   391 trades   0.049R avg    19R; on development it made   120 trades  -0.286R avg   -34R)
