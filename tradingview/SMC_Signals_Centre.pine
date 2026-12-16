@@ -1,0 +1,432 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0
+// SMC Signals Centre — Kev's trading plan as a TradingView strategy with alerts.
+// Use on 15m or 1H charts of XAUUSD, US500 (SPX500) or NAS100.
+//
+// Rules (from the plan):
+//  Bias      Daily AND 4H structure agree (close beyond last swing high = bullish HH/HL, below last swing low = bearish)
+//  Trigger   Liquidity sweep (swing or inducement high/low taken with a wick, close back inside)
+//  Confirm   BOS on this timeframe: candle CLOSE beyond the last internal swing
+//  Entry     Limit at 50% of the order block (or FVG) that started the move
+//  Stop      Beyond the sweep extreme + buffer (never thinner than 1 ATR)
+//  Target    Next unswept liquidity / 4H swing that pays at least 2R, otherwise NO trade
+//  Filters   London + New York kill zones only, max 5 trades/day, stop after 3 losses,
+//            -3% day / -5% week lockouts, optional "walk away after a win"
+//  Manage    Optional partial + SL to entry, close on opposing BOS, flat before the weekend
+//@version=6
+strategy("SMC Signals Centre", shorttitle = "SMC SC", overlay = true, initial_capital = 5053, currency = currency.USD,
+     pyramiding = 0, max_bars_back = 500, max_boxes_count = 200, max_lines_count = 400, max_labels_count = 300,
+     commission_type = strategy.commission.cash_per_order, commission_value = 0, slippage = 0, calc_on_every_tick = false)
+
+// ───────────────────────── Inputs
+gR = "Risk"
+riskPct      = input.float(1.0, "Risk per trade %", minval = 0.1, maxval = 5, step = 0.1, group = gR)
+balance      = input.float(5053, "Account balance used for risk (no compounding)", minval = 100, group = gR, tooltip = "Risk is calculated from this fixed balance, as your plan says: no compounding lot size. Update it when you move up a tier in the growth plan.")
+minRR        = input.float(2.0, "Minimum reward:risk", minval = 1, step = 0.1, group = gR)
+unitsPerLot  = input.float(0, "Units per 1.0 lot at your broker (0 = auto)", minval = 0, group = gR, tooltip = "Auto: 100 for gold (XAU), 1 for indices. Check your broker's contract size.")
+
+gS = "Setup"
+entryMode    = input.string("OB", "Entry at 50% of", options = ["OB", "FVG"], group = gS, tooltip = "FVG falls back to the order block when the move left no FVG.")
+useInduce    = input.bool(true, "Count inducement sweeps (internal highs/lows)", group = gS)
+swingLen     = input.int(5, "Liquidity swing length", minval = 2, group = gS)
+minorLen     = input.int(2, "Internal swing length (BOS / inducement)", minval = 1, group = gS)
+htfLen       = input.int(3, "Daily / 4H swing length", minval = 1, group = gS)
+sweepToBos   = input.int(24, "BOS must follow the sweep within (bars)", minval = 3, group = gS)
+orderLife    = input.int(16, "Limit order valid for (bars)", minval = 1, group = gS)
+slBufAtr     = input.float(0.2, "SL buffer beyond sweep (x ATR)", minval = 0, step = 0.05, group = gS)
+minStopAtr   = input.float(1.0, "Minimum stop distance (x ATR)", minval = 0, step = 0.1, group = gS)
+useDiscount  = input.bool(false, "Longs only in 4H discount / shorts only in premium", group = gS)
+tfHigh       = input.timeframe("D", "Bias timeframe 1", group = gS)
+tfMid        = input.timeframe("240", "Bias timeframe 2", group = gS)
+
+gM = "Management"
+usePartial   = input.bool(true, "Partial take profit + SL to entry", group = gM)
+partialR     = input.float(2.0, "Partial at (R)", minval = 0.5, step = 0.5, group = gM)
+partialPct   = input.float(50, "Partial size %", minval = 10, maxval = 90, group = gM)
+exitOppBos   = input.bool(true, "Close on opposing BOS", group = gM)
+flatFriday   = input.bool(true, "Close before the weekend (Fri 20:00)", group = gM)
+
+gT = "Sessions & discipline"
+tz           = input.string("Europe/London", "Session time zone", group = gT)
+sessLondon   = input.session("0700-1100", "London kill zone", group = gT)
+sessNY       = input.session("1300-1700", "New York kill zone", group = gT)
+maxTrades    = input.int(5, "Max trades per day", minval = 1, group = gT)
+maxLossRow   = input.int(3, "Stop after consecutive losses", minval = 1, group = gT)
+maxDayLoss   = input.float(3.0, "Daily loss limit %", minval = 0.5, step = 0.5, group = gT)
+maxWeekLoss  = input.float(5.0, "Weekly loss limit %", minval = 1, step = 0.5, group = gT)
+stopAfterWin = input.bool(false, "Walk away after a win (stop for the day)", group = gT)
+
+gV = "Display"
+showTable    = input.bool(true, "Status panel", group = gV)
+showZones    = input.bool(true, "Setup zones and levels", group = gV)
+
+// ───────────────────────── Higher-timeframe structure (non-repainting: previous closed bar)
+htfStruct(int len) =>
+    float ph = ta.pivothigh(high, len, len)
+    float pl = ta.pivotlow(low, len, len)
+    var float lastH = na
+    var float lastL = na
+    var int tr = 0
+    if not na(ph)
+        lastH := ph
+    if not na(pl)
+        lastL := pl
+    if not na(lastH) and close > lastH
+        tr := 1
+    if not na(lastL) and close < lastL
+        tr := -1
+    [tr[1], lastH[1], lastL[1]]
+
+[dTrend, dHi, dLo] = request.security(syminfo.tickerid, tfHigh, htfStruct(htfLen), lookahead = barmerge.lookahead_on)
+[hTrend, hHi, hLo] = request.security(syminfo.tickerid, tfMid, htfStruct(htfLen), lookahead = barmerge.lookahead_on)
+bias = dTrend == hTrend ? dTrend : 0
+
+// ───────────────────────── Helpers
+atrV    = ta.atr(14)
+inSess  = not na(time(timeframe.period, sessLondon, tz)) or not na(time(timeframe.period, sessNY, tz))
+sessName = not na(time(timeframe.period, sessLondon, tz)) ? "London" : not na(time(timeframe.period, sessNY, tz)) ? "New York" : "Closed"
+lotUnits = unitsPerLot > 0 ? unitsPerLot : str.contains(syminfo.ticker, "XAU") or str.contains(syminfo.ticker, "GOLD") ? 100.0 : 1.0
+fmt(float x) => str.tostring(x, format.mintick)
+
+// ───────────────────────── Day / week discipline state
+dow     = dayofweek(time, tz)
+newDay  = dow != dow[1]
+woy     = weekofyear(time, tz)
+newWeek = woy != woy[1]
+var int   dayTrades  = 0
+var int   lossRow    = 0
+var bool  dayWin     = false
+var float dayStartEq = strategy.initial_capital
+var float wkStartEq  = strategy.initial_capital
+if newDay
+    dayTrades  := 0
+    lossRow    := 0
+    dayWin     := false
+    dayStartEq := strategy.equity
+if newWeek
+    wkStartEq := strategy.equity
+dayPct  = (strategy.equity - dayStartEq) / balance * 100
+weekPct = (strategy.equity - wkStartEq) / balance * 100
+blockReason = dayTrades >= maxTrades ? "5 trades today" : lossRow >= maxLossRow ? str.tostring(maxLossRow) + " losses in a row" : dayPct <= -maxDayLoss ? "daily loss limit" : weekPct <= -maxWeekLoss ? "weekly loss limit" : stopAfterWin and dayWin ? "walk away after win" : ""
+blocked = blockReason != ""
+
+// ───────────────────────── Liquidity pools (unswept swings)
+sph = ta.pivothigh(high, swingLen, swingLen)
+spl = ta.pivotlow(low, swingLen, swingLen)
+mph = ta.pivothigh(high, minorLen, minorLen)
+mpl = ta.pivotlow(low, minorLen, minorLen)
+
+var array<float> liqH = array.new<float>()
+var array<float> liqL = array.new<float>()
+var array<float> indH = array.new<float>()
+var array<float> indL = array.new<float>()
+var float lastMinH = na
+var float lastMinL = na
+var int   lastMinHBar = na
+var int   lastMinLBar = na
+
+if not na(sph)
+    liqH.push(sph)
+    if liqH.size() > 60
+        liqH.shift()
+if not na(spl)
+    liqL.push(spl)
+    if liqL.size() > 60
+        liqL.shift()
+if not na(mph)
+    lastMinH := mph
+    lastMinHBar := bar_index - minorLen
+    indH.push(mph)
+    if indH.size() > 30
+        indH.shift()
+if not na(mpl)
+    lastMinL := mpl
+    lastMinLBar := bar_index - minorLen
+    indL.push(mpl)
+    if indL.size() > 30
+        indL.shift()
+
+// sweeps on this bar
+var bool  bullSw = false
+var float bullLow = na
+var int   bullLowBar = na
+var int   bullSwBar = na
+var float bullBos = na
+var string bullKind = ""
+var bool  bearSw = false
+var float bearHigh = na
+var int   bearHighBar = na
+var int   bearSwBar = na
+var float bearBos = na
+var string bearKind = ""
+bool bullSweepNow = false
+bool bearSweepNow = false
+
+scanLows(array<float> arr, string kind) =>
+    bool hit = false
+    if arr.size() > 0
+        for i = arr.size() - 1 to 0
+            float lvl = arr.get(i)
+            if low < lvl
+                arr.remove(i)
+                if close > lvl
+                    hit := true
+    hit
+
+scanHighs(array<float> arr, string kind) =>
+    bool hit = false
+    if arr.size() > 0
+        for i = arr.size() - 1 to 0
+            float lvl = arr.get(i)
+            if high > lvl
+                arr.remove(i)
+                if close < lvl
+                    hit := true
+    hit
+
+bool indLowHit  = useInduce ? scanLows(indL, "Inducement") : false
+bool liqLowHit  = scanLows(liqL, "Liquidity")
+bool indHighHit = useInduce ? scanHighs(indH, "Inducement") : false
+bool liqHighHit = scanHighs(liqH, "Liquidity")
+
+if liqLowHit or indLowHit
+    bullSweepNow := true
+    bullSw     := true
+    bullSwBar  := bar_index
+    bullLow    := low
+    bullLowBar := bar_index
+    bullBos    := lastMinHBar < bar_index ? lastMinH : na
+    bullKind   := liqLowHit ? "Liquidity" : "Inducement"
+if liqHighHit or indHighHit
+    bearSweepNow := true
+    bearSw      := true
+    bearSwBar   := bar_index
+    bearHigh    := high
+    bearHighBar := bar_index
+    bearBos     := lastMinLBar < bar_index ? lastMinL : na
+    bearKind    := liqHighHit ? "Liquidity" : "Inducement"
+if bullSw and low < bullLow
+    bullLow    := low
+    bullLowBar := bar_index
+if bearSw and high > bearHigh
+    bearHigh    := high
+    bearHighBar := bar_index
+if bullSw and bar_index - bullSwBar > sweepToBos
+    bullSw := false
+if bearSw and bar_index - bearSwBar > sweepToBos
+    bearSw := false
+
+// ───────────────────────── Trade state
+var bool  pending   = false
+var int   pDir      = 0
+var float pEntry    = na
+var float pSL       = na
+var float pTP       = na
+var float pTP1      = na
+var float pRR       = na
+var int   pBosBar   = na
+var string pTag     = ""
+var float pQty      = na
+var float netRef    = 0.0
+var int   closedRef = 0
+var bool  partDone  = false
+var int   fillBar   = na
+var string lastMsg  = "Waiting for a setup"
+symName = syminfo.ticker
+
+msg(string kind) =>
+    "SMC|" + kind + "|" + symName + "|" + (pDir > 0 ? "BUY" : "SELL") + "|entry=" + fmt(pEntry) + "|sl=" + fmt(pSL) + "|tp=" + fmt(pTP) +
+     "|rr=" + str.tostring(pRR, "#.##") + "|lots=" + str.tostring(pQty / lotUnits, "#.##") + "|tf=" + timeframe.period + "|session=" + sessName + "|tag=" + pTag
+
+posSize  = strategy.position_size
+justFilled = posSize != 0 and nz(posSize[1]) == 0
+justClosed = posSize == 0 and nz(posSize[1]) != 0
+fillAndOut = pending and posSize == 0 and strategy.closedtrades > closedRef   // filled and stopped in the same bar
+
+if justFilled or fillAndOut
+    pending   := false
+    dayTrades += 1
+    fillBar   := bar_index
+    partDone  := false
+    alert(msg("FILLED") , alert.freq_once_per_bar_close)
+
+if justClosed or fillAndOut
+    float pnl = strategy.netprofit - netRef
+    if pnl < 0
+        lossRow += 1
+    else
+        lossRow := 0
+        if pnl > 0
+            dayWin := true
+    lastMsg := "Closed " + (pDir > 0 ? "BUY" : "SELL") + " " + (pnl >= 0 ? "+" : "") + str.tostring(pnl, "#.##") + " USD"
+    alert("SMC|CLOSED|" + symName + "|" + (pDir > 0 ? "BUY" : "SELL") + "|pnl=" + str.tostring(pnl, "#.##") + "|R=" + str.tostring(pnl / (balance * riskPct / 100), "#.##"), alert.freq_once_per_bar_close)
+    pDir := 0
+
+// manage open position
+if posSize != 0
+    string eid = posSize > 0 ? "Long" : "Short"
+    if usePartial and not partDone and math.abs(posSize) < math.abs(pQty) * 0.999
+        partDone := true
+        strategy.exit("Runner", eid, stop = pEntry, limit = pTP, comment_loss = "BE", comment_profit = "TP")
+        alert("SMC|PARTIAL|" + symName + "|SL moved to entry " + fmt(pEntry), alert.freq_once_per_bar_close)
+    if exitOppBos
+        if posSize > 0 and not na(lastMinLBar) and lastMinLBar > fillBar and close < lastMinL
+            strategy.close("Long", comment = "Opp BOS")
+            alert("SMC|EXIT|" + symName + "|Opposing BOS - close the BUY", alert.freq_once_per_bar_close)
+        if posSize < 0 and not na(lastMinHBar) and lastMinHBar > fillBar and close > lastMinH
+            strategy.close("Short", comment = "Opp BOS")
+            alert("SMC|EXIT|" + symName + "|Opposing BOS - close the SELL", alert.freq_once_per_bar_close)
+    if flatFriday and dow == dayofweek.friday and hour(time, tz) >= 20
+        strategy.close_all(comment = "Weekend")
+
+// pending order housekeeping
+if pending and posSize == 0
+    bool expired = bar_index - pBosBar > orderLife
+    bool ranAway = pDir > 0 ? high >= pTP : low <= pTP
+    if expired or ranAway or not inSess or blocked
+        strategy.cancel(pDir > 0 ? "Long" : "Short")
+        pending := false
+        lastMsg := "Order cancelled: " + (expired ? "not filled in time" : ranAway ? "price left without us" : blocked ? blockReason : "session closed")
+        alert("SMC|CANCEL|" + symName + "|" + lastMsg, alert.freq_once_per_bar_close)
+        pDir := 0
+
+// ───────────────────────── Setup builder
+nearestTarget(int dir, float ent, float risk) =>
+    float best = na
+    array<float> pool = dir > 0 ? liqH : liqL
+    for lvl in pool
+        bool beyond = dir > 0 ? lvl > close : lvl < close
+        if beyond and dir * (lvl - ent) / risk >= minRR
+            best := na(best) ? lvl : dir > 0 ? math.min(best, lvl) : math.max(best, lvl)
+    float h = dir > 0 ? hHi : hLo
+    if not na(h) and (dir > 0 ? h > close : h < close) and dir * (h - ent) / risk >= minRR
+        best := na(best) ? h : dir > 0 ? math.min(best, h) : math.max(best, h)
+    best
+
+buildSetup(int dir, int extBar, float ext, string kind) =>
+    bool valid = not na(extBar) and not na(ext) and bar_index - extBar <= sweepToBos + 10
+    int off = valid ? bar_index - extBar : 0
+    // order block: last opposite candle at / just before the extreme
+    int obOff = off
+    bool found = false
+    for j = off to off + 5
+        if not found and (dir > 0 ? close[j] < open[j] : close[j] > open[j])
+            obOff := j
+            found := true
+    float zTop = high[obOff]
+    float zBot = low[obOff]
+    // first FVG inside the displacement leg
+    bool hasFvg = false
+    float fTop = na
+    float fBot = na
+    if off >= 2
+        for m = off - 1 to 1
+            if not hasFvg
+                if dir > 0 and low[m - 1] > high[m + 1]
+                    hasFvg := true
+                    fTop := low[m - 1]
+                    fBot := high[m + 1]
+                if dir < 0 and high[m - 1] < low[m + 1]
+                    hasFvg := true
+                    fTop := low[m + 1]
+                    fBot := high[m - 1]
+    string src = "OB"
+    if entryMode == "FVG" and hasFvg
+        zTop := fTop
+        zBot := fBot
+        src := "FVG"
+    float ent = (zTop + zBot) / 2
+    float sl = ext - dir * slBufAtr * atrV
+    if dir * (ent - sl) < minStopAtr * atrV
+        sl := ent - dir * minStopAtr * atrV
+    float risk = dir * (ent - sl)
+    bool ok = valid and risk > 0 and (dir > 0 ? ent < close : ent > close)
+    if ok and useDiscount and not na(hHi) and not na(hLo)
+        float mid = (hHi + hLo) / 2
+        ok := dir > 0 ? ent <= mid : ent >= mid
+    float tp = ok ? nearestTarget(dir, ent, risk) : na
+    string tag = kind + " sweep + BOS + " + src + " 50%" + (hasFvg ? " + FVG" : "")
+    [ok and not na(tp), ent, sl, tp, risk, zTop, zBot, off, tag]
+
+bool bullBosNow = bullSw and not na(bullBos) and close > bullBos
+bool bearBosNow = bearSw and not na(bearBos) and close < bearBos
+
+tryDir(int dir) =>
+    int extBar = dir > 0 ? bullLowBar : bearHighBar
+    float ext  = dir > 0 ? bullLow : bearHigh
+    string kind = dir > 0 ? bullKind : bearKind
+    buildSetup(dir, extBar, ext, kind)
+
+[bOk, bEnt, bSL, bTP, bRisk, bTop, bBot, bOff, bTag] = tryDir(1)
+[sOk, sEnt, sSL, sTP, sRisk, sTop, sBot, sOff, sTag] = tryDir(-1)
+
+newSetup = false
+for dir in array.from(1, -1)
+    bool bosNow = dir > 0 ? bullBosNow : bearBosNow
+    if bosNow
+        if dir > 0
+            bullSw := false
+        else
+            bearSw := false
+        bool ok = dir > 0 ? bOk : sOk
+        if ok and bias == dir and posSize == 0 and not pending and inSess and not blocked
+            pDir    := dir
+            pEntry  := dir > 0 ? bEnt : sEnt
+            pSL     := dir > 0 ? bSL : sSL
+            pTP     := dir > 0 ? bTP : sTP
+            float rk = dir > 0 ? bRisk : sRisk
+            pRR     := dir * (pTP - pEntry) / rk
+            pTag    := dir > 0 ? bTag : sTag
+            pBosBar := bar_index
+            netRef  := strategy.netprofit
+            closedRef := strategy.closedtrades
+            pQty    := balance * riskPct / 100 / (rk * syminfo.pointvalue)
+            pending := pQty > 0
+            if pending
+                string eid = dir > 0 ? "Long" : "Short"
+                strategy.entry(eid, dir > 0 ? strategy.long : strategy.short, qty = pQty, limit = pEntry, comment = pTag)
+                float tp1 = pEntry + dir * rk * partialR
+                if usePartial and dir * (pTP - tp1) > 0
+                    strategy.exit("TP1", eid, qty_percent = partialPct, stop = pSL, limit = tp1, comment_loss = "SL", comment_profit = "TP1")
+                strategy.exit("Runner", eid, stop = pSL, limit = pTP, comment_loss = "SL", comment_profit = "TP")
+            newSetup := pending
+            if pending
+                lastMsg := (dir > 0 ? "BUY" : "SELL") + " limit " + fmt(pEntry) + "  SL " + fmt(pSL) + "  TP " + fmt(pTP) + "  (" + str.tostring(pRR, "#.#") + "R)"
+                alert(msg("SETUP"), alert.freq_once_per_bar_close)
+                if showZones
+                    int zl = bar_index - (dir > 0 ? bOff : sOff)
+                    color zc = dir > 0 ? color.new(color.teal, 80) : color.new(color.red, 80)
+                    box.new(zl, dir > 0 ? bTop : sTop, bar_index + orderLife, dir > 0 ? bBot : sBot, border_color = color.new(zc, 40), bgcolor = zc)
+                    line.new(bar_index, pEntry, bar_index + orderLife, pEntry, color = color.gray, style = line.style_dashed)
+                    line.new(bar_index, pSL, bar_index + orderLife, pSL, color = color.red)
+                    line.new(bar_index, pTP, bar_index + orderLife, pTP, color = color.teal)
+                    label.new(bar_index, dir > 0 ? low : high, (dir > 0 ? "BUY setup" : "SELL setup") + "\n" + pTag + "\n" + str.tostring(pRR, "#.#") + "R  " + str.tostring(pQty / lotUnits, "#.##") + " lots",
+                         style = dir > 0 ? label.style_label_up : label.style_label_down, color = dir > 0 ? color.teal : color.red, textcolor = color.white, size = size.small)
+
+plotshape(bullSweepNow, "Sell-side sweep", shape.triangleup, location.belowbar, color.new(color.teal, 30), size = size.tiny)
+plotshape(bearSweepNow, "Buy-side sweep", shape.triangledown, location.abovebar, color.new(color.red, 30), size = size.tiny)
+plotshape(bullBosNow, "Bullish BOS", shape.circle, location.belowbar, color.new(color.blue, 0), size = size.tiny, text = "BOS")
+plotshape(bearBosNow, "Bearish BOS", shape.circle, location.abovebar, color.new(color.orange, 0), size = size.tiny, text = "BOS")
+
+// ───────────────────────── Status panel
+biasTxt(int t) => t > 0 ? "Bullish" : t < 0 ? "Bearish" : "Unclear"
+biasCol(int t) => t > 0 ? color.teal : t < 0 ? color.red : color.gray
+var table tb = table.new(position.top_right, 2, 9, bgcolor = color.new(color.black, 15), border_width = 1, border_color = color.new(color.gray, 70))
+if showTable and barstate.islast
+    table.cell(tb, 0, 0, "SMC Signals Centre", text_color = color.white, text_size = size.small)
+    table.cell(tb, 1, 0, symName, text_color = color.white, text_size = size.small)
+    table.cell(tb, 0, 1, "Daily", text_color = color.silver, text_size = size.small)
+    table.cell(tb, 1, 1, biasTxt(dTrend), text_color = color.white, bgcolor = biasCol(dTrend), text_size = size.small)
+    table.cell(tb, 0, 2, "4H", text_color = color.silver, text_size = size.small)
+    table.cell(tb, 1, 2, biasTxt(hTrend), text_color = color.white, bgcolor = biasCol(hTrend), text_size = size.small)
+    table.cell(tb, 0, 3, "Bias", text_color = color.silver, text_size = size.small)
+    table.cell(tb, 1, 3, bias == 0 ? "No trade (unclear)" : biasTxt(bias) + " only", text_color = color.white, bgcolor = biasCol(bias), text_size = size.small)
+    table.cell(tb, 0, 4, "Session", text_color = color.silver, text_size = size.small)
+    table.cell(tb, 1, 4, sessName, text_color = color.white, bgcolor = inSess ? color.new(color.teal, 40) : color.new(color.gray, 60), text_size = size.small)
+    table.cell(tb, 0, 5, "Trades today", text_color = color.silver, text_size = size.small)
+    table.cell(tb, 1, 5, str.tostring(dayTrades) + " / " + str.tostring(maxTrades) + "   losses in a row " + str.tostring(lossRow), text_color = color.white, text_size = size.small)
+    table.cell(tb, 0, 6, "Day / week", text_color = color.silver, text_size = size.small)
+    table.cell(tb, 1, 6, str.tostring(dayPct, "#.##") + "% / " + str.tostring(weekPct, "#.##") + "%", text_color = color.white, text_size = size.small)
+    table.cell(tb, 0, 7, "Status", text_color = color.silver, text_size = size.small)
+    table.cell(tb, 1, 7, blocked ? "LOCKED: " + blockReason : pending ? "Order waiting" : posSize != 0 ? "In a trade" : "Ready", text_color = color.white, bgcolor = blocked ? color.red : color.new(color.teal, 40), text_size = size.small)
+    table.cell(tb, 0, 8, "Last", text_color = color.silver, text_size = size.small)
+    table.cell(tb, 1, 8, lastMsg, text_color = color.white, text_size = size.small)
