@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07140f">
 <title>SMC Signals Centre</title>
-<script src="engine.js"></script>
+<script src="engine.js?v=4"></script>
 <meta name="claude:search" content="A personal trading desk for Smart Money Concepts trading on gold, US500 and NAS100. It shows whether the trading plan allows a trade right now, checks each signal against the plan's rules, sizes the position for 1% risk, and keeps a trade journal with weekly review statistics. Looks like a premium dark trading terminal in deep green with ivory type, a large status readout and a session timeline; also called a trading journal, risk manager or signal checklist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -207,7 +207,7 @@ button.ghost{background:rgba(255,255,255,.04);border-color:var(--edge)}
 <main class="wrap">
 <section id="v-signals">
   <div class="sec-title"><h2>Live signals</h2><span class="small live" id="scanStatus">Not connected</span></div>
-  <details class="panel" id="scanDiag" hidden><summary>Connection details (screenshot this if signals don't load)</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;margin:10px 0 0"></pre></details>
+  <details class="panel" id="scanDiag" hidden><summary>Connection details · version 4 (screenshot this if signals don't load)</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;margin:10px 0 0"></pre></details>
   <div class="panel" id="connectBox">
     <h3>Market data</h3>
     <p class="small" style="margin-top:0"><b>Deriv</b> works in South Africa and needs no account or key: the scanner reads Gold/USD, US 500 and US Tech 100 candles from Deriv's public feed and applies your plan every minute. <b>OANDA</b> needs an API token from an OANDA account.</p>
@@ -810,7 +810,7 @@ const saveSeen = () => { try { localStorage.setItem('smcsc.seen', JSON.stringify
 const market = {}; // sym -> {H1:[], M15:[], price, res:{H1,M15}}
 let scanning = false, lastScan = 0, firstScan = true, audio = null;
 const host = () => md.env === 'live' ? 'https://api-fxtrade.oanda.com' : 'https://api-fxpractice.oanda.com';
-const showDiag = lines => { const d = $('#scanDiag'); if (!d) return; d.hidden = !lines.length; d.querySelector('pre').textContent = lines.join('\n') + (lines.length ? '\n\nTried at ' + new Date().toLocaleTimeString() + ' · ' + navigator.userAgent.split(') ')[0] + ')' : ''); };
+const showDiag = lines => { const d = $('#scanDiag'); if (!d) return; d.hidden = !lines.length; d.querySelector('pre').textContent = lines.join('\n') + (lines.length ? '\n\nChecked at ' + new Date().toLocaleTimeString() + ' · ' + navigator.userAgent.split(') ')[0] + ')' : ''); };
 const setScan = (t, cls) => { const e = $('#scanStatus'); e.textContent = t; e.className = 'small live ' + (cls || ''); };
 // Deriv public WebSocket feed (no account needed)
 let dws = null, dwsOpen = null, rid = 1, dwsUrl = null, dLog = []; const dq = new Map();
@@ -860,13 +860,15 @@ function derivSocket() {
 }
 // confirm the symbol names with Deriv's own list (they can change)
 let symsChecked = false;
-const SYM_MATCH = {XAUUSD: s => s.symbol === 'frxXAUUSD' || /gold/i.test(s.display_name) && /usd/i.test(s.display_name), US500: s => /^us ?500$/i.test(s.display_name) || s.symbol === 'OTC_SPC', NAS100: s => /us tech ?100/i.test(s.display_name) || s.symbol === 'OTC_NDX'};
+const symOf = s => s.underlying_symbol || s.symbol, nameOf = s => s.underlying_symbol_name || s.display_name || '';
+const SYM_MATCH = {XAUUSD: s => /gold/i.test(nameOf(s)) && /usd/i.test(nameOf(s)), US500: s => /^us ?500$/i.test(nameOf(s)), NAS100: s => /us tech ?100/i.test(nameOf(s))};
 async function resolveSymbols() {
   if (symsChecked) return; symsChecked = true;
   try {
     const m = await derivReqRaw({active_symbols: 'brief'});
     const list = m.active_symbols || [];
-    for (const k of Object.keys(SYM_MATCH)) { const f = list.find(s => s.symbol === INST[k].dv) || list.find(SYM_MATCH[k]); if (f) INST[k].dv = f.symbol; else dLog.push(k + ': not in Deriv list'); }
+    for (const k of Object.keys(SYM_MATCH)) { const f = list.find(s => symOf(s) === INST[k].dv) || list.find(SYM_MATCH[k]); if (f) INST[k].dv = symOf(f); else dLog.push(k + ': not in Deriv list'); }
+    dLog.push('Symbols: ' + SYMS.map(k => k + '=' + INST[k].dv).join(', '));
   } catch (e) { dLog.push('symbol list: ' + e.message); }
 }
 function derivReqRaw(o) {
@@ -878,7 +880,7 @@ async function candles(sym, gran, count) {
     const g = gran === 'H1' ? 3600 : 900;
     const m = await derivReq({ticks_history: INST[sym].dv, style: 'candles', granularity: g, count, end: 'latest', adjust_start_time: 1});
     const now = Date.now() / 1000;
-    return (m.candles || []).map(x => ({t: x.epoch * 1000, o: +x.open, h: +x.high, l: +x.low, c: +x.close, done: x.epoch + g <= now}));
+    return (m.candles || []).filter(x => x.epoch % g === 0).map(x => ({t: x.epoch * 1000, o: +x.open, h: +x.high, l: +x.low, c: +x.close, done: x.epoch + g <= now}));
   }
   const inst = INST[sym].o;
   const r = await fetch(`${host()}/v3/instruments/${inst}/candles?price=M&granularity=${gran}&count=${count}`, {headers: {Authorization: 'Bearer ' + md.token}});
@@ -912,7 +914,7 @@ async function scan() {
       }
     }
     lastScan = Date.now(); notifyNew(); firstScan = false;
-    showDiag([]);
+    showDiag(md.provider === 'deriv' ? dLog : []);
     setScan(`Live · ${md.provider === 'deriv' ? 'Deriv' : 'OANDA'} · checked ${new Date(lastScan).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}`, 'on');
   } catch (e) { setScan(e.message || 'Connection problem', 'err'); showDiag(md.provider === 'deriv' ? dLog : []); }
   scanning = false; renderSignals();
