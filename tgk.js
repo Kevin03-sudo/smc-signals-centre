@@ -402,7 +402,7 @@ function tgk(h1, opt = {}) {
     ctx = { dir, phase, med, lastMedLow, prevMedLow, h4c, prevH4cLow, t };
     dirPrev = dir; phasePrev = phase;
   }
-  return { signals, ctx, stat, pois: { H1: P1, H4: P4, D1: PD } };
+  return { signals, ctx, stat, pois: { H1: P1, H4: P4, D1: PD }, struct: { h4, dl, S4, SD } }; // struct: read-only, for the price-action view
 }
 
 const TGK = { TGKDEF, findPOIs, sweptAt, tgk };

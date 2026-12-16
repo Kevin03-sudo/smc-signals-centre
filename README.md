@@ -10,14 +10,24 @@ Live site: https://kevin03-sudo.github.io/smc-signals-centre/
   - The Daily and 4H trend, and any signal with entry, stop loss and take profit.
   - What chart patterns say, and a reversal warning when patterns point against the trend.
   - Upcoming **high-impact US news** only, with why each event matters and a link to the source.
+  - Under each signal's levels, a **price ladder**: stop on the left, take profit on the right, the entry as a gold tick and the live price moving along it (in R).
+- **Price action**
+  - What the scanner sees on each market, from the same structure and zones the signals use: Daily and 4H trend with their last swing high and low (and the close that would flip each), where price sits in the 4H range, the strategy's current step, today's move against a normal day, whether yesterday's high and low were swept or broken, recent chart patterns, and the untouched zones near price.
+  - A 1H or 4H chart with buy zones (green), sell zones (red) and the key levels labelled, updating live.
 - **My trades**
   - Tap *I took this trade* on a signal, then *TP hit*, *SL hit* or the price you closed at.
   - Shows your balance in rand, this week's result, win rate, and the plan's daily limits: 5 trades, 3 losses in a row, 3% a day, 5% a week.
-- **Settings (⚙)**
+- **Settings** (gear icon)
   - Your balance in rand and risk %.
   - The dollar-to-rand rate, automatic or typed in.
   - Which signals to show (your plan, or intraday + swing), advance orders, and the news pause.
-- **How it works (?)**: the rules in plain words and the full backtest table.
+- **How it works** (question-mark icon): the rules in plain words and the full backtest table.
+
+## Design (Dec 2026)
+The interface follows [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (@heydamir, CC BY 4.0): graphite surfaces, one accent (gold), green and red only for gain and loss, Geist and Geist Mono type, one line-icon set, no glows, gradients, emoji or looping animation. The signature detail is the price ladder; the rich moment is the price-action chart.
+
+![Signals](screenshots/v8-signals-desktop.png)
+![Price action](screenshots/v8-price-action.png)
 
 ## TGK strategy: the default signals (Dec 2026)
 
