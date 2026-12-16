@@ -545,7 +545,7 @@ function decisionBar(h1, i, hourUTC) {
   const hr = new Date(h1[i].t).getUTCHours(); if (hr < hourUTC - 1) return false;
   const p = h1[i - 1]; return !p || Math.floor(p.t / 864e5) !== Math.floor(h1[i].t / 864e5) || new Date(p.t).getUTCHours() < hourUTC - 1;
 }
-const TSDEF = { hourUTC: 7, sA: 1.5, tA: 3, maxBars: 120, spread: 0 };
+const TSDEF = { hourUTC: 7, sA: 1.5, tA: 4.5, maxBars: 240, spread: 0 }; // 3R target, 10 trading days (research/swing_exits.js)
 function trendSwing(h1, dl, opt = {}) {
   const o = { ...TSDEF, ...opt };
   dl = dl || resample(h1, 864e5);

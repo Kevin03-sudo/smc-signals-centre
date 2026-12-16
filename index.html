@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07140f">
 <title>SMC Signals Centre</title>
-<script src="engine.js?v=12"></script>
+<script src="engine.js?v=13"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -312,7 +312,7 @@ legend{padding:0 6px;font-weight:700;font-size:14px;color:var(--gold)}
     <p class="small">If a market has more than one setup, the others are tucked under "more setups" so they can't clash. If two point opposite ways, the card says stand aside. </p>
     <p><b>When does a signal expire if I don't take it?</b> At the first of these: (1) price moves <b>0.3R past the entry</b> in the trade's direction (for example, with a 10-point stop, 3 points past the entry); (2) <b>2 hours</b> after price first reached the entry; (3) the stop loss or take profit is hit. Every live signal shows its exact expiry price and time. After that the signal disappears and the card says why. Don't chase it: wait for the next one. A limit order that has not filled is cancelled at its "Cancel if not filled by" time.</p></div>
     <div><h4>Daily trend swing (on by default)</h4>
-    <p>Every weekday morning each market is checked (09:00 South Africa time for gold, 10:00 for US 500 and NASDAQ 100). If the Daily and 4H structure agree and price is on the trend side of the daily 20 EMA, it is an <b>ENTER NOW</b> market signal in that direction. Stop: 1.5 × the daily ATR. Target: 3 × the daily ATR (2R). If neither is hit in 5 days, close it. One at a time per market.</p>
+    <p>Every weekday morning each market is checked (09:00 South Africa time for gold, 10:00 for US 500 and NASDAQ 100). If the Daily and 4H structure agree and price is on the trend side of the daily 20 EMA, it is an <b>ENTER NOW</b> market signal in that direction. Stop: 1.5 × the daily ATR. Target: 4.5 × the daily ATR (3R). If neither is hit in 10 trading days, close it. One at a time per market.</p>
     <p>It is the only version of your rules that made money on every long test, including the years and markets it was not tuned on: gold 2004–2014 and 2015–2025, US 500 and NASDAQ 100 2021–2026. That held whether entries were at 09:00, 10:00 or 15:00 SA time. The edge is <b>small</b>: about +0.03R to +0.05R per trade, or roughly +1R to +2R a year per market, with drawdowns of 10R to 12R. On the last year of Deriv prices it was positive on gold and NASDAQ and negative on US 500. Its stop is wide, so on a small account even 0.01 lots on gold can be more than 1% risk; the card tells you when that happens.</p></div>
     <div><h4>Other signal types (Settings → Which signals)</h4>
     <ul><li><b>Intraday:</b> the 4-hour trend alone decides buys or sells; entries on the 1-hour and 15-minute charts.</li>
@@ -745,7 +745,7 @@ let track = null;
 let swingStats = null;
 function swingLine(sym) {
   if (!swingStats) return '';
-  const k = 'Same, SL1.5/TP3, 5 days', v = swingStats[k] || {}, a = sym === 'XAUUSD' ? [v['Gold 2004-14'], v['Gold 2015-25']] : [v[sym + ' 2021-26']], d = v['Deriv ' + sym];
+  const k = 'Live rule (Dec 2026): SL1.5/TP4.5 (3R), 10 days', v = swingStats[k] || {}, a = sym === 'XAUUSD' ? [v['Gold 2004-14'], v['Gold 2015-25']] : [v[sym + ' 2021-26']], d = v['Deriv ' + sym];
   const n = a.reduce((x, y) => x + (y?.n || 0), 0), R = a.reduce((x, y) => x + (y?.R || 0), 0), w = a.reduce((x, y) => x + (y?.win || 0) * (y?.n || 0), 0);
   if (!n) return '';
   return `Tested on ${NAME[sym]} since ${sym === 'XAUUSD' ? '2004' : '2021'}: ${n} trades, ${Math.round(w / n * 100)}% won, ${R >= 0 ? '+' : ''}${R.toFixed(1)}R in total (about ${(R / n).toFixed(2)}R per trade after spread)${d ? `; last year on Deriv: ${d.n} trades, ${d.R >= 0 ? '+' : ''}${d.R.toFixed(1)}R` : ''}. Small edge, long losing runs are normal.`;
@@ -778,7 +778,7 @@ function orderBlock(sym, o, bias, taken) {
     ${forecastLine(sym, s)}
     <div class="row">${taken.has(id) ? '<span class="chip bull">✓ Logged in My trades</span>' : `<button type="button" class="green" data-take="${sym}|${o.key}">I took this trade</button>`}<button type="button" class="ghost sm" data-copy="${sym}|${o.key}">Copy levels</button></div>
     <details class="more"><summary>More about this signal</summary><div class="morein">
-      <p class="small">${o.swing ? 'Rule: Daily and 4H trends agree and price is on the trend side of the daily 20 EMA. Stop 1.5 × daily ATR, target 3 × daily ATR (2R). Close it if neither is hit by the time above. ' : ''}${o.st === 'live' ? `The signal expires once price runs ${LIVE_R}R past the entry or 2 hours after price reached it.` : `Once it fills, it expires for anyone who has not entered after 2 hours or ${LIVE_R}R past the entry.`}</p>
+      <p class="small">${o.swing ? 'Rule: Daily and 4H trends agree and price is on the trend side of the daily 20 EMA. Stop 1.5 × daily ATR, target 4.5 × daily ATR (3R). Close it if neither is hit by the time above. ' : ''}${o.st === 'live' ? `The signal expires once price runs ${LIVE_R}R past the entry or 2 hours after price reached it.` : `Once it fills, it expires for anyone who has not entered after 2 hours or ${LIVE_R}R past the entry.`}</p>
       <p class="small">${esc(o.swing ? swingLine(sym) : trackLine(o.adv, sym, o.tf))}</p>
       <p class="small">Chart patterns are support, not a reason to trade: across 21 years of gold and 5 of the indices, trades with an agreeing pattern did no better than the others.</p>
       ${forecastBox(sym, s)}
@@ -824,7 +824,7 @@ function renderSignals() {
   const hist = [];
   for (const sym of SYMS) for (const cf of configs()) for (const s of market[sym]?.res?.[cf.key]?.signals || []) if (!hist.some(h => h.sym === sym && h.s.dir === s.dir && Math.abs(h.s.entry - s.entry) < 1e-9)) hist.push({sym, tf: cf.swing ? 'swing' : cf.tf, s});
   hist.sort((a, b) => b.s.bosT - a.s.bosT);
-  const lab = s => ({pending: 'Waiting for entry', filled: s.swing ? 'Rule trade still running' : 'Open now', expired: 'Never filled', ranAway: 'Missed (went to TP without filling)', cancelled: 'Skipped (outside session)', closed: s.result === 'TP' ? 'Take profit hit' : s.result === 'SL' ? 'Stop loss hit' : s.result === 'BE' ? 'Half profit, rest at entry' : s.result === 'oppBOS' ? 'Closed early (structure broke)' : s.result === 'time' ? 'Closed after 5 days' : 'Closed before weekend'}[s.status]);
+  const lab = s => ({pending: 'Waiting for entry', filled: s.swing ? 'Rule trade still running' : 'Open now', expired: 'Never filled', ranAway: 'Missed (went to TP without filling)', cancelled: 'Skipped (outside session)', closed: s.result === 'TP' ? 'Take profit hit' : s.result === 'SL' ? 'Stop loss hit' : s.result === 'BE' ? 'Half profit, rest at entry' : s.result === 'oppBOS' ? 'Closed early (structure broke)' : s.result === 'time' ? 'Closed at the time limit' : 'Closed before weekend'}[s.status]);
   $('#sigHist').innerHTML = hist.length ? `<table class="stack"><thead><tr><th>When</th><th>Signal</th><th class="n">Entry</th><th class="n">Stop</th><th class="n">Target</th><th>What happened</th><th class="n">Result</th></tr></thead><tbody>${hist.slice(0, 40).map(({sym, tf, s}) => `<tr><td data-l="When">${esc(tDate(s.bosT))}</td><td data-l="Signal"><b class="${s.dir > 0 ? 'pos' : 'neg'}">${s.dir > 0 ? 'BUY' : 'SELL'}</b> ${NAME[sym]} <span class="small">${tfName(tf)}</span></td><td class="n" data-l="Entry">${pf(sym, s.entry)}</td><td class="n" data-l="Stop">${pf(sym, s.sl)}</td><td class="n" data-l="Target">${pf(sym, s.tp)}</td><td data-l="What happened">${esc(lab(s))}</td><td class="n ${s.r > 0 ? 'pos' : s.r < 0 ? 'neg' : ''}" data-l="Result">${s.status === 'closed' ? (s.r > 0 ? '+' : '') + fx(s.r, 1) + 'R' : ''}</td></tr>`).join('')}</tbody></table><p class="small">R = multiples of your risk. +2R at 1% risk is +2% of your account.</p>` : '<p class="small">No signals in the loaded history yet.</p>';
 }
 
@@ -933,7 +933,7 @@ $('#csvBtn').addEventListener('click', () => {
 });
 
 fetch('research/forecast_model.json?v=8').then(r => r.ok ? r.json() : null).then(j => { if (j) { fcModel = j; for (const sym of SYMS) if (market[sym]?.H1) market[sym].fc = forecastNow(market[sym]); renderSignals(); } }).catch(() => {});
-fetch('research/trend_swing_results.json?v=8').then(r => r.ok ? r.json() : null).then(j => { if (j) { swingStats = j; renderSignals(); } }).catch(() => {});
+fetch('research/trend_swing_results.json?v=9').then(r => r.ok ? r.json() : null).then(j => { if (j) { swingStats = j; renderSignals(); } }).catch(() => {});
 fetch('research/signal_stats.json?v=7').then(r => r.ok ? r.json() : null).then(j => { if (j) { sigStats = j; renderSignals(); } }).catch(() => {});
 // ---------- backtest table in "How it works"
 fetch('research/full_backtest_results.json?v=7').then(r => r.ok ? r.json() : null).then(j => {

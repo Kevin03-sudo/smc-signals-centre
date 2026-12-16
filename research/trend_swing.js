@@ -9,6 +9,7 @@ const ema = (v, n) => { const k = 2 / (n + 1), o = []; let e = v[0]; for (const 
 const RULES = {
   'Trend swing: D1+4H agree, price on trend side of EMA20, SL1/TP2, 48h': { dir: 'both', sA: 1, tA: 2, mb: 48 },
   'Same, SL1.5/TP3, 5 days': { dir: 'both', sA: 1.5, tA: 3, mb: 120 },
+  'Live rule (Dec 2026): SL1.5/TP4.5 (3R), 10 days': { dir: 'both', sA: 1.5, tA: 4.5, mb: 240 },
   'Buys only: price above EMA20, SL1.5/TP3, 5 days': { dir: 'long', sA: 1.5, tA: 3, mb: 120 },
 };
 function runRule(h, r, hourUTC, spread = 0) {
@@ -52,7 +53,7 @@ module.exports = { runRule, RULES, st };
 // cross-check: the engine version the site runs must give the same trades as this script
 if (require.main === module) {
   for (const m of markets()) {
-    const a = runRule(m.h, RULES['Same, SL1.5/TP3, 5 days'], 7, SP[m.sym]), b = E.trendSwing(m.h, null, { spread: SP[m.sym] }).trades;
+    const a = runRule(m.h, RULES['Live rule (Dec 2026): SL1.5/TP4.5 (3R), 10 days'], 7, SP[m.sym]), b = E.trendSwing(m.h, null, { spread: SP[m.sym] }).trades;
     const same = a.length === b.length && a.every((x, i) => Math.abs(x.r - b[i].r) < 1e-9);
     console.log(`engine check ${m.name}: ${same ? 'identical' : 'DIFFERENT'} (${a.length} vs ${b.length})`);
   }

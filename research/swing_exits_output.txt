@@ -1,0 +1,18 @@
+Average R per trade after spread (trades) | total R | worst drawdown R. Gold 2004-14 = development, the rest is unseen.
+exit                                                            Gold 2004-14            Gold 2015-25           US500 2021-26          NAS100 2021-26            Deriv XAUUSD             Deriv US500            Deriv NAS100
+base: SL 1R, TP 2R, 5 days (live rule)                      +0.034 x388 dd10        +0.047 x395 dd10        +0.047 x199 dd11        +0.026 x187 dd11          +0.008 x34 dd3          -0.054 x34 dd7          +0.023 x33 dd5
+break-even at 1R, TP 2R, 5 days                             +0.040 x393 dd10        +0.035 x399 dd11        +0.048 x200 dd11        +0.031 x189 dd10          +0.008 x34 dd3          +0.067 x35 dd7          +0.044 x33 dd5
+half off at 1R + break-even, rest TP 2R, 5 days             +0.038 x393 dd10        +0.040 x399 dd11        +0.056 x200 dd11        +0.026 x189 dd11          -0.054 x34 dd3          +0.066 x35 dd7          +0.059 x33 dd5
+half off at 1R + BE, rest TP 3R, 10 days                    +0.037 x279 dd14        +0.086 x275 dd10        +0.020 x142 dd11        +0.059 x133 dd10          +0.056 x24 dd2          +0.188 x24 dd3          +0.077 x22 dd5
+half off at 1R, trail rest 1R behind best, 10 days          +0.054 x282 dd14        +0.111 x278 dd10        +0.047 x149 dd12        +0.028 x139 dd10          +0.068 x24 dd2          +0.272 x24 dd3          +0.180 x24 dd4
+trail 1R behind best from the start, 10 days                 +0.076 x308 dd8        +0.085 x307 dd13        +0.038 x165 dd10         +0.063 x150 dd9          +0.142 x25 dd2          -0.032 x28 dd7          +0.164 x25 dd4
+TP 2R, also close on opposing 4H BOS, 5 days                +0.046 x438 dd10        +0.034 x452 dd12        -0.033 x230 dd14        -0.000 x211 dd15          +0.115 x37 dd3          -0.087 x36 dd7          +0.108 x32 dd3
+TP 3R, 10 days                                              +0.079 x270 dd11        +0.086 x267 dd12        +0.089 x136 dd10        +0.078 x130 dd10          +0.212 x24 dd2          -0.104 x21 dd7          +0.001 x22 dd5
+TP 1.5R, 5 days                                             +0.056 x405 dd10         +0.063 x412 dd8         +0.045 x207 dd9        +0.034 x192 dd12          -0.002 x34 dd3          -0.046 x34 dd7          +0.033 x35 dd5
+engine check Gold 2004-14: identical
+engine check Gold 2015-25: identical
+engine check US500 2021-26: identical
+engine check NAS100 2021-26: identical
+engine check Deriv XAUUSD: identical
+engine check Deriv US500: identical
+engine check Deriv NAS100: identical
