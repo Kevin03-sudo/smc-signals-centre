@@ -15,7 +15,8 @@ are in `frames/`. Each rule below cites its video and time, e.g. `[P2 1:41]`. Co
 | P3.3 | TGK Entries Part 3.3: The H4 Counter | 2:55 |
 
 How this file was made: the audio was transcribed word for word (Whisper medium.en), and the on-screen
-labels were read from frames. Only what the videos say or show is written here. Section 9 lists what the
+labels were read from frames. A second check (Dec 2026) read the text of a frame every 2 seconds of every video
+(OCR, 592 frames) and compared each on-screen label with this file: all of them are covered here. Only what the videos say or show is written here. Section 9 lists what the
 videos do **not** define. Do not fill those gaps silently.
 
 The videos explain everything with an **uptrend (buys)**. They state that a downtrend is the same in the
@@ -30,10 +31,11 @@ opposite direction `[P1 0:05] [P1 2:17] [P3.3 2:27]`. Rules are written for buys
 - D3. The Daily pro-trend is made of H4 pro, counter, pro moves. The Daily counter is just a retracement, "price taking a water break" before the pro-trend comes again `[P1 0:18]`.
 - D4. "Direction is almost everything." Anything against the direction gets wiped out. If you can't tell in real time whether price is in a pro-trend or a counter-trend, you buy while price sells and sell while it buys `[P1 1:24-1:41]`.
 - D5. **Price first.** "Pro, counter, pro without understanding price is incomplete" `[P1 2:24]`. "We check where the H1 and H4 points of interest are, but we check price first" `[P3.1 1:42]`.
+- D5b. **Look left**: "the past is a clue to what price will do next" `[P1 1:19-1:22]` (frame: "LOOK LEFT - THE PAST").
 - D6. The T-shirt example (selling trend), used throughout the videos `[P1 0:35-2:17]`:
   - Sellers sold at 45 (early sellers), then 30 (late sellers). 55 = nobody buys: price never trades there again in that structure.
   - For a new pro-trend sell, price returns to **where sellers found value** (around 30 up to 45, not 55). That return is the counter-trend.
-  - When buyers and sellers agree on a price (47), price shifts back to the pro-trend and sells again.
+  - When buyers and sellers agree on a price (47), price shifts back to the pro-trend and sells again. Part 2 labels 47 the **counter-trend peak** `[P2 0:04-0:10]`.
   - In an uptrend you are the buyer, "hunting for the lowest price".
 - D7. When the Daily trend ends, the Daily counter-trend begins. Then the H4 pro, counter, pro runs in the counter's direction `[P2 4:21-4:33]`.
 

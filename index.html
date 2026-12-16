@@ -812,6 +812,7 @@ function tgkWait(sym, ctx) {
   if (!ctx || !ctx.dir) return 'No clear Daily direction: no trades on this market for now.';
   const up = ctx.dir > 0, side = up ? 'buys' : 'sells', who = up ? 'buyers' : 'sellers', beyond = up ? 'above' : 'below';
   if (ctx.phase === 'counter') return ctx.lastMedLow != null ? `Daily ${up ? 'up' : 'down'}, 4H counter running. No ${side} ${beyond} ${pf(sym, ctx.lastMedLow)} (the medium counter ${up ? 'low' : 'high'}, where ${who} found value). Waiting for price to get there and react at a 4H POI.` : `Daily ${up ? 'up' : 'down'}, 4H counter running. Waiting for it to end at a 4H POI.`;
+  if (ctx.med && ctx.med.reached) return `Daily and 4H ${up ? 'up' : 'down'}. The medium counter reached where ${who} found value; the minor pro-trend is running. Next: flag sweeps, or an order if price fails before ${pf(sym, ctx.med.high)} or sweeps it.`;
   if (ctx.med && ctx.med.value != null) return `Daily and 4H ${up ? 'up' : 'down'}. Medium counter running from ${pf(sym, ctx.med.high)}: ${side} only ${up ? 'at or below' : 'at or above'} ${pf(sym, ctx.med.value)}, where ${who} found value.`;
   return `Daily and 4H ${up ? 'up' : 'down'} (pro-trend). Waiting for a medium counter (a reaction at a previous 4H/Daily POI) or a flag sweep.`;
 }
