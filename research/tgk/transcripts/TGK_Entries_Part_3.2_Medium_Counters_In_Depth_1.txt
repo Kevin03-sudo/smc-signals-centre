@@ -1,0 +1,114 @@
+[0:00] Part three, chapter two, medium counters in depth.
+[0:04] Before we get to the H4 counter,
+[0:06] let's look at the medium counters properties even deeper.
+[0:10] In the previous example,
+[0:12] price turned at 13 rand and dropped to 5.5 rand,
+[0:16] where buyers found value.
+[0:18] That normally happens
+[0:19] when the buying structure was corrective.
+[0:22] Price took a very long time to get to 13 rand.
+[0:26] These are called standard conditions.
+[0:28] Then there are non-standard conditions.
+[0:31] Imagine that after 5.5 rand,
+[0:34] a single candle goes straight to 13 rand.
+[0:37] Huge candlesticks usually occur during news releases
+[0:41] or a series of candlesticks
+[0:43] without any huge retracement goes straight to 13 rand.
+[0:47] In both situations, price covered a lot of prices
+[0:51] in a very short amount of time.
+[0:53] So most of the time,
+[0:55] when price reacts to the H4 point of interest
+[0:58] between 11 rand and 15 rand,
+[1:00] the reaction is small,
+[1:02] looking similar to a small counter.
+[1:04] When standard conditions don't apply,
+[1:07] we do not need to look for where buyers found value.
+[1:10] Instead, if price does a flag sweep
+[1:12] after reacting to the H4 point of interest,
+[1:16] the entry can be taken.
+[1:18] After a medium counter,
+[1:19] price normally has four options
+[1:21] to create the buying minor pro trend.
+[1:24] Option one, small counters buy, small counters buy.
+[1:28] Option two, small counters buy,
+[1:31] but it fails to buy above the small counters high.
+[1:34] Option three, it reaches the highest point
+[1:37] of the medium counter and sweeps it.
+[1:39] Option four, it reacts to an H4 point of interest
+[1:43] before that high,
+[1:44] then goes for the low of the medium counter.
+[1:47] Option one, after a medium counter,
+[1:50] price continues to buy by doing small counters,
+[1:54] buy, small counters buy.
+[1:56] The minor pro trend simply keeps building,
+[1:59] one small counter at a time.
+[2:01] Option two, price does a small counter,
+[2:04] then tries to buy above the small counters high.
+[2:07] It fails and sells.
+[2:09] It tries again, fails multiple times.
+[2:12] The small counter could be big in size.
+[2:15] Then you wait for price to come back
+[2:17] to the low of the small counter
+[2:19] where sellers found value.
+[2:21] That price point is getting a reevaluation.
+[2:24] We call this an inner structure
+[2:26] because all of this is still happening
+[2:28] inside the medium counter.
+[2:30] Price hasn't gone up to break
+[2:32] the highest point of the medium counter.
+[2:34] It's still just doing the minor pro trend.
+[2:38] So you don't panic.
+[2:39] You wait for the reevaluation
+[2:41] and start trading when price reaches
+[2:43] that price point and below.
+[2:45] Before option three,
+[2:47] let's take a moment to look at sweeps.
+[2:49] There are direct sweeps and indirect sweeps.
+[2:52] A direct sweep is when price goes above a previous high,
+[2:56] then closes below it, leaving a visible wick.
+[2:59] An indirect sweep is when price goes above
+[3:02] and closes above.
+[3:04] But the next candle reaches the high of the one
+[3:06] that failed to sweep and sweeps it.
+[3:09] The other form of indirect sweep
+[3:11] is when the first fails to sweep.
+[3:13] But the next candle covers the entire candle that failed
+[3:17] and closes at or below the high.
+[3:20] We call this one a takeout.
+[3:22] Option three, price keeps doing small counters and buys,
+[3:27] but now it reaches the highest point
+[3:29] of the medium counter and sweeps it.
+[3:31] After the sweep, direct or indirect,
+[3:33] there are two possible outcomes.
+[3:36] 3.1, price drops,
+[3:38] reacts as a small counter and buys again.
+[3:41] This should be our first assumption.
+[3:43] We call it a confirmation.
+[3:45] 3.2, price drops to the low of the whole medium counter.
+[3:50] These are called extensions.
+[3:52] Price is reevaluating the whole medium counter.
+[3:56] So when the confirmation fails,
+[3:58] the extension is the next outcome.
+[4:00] Once price reaches that low,
+[4:02] a reaction to an H1 or H4 point of interest
+[4:06] can make price buy and create a new minor pro trend.
+[4:10] The whole move they just did
+[4:12] is collectively called the medium counter.
+[4:15] A complex medium counter.
+[4:17] Option four, price does small counters and buys,
+[4:22] but before reaching the highest point
+[4:24] of the medium counter,
+[4:25] it doesn't play around in inner structure.
+[4:27] Instead, price reacts to an H4 point of interest.
+[4:31] For example, it sweeps a pullback it made while selling,
+[4:35] which has to appear on the H4.
+[4:37] When that H4 pullback gets swept on the H4 timeframe,
+[4:41] that's an H4 reaction.
+[4:43] Then price goes for the low of the medium counter
+[4:46] to reevaluate.
+[4:48] So we start trading at that low and below.
+[4:51] Any points of interest before the low are void
+[4:54] and ignored as they will be liquidated.
+[4:57] That's the medium counter in depth.
+[5:00] In the final chapter,
+[5:01] we look at how the H4 counter targets medium counters.

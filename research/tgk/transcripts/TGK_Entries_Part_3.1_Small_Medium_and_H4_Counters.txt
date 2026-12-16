@@ -1,0 +1,22 @@
+[0:00] Welcome to Part 3, Entries. To understand entries, you have to understand how price links up with both points of interest and structure.
+[0:09] First, the relationship between a small counter and a medium counter, then between a medium counter and an H4 counter.
+[0:18] You already know a small counter doesn't need to react to any previous point of interest.
+[0:24] Those are late sellers. Their prices were set after the early prices. Remember the T-shirt example.
+[0:31] A medium counter is different. It has to first react to a previous point of interest. To end, it can react to either an H1 or an H4 point of interest.
+[0:42] But this is where price gets involved. In simple terms, when a medium counter comes, it targets the previous small counter.
+[0:51] Let's take an example using candlesticks. We use price in rands, but on a forks chart, rates are used instead. Say price starts buying at 1 rand.
+[1:01] While it buys, it creates H1 range order blocks, which are points of interest, at 3 rand and 5 rand.
+[1:09] It keeps buying until 7 rand, where it turns and drops to 6 rand. Then it rises to 6.5 rand, and drops again to 5.5 rand, doing a flag sweep.
+[1:21] Then price buys up to 13 rand. The whole move from 7 rand to 5.5 rand is a small counter, because no previous point of interest was tapped.
+[1:32] At 13 rand, between 11 rand and 15 rand, there's a previous structural point of interest on the H4. For example, a shadow block.
+[1:42] Then price drops for the medium counter to end. Yes, we check where the H1 and H4 points of interest are.
+[1:50] But we check price first. Where did buyers find value in the market? At 5.5 rand. That means any point of interest before 5.5 rand is void.
+[2:01] Price has a high probability of liquidating them, because those prices are still too high for buyers.
+[2:08] So prices close to 5.5 rand and below are the desired prices for buys. And that's where we start looking for points of interest.
+[2:18] We spot a range order block, and take our entry as price drops to 4 rand. Then price buys up again and makes the next pro-trend.
+[2:27] We call these minor pro-trends. Now, a few properties you need to understand.
+[2:33] All small counter entries have to be exited once a medium counter comes. Why? Because they get targeted by the medium counter.
+[2:42] In the example, the small counter did a flag sweep, which was an entry. If that entry isn't exited the moment the medium counter starts, all the profit is taken back, leaving you with nothing.
+[2:56] Now, looking at medium counters. Once one is created, the next medium counter cannot come below the previous one, just like the 55 rand price in the t-shirt example.
+[3:08] No one is willing to buy or sell at those prices again. And so on, until an H4 counter comes, because that's the one that targets medium counters.
+[3:19] In the next chapter, we go deeper into medium counters, standard and non-standard conditions, and the 4 minor pro-trend options.

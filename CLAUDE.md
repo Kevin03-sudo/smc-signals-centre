@@ -1,0 +1,11 @@
+# SMC Signals Centre: notes for Claude
+
+**The trading strategy is TGK (The Golden Knowledge).** Before you change how signals are made, read
+`research/tgk/TGK_RULES.md`. It holds every rule from the user's TGK videos, with the video and timestamp
+for each. Word-for-word transcripts are in `research/tgk/transcripts/` and chart stills in `research/tgk/frames/`.
+
+- TGK rules take precedence. Chart patterns, the 24h forecast and the trend-swing research are only support layers.
+- Facts only: when a rule has no number in the videos, say so. Put measurement choices in `TGKDEF` in `engine.js`,
+  marked as choices, and test how sensitive results are to them.
+- Risk and exits come from the user's plan (README) until TGK Part 4 (Market Approach) is supplied.
+- Never commit API tokens. Prices are shown in rand (ZAR). Live site: GitHub Pages from `main`.

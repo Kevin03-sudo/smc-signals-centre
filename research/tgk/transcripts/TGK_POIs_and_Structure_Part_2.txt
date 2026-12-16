@@ -1,0 +1,80 @@
+[0:00] Welcome to Part 2, Points of Interest in Structure.
+[0:04] In Part 1, price sold at 45 Rand, 30 Rand, and 47 Rand.
+[0:09] Price may have reacted to a point of interest at any of those levels.
+[0:14] A point of interest is an area where price will find value again.
+[0:18] Say price sold at 47 Rand.
+[0:21] A point of interest could have been at 46 Rand, and that's where your entry is taken.
+[0:27] We never look to enter at the exact turn, but around that price.
+[0:31] Points of interest are usually around the exact turns, where price has value for buying or selling.
+[0:38] Points of interest are specific candlestick formations. Let's go through them.
+[0:43] Number 1, the range order block.
+[0:46] A series of candlesticks, packed tightly between two price points.
+[0:51] After them, price moves in the intended direction.
+[0:55] Number 2, the shadow block.
+[0:57] The first candle has a short wick, and the second has a taller one.
+[1:01] That second wick is the shadow, as if it casts a shadow over the first.
+[1:06] The whole shadow wick is the point of interest.
+[1:09] Number 3, the hidden point of interest.
+[1:12] It's the opposite of the shadow block.
+[1:15] Now the first wick is long, and the second wick is short.
+[1:18] The gap between the two wick tips is the hidden point of interest.
+[1:23] Number 4, the liquidity grab.
+[1:25] Take a shadow block, or a hidden point of interest, where the long wick is longer than usual.
+[1:31] That's a liquidity grab.
+[1:33] Number 5, the breaker block.
+[1:35] Picture a run of selling candles.
+[1:38] Then price suddenly buys, aggressively, above the point where the selling started.
+[1:43] The first selling candle is the point of interest.
+[1:46] Number 6, the fair value gap.
+[1:49] When price is moving, it should leave only one imbalance in that pro-trend before a big retracement.
+[1:56] That retracement comes back to just above the gap, not into it,
+[2:00] because a fair value gap needs liquidity before it, or it becomes the liquidity and gets swept.
+[2:07] The same goes for shadow blocks, hidden points of interest, and range order blocks.
+[2:12] And if the next pro-trend leaves two imbalances, even apart from each other, they are not FVGs.
+[2:20] Number 7, institutional reversals.
+[2:23] They are on hold for now, since their consistency and occurrence have dropped over the years.
+[2:29] Number 8, the order block.
+[2:31] When price is in an uptrend, a single candlestick might be a sell.
+[2:36] After it, price has a big buying candle, or a series of buying candlesticks.
+[2:41] That single sell candle is the point of interest.
+[2:44] Those are the eight points of interest price leaves behind in previous structure.
+[2:50] Now, the points of interest created in the current structure.
+[2:54] First, the flag sweep. Price is buying, retraces, then buys again.
+[2:59] Then it comes back down to where it retraced, goes below that point, and closes back above.
+[3:05] That's a flag sweep.
+[3:07] Every point of interest we covered can be swept for a re-entry, because the first entry gets taken out.
+[3:14] Sweeps of previous highs and lows are entries too.
+[3:17] You can spot all of these on the H1, the H4, or the daily.
+[3:22] Now structure, and how points of interest relate to it.
+[3:26] Price leaves points of interest behind as it moves.
+[3:29] On the H4, say you've identified your pro-counter pro.
+[3:34] Inside the H4 pro trend are smaller pro, counter pro moves.
+[3:39] But the counters are not all the same.
+[3:41] Medium counters start by reacting to an H4 or daily point of interest.
+[3:46] And end with an H1 or H4 point of interest reaction.
+[3:51] Small counters tap no previous structural point of interest.
+[3:55] They retrace slightly, then price moves on.
+[3:58] Then the H4 counter.
+[4:00] It starts by reacting to a previous structural point of interest on the H4 or daily.
+[4:06] And ends only with an H4 point of interest reaction.
+[4:10] Only after that reaction do we spot points of interest on the H4.
+[4:15] As the pro trend starts again.
+[4:17] And the cycle repeats until the overall trend ends.
+[4:21] Zoom out to the daily.
+[4:23] And that whole H4 pro, counter, pro was making up the daily pro trend.
+[4:28] When that trend ends, the daily counter trend begins and the market is buying.
+[4:33] Now the H4 pro, counter, pro is a buying trend.
+[4:37] The H4 counter has its own internal structure.
+[4:41] It also contains small and medium counters.
+[4:44] Just like the H4 pro trend.
+[4:47] Only in the opposite direction because it's a retracement.
+[4:51] Finally, counters can be simple or complex.
+[4:54] In a simple structure, small counters are small.
+[4:58] Medium counters are medium.
+[5:00] And the H4 counter is a little larger than a medium one.
+[5:04] In a complex structure, a small counter looks like a medium.
+[5:08] A medium looks like an H4 counter.
+[5:11] And the H4 counter is far bigger than usual.
+[5:15] That's points of interest in structure.
+[5:17] In part 3, we link price, points of interest in structure for entries.
+[5:24] Thanks for watching.
