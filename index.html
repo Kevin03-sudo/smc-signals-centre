@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07140f">
 <title>SMC Signals Centre</title>
-<script src="engine.js?v=11"></script>
+<script src="engine.js?v=12"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -119,6 +119,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .fc .rng .now{position:absolute;top:4px;width:3px;height:22px;border-radius:2px;background:var(--gold);transform:translateX(-1px)}
 .fc .rng .tp{position:absolute;top:2px;width:2px;height:26px;background:var(--green)}
 .fc p{margin:0}
+.patl{margin:0;font-size:14px}
 .fcl{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid var(--edge)}
 details.more>summary{cursor:pointer;font-size:14px;color:var(--mute)}
 details.more .morein{display:grid;gap:10px;margin-top:10px}
@@ -256,7 +257,7 @@ legend{padding:0 6px;font-weight:700;font-size:14px;color:var(--gold)}
           <div><label for="st-style">Which signals<span class="hint">Your plan tested best. Intraday + swing gives more signals but lost more in testing.</span></label><select id="st-style"><option value="plan">Your plan: Daily and 4H agree, 1H entries</option><option value="all">Intraday + swing: 4H direction (1H and 15M entries) and Daily direction (1H entries)</option></select></div>
           <div><label for="st-swing">Daily trend swing<span class="hint">The only version that made money on every long test, including years and markets it was not tuned on. Small edge: about +1 to +2R a year per market. A market order each weekday morning when Daily and 4H agree.</span></label><select id="st-swing"><option value="1">On (recommended)</option><option value="0">Off</option></select></div>
           <div><label for="st-adv">Advance orders<span class="hint">Limit orders you can set as soon as structure breaks, before a sweep. Filled more often in testing but were not reliably profitable.</span></label><select id="st-adv"><option value="0">Off</option><option value="1">Show them too</option></select></div>
-          <div><label for="st-pat">Chart patterns<span class="hint">Patterns are shown as extra information. Filtering by them did not improve results in testing.</span></label><select id="st-pat"><option value="tag">Show them on each signal</option><option value="confirm">Only show signals a pattern agrees with</option><option value="veto">Hide signals a pattern disagrees with</option></select></div>
+          <div><label for="st-pat">Chart patterns<span class="hint">Patterns are shown as support. Filtering by them did not improve results in 21 years of tests.</span></label><select id="st-pat"><option value="tag">Show them on each signal</option><option value="confirm">Only show signals a pattern agrees with</option><option value="veto">Hide signals a pattern disagrees with</option></select></div>
           <div><label for="st-news">News pause<span class="hint">No new signals this many minutes before big US news (and 15 after).</span></label><select id="st-news"><option value="0">Off</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></div>
         </div>
       </fieldset>
@@ -319,7 +320,8 @@ legend{padding:0 6px;font-weight:700;font-size:14px;color:var(--gold)}
     <li><b>Advance orders:</b> as soon as price breaks structure in the trend direction, a limit order is placed at the edge of the order block the move started from, so you can set it and walk away. No order can be "95% sure" to fill: in testing about 4 in 10 of these got filled, and the rest expired or ran away.</li></ul>
     <p class="small">All types use the same stop-loss and 2R+ take-profit rules, and every signal shows entry, stop loss and take profit.</p></div>
     <div><h4>Chart patterns and reversal warnings</h4>
-    <p>The scanner also looks for head and shoulders, double tops (M) and bottoms (W), bull and bear flags and pennants, RSI divergence and changes of character on the 1-hour and 4-hour charts. Each signal shows which recent patterns agree with it and which point the other way. A <b>reversal warning</b> appears when patterns are pointing against the current Daily and 4H direction.</p></div>
+    <p>The scanner looks for the classic chart patterns on the 1-hour and 4-hour charts: symmetrical, ascending and descending triangles; rising and falling wedges; rectangles; bull and bear flags and pennants; head and shoulders (and inverse); cup and handle (and inverse); double and triple tops and bottoms. It also finds RSI divergence and changes of character. A pattern counts only once price <b>closes through its breakout line</b>. Each signal shows a ✓ for recent patterns that agree with it and a ⚠ for ones pointing the other way.</p>
+    <p><b>What testing showed:</b> on 21 years of gold and 5 years of US 500 and NASDAQ 100, trades with an agreeing pattern did not do better than trades without one, and skipping trades with a pattern against them did not help either (results flip from market to market). So patterns are shown as support for your own judgement; they never create, block or change a signal. Details: research/patterns_layer_output.txt.</p></div>
     <div><h4>How well has it done? (honest answer)</h4>
     <div id="btTable"></div>
     <p>None of the versions has shown a <b>reliable profit</b> across gold, US 500 and NASDAQ 100. Your original plan on the 1-hour chart lost the least; gold 2020–2025 was its only clearly positive test. Loosening the rules (intraday, swing) gave more trades and bigger losses, and the chart-pattern filters did not fix it.</p>
@@ -671,6 +673,13 @@ function mini(sym, key, s) {
   }
   return `<svg data-mini="${sym}|${key}|${s ? s.bosT : ''}" class="mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${NAME[sym]} last ${c.length} ${tfName(r.tf)} candles${p ? ', with ' + p.name : ''}">${g}</svg>`;
 }
+// one short line for the card: chart patterns from the last 2 days that agree with / point against the signal
+function patLine(sym, s) {
+  const pats = (market[sym].pats || []).filter(e => e.avail > Date.now() - 48 * 36e5 && !e.type.startsWith('choch'));
+  const f = [...new Set(pats.filter(e => e.dir === s.dir).map(e => `${e.name} (${e.tf})`))].slice(0, 2), a = [...new Set(pats.filter(e => e.dir !== s.dir).map(e => `${e.name} (${e.tf})`))].slice(0, 2);
+  if (!f.length && !a.length) return `<p class="patl small">Chart patterns: none in the last 2 days</p>`;
+  return `<p class="patl">Chart patterns: ${f.map(x => `<span class="ok">✓ ${esc(x)}</span>`).join(' · ')}${f.length && a.length ? ' · ' : ''}${a.map(x => `<span class="warnc">⚠ ${esc(x)} against</span>`).join(' · ')}</p>`;
+}
 function patternBox(sym, s, bias) {
   const pats = (market[sym].pats || []).filter(e => e.avail > Date.now() - 48 * 36e5);
   const line = e => `${esc(e.name)} <span class="small">(${e.tf}, ${ago(e.avail)})</span>`;
@@ -755,7 +764,6 @@ function orderBlock(sym, o, bias, taken) {
   const s = o.s, lots = lotsFor(sym, s.entry, s.sl), risk = Math.abs(s.entry - s.sl), rew = Math.abs(s.tp - s.entry), id = sigId(sym, o.key, s);
   const tm = o.swing ? ['Close by', s.validUntil] : s.status === 'pending' ? ['Cancel if not filled by', s.validUntil] : ['Filled', s.fillT];
   const todo = o.st === 'live' ? `<b class="warnc">${esc(expiryLine(sym, o.key, s))}</b>` : `Set a limit order at ${pf(sym, s.entry)}. It fills by itself if price comes back.`;
-  const pats = o.swing ? '' : patternBox(sym, s, bias);
   return `<div class="sig" style="gap:10px">
     <div class="row between"><div class="state ${s.dir > 0 ? 'buy' : 'sell'}">${s.dir > 0 ? 'BUY' : 'SELL'} <span style="font-size:17px">${o.st === 'live' ? '<span class="nowtag">ENTER NOW</span>' : 'limit order'}</span></div><span class="chip">${o.swing ? 'Daily trend swing' : tfName(o.tf) + (o.adv ? ' · advance order' : '')}</span></div>
     <div class="levels">
@@ -766,12 +774,14 @@ function orderBlock(sym, o, bias, taken) {
     <div class="facts"><div><span>Lot size</span><b>${lots ? lots.toFixed(2) : 'Too small'}</b></div><div><span>Reward : risk</span><b>${fx(s.rr, 1)} : 1</b></div><div><span>${tm[0]}</span><b>${esc(tShort(tm[1]))}</b></div></div>
     ${lots ? '' : `<p class="warnc" style="margin:0;font-size:14px">${esc(minLotNote(sym, s.entry, s.sl))}</p>`}
     <p style="margin:0;font-size:14px">${todo}</p>
+    ${patLine(sym, s)}
     ${forecastLine(sym, s)}
     <div class="row">${taken.has(id) ? '<span class="chip bull">✓ Logged in My trades</span>' : `<button type="button" class="green" data-take="${sym}|${o.key}">I took this trade</button>`}<button type="button" class="ghost sm" data-copy="${sym}|${o.key}">Copy levels</button></div>
     <details class="more"><summary>More about this signal</summary><div class="morein">
       <p class="small">${o.swing ? 'Rule: Daily and 4H trends agree and price is on the trend side of the daily 20 EMA. Stop 1.5 × daily ATR, target 3 × daily ATR (2R). Close it if neither is hit by the time above. ' : ''}${o.st === 'live' ? `The signal expires once price runs ${LIVE_R}R past the entry or 2 hours after price reached it.` : `Once it fills, it expires for anyone who has not entered after 2 hours or ${LIVE_R}R past the entry.`}</p>
       <p class="small">${esc(o.swing ? swingLine(sym) : trackLine(o.adv, sym, o.tf))}</p>
-      ${pats}${forecastBox(sym, s)}
+      <p class="small">Chart patterns are support, not a reason to trade: across 21 years of gold and 5 of the indices, trades with an agreeing pattern did no better than the others.</p>
+      ${forecastBox(sym, s)}
     </div></details>
   </div>`;
 }
@@ -922,7 +932,7 @@ $('#csvBtn').addEventListener('click', () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')], {type: 'text/csv'})); a.download = 'my-trades.csv'; a.click();
 });
 
-fetch('research/forecast_model.json?v=7').then(r => r.ok ? r.json() : null).then(j => { if (j) { fcModel = j; for (const sym of SYMS) if (market[sym]?.H1) market[sym].fc = forecastNow(market[sym]); renderSignals(); } }).catch(() => {});
+fetch('research/forecast_model.json?v=8').then(r => r.ok ? r.json() : null).then(j => { if (j) { fcModel = j; for (const sym of SYMS) if (market[sym]?.H1) market[sym].fc = forecastNow(market[sym]); renderSignals(); } }).catch(() => {});
 fetch('research/trend_swing_results.json?v=8').then(r => r.ok ? r.json() : null).then(j => { if (j) { swingStats = j; renderSignals(); } }).catch(() => {});
 fetch('research/signal_stats.json?v=7').then(r => r.ok ? r.json() : null).then(j => { if (j) { sigStats = j; renderSignals(); } }).catch(() => {});
 // ---------- backtest table in "How it works"

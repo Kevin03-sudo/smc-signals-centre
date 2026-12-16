@@ -109,7 +109,7 @@ const weekKey = t => Math.floor((t / 864e5 + 3) / 7); // weeks start Monday
 // breakout close), using only swings that were already confirmed then.
 // {type, name, dir (+1 bull / -1 bear), kind 'reversal'|'continuation',
 //  i (confirm bar), t, avail (time it is known = confirm bar close), level, target, pts:[[t,p]...]}
-const PDEF = { zzPivot: 3, tolAtr: 0.6, minDepthAtr: 2, maxSpan: 90, flagPoleAtr: 3, flagPoleBars: 12, flagMin: 4, flagMax: 20, rsiLen: 14, divMinRsi: 3 };
+const PDEF = { zzPivot: 3, tolAtr: 0.6, minDepthAtr: 2, maxSpan: 90, flagPoleAtr: 3, flagPoleBars: 12, flagMin: 4, flagMax: 20, rsiLen: 14, divMinRsi: 3, geoMinSpan: 10, cupMinSpan: 20, cupDepthAtr: 3 };
 
 function rsi(c, n = 14) {
   const out = new Array(c.length).fill(null); let g = 0, l = 0;
@@ -131,6 +131,7 @@ function patterns(c, opt = {}) {
   let k = 0, lastFlag = { 1: -99, '-1': -99 }, trend = 0, lastH = null, lastL = null;
   const ev = (i, x) => out.push({ ...x, i, t: c[i].t, avail: c[i].t + dur });
   const P = z => [c[z.i].t, z.p];
+  const arm = q => { for (let j = armed.length - 1; j >= 0; j--) if (armed[j].type === q.type && armed[j].dir === q.dir) armed.splice(j, 1); armed.push(q); };
 
   for (let i = 0; i < c.length; i++) {
     const a = A[i]; if (a === null) continue;
@@ -151,8 +152,68 @@ function patterns(c, opt = {}) {
           if (!z.hi && z.p < prev.p && R[z.i] > R[prev.i] + o.divMinRsi) ev(i, { type: 'bullDiv', name: 'Bullish RSI divergence', dir: 1, kind: 'reversal', level: z.p, target: null, pts: [P(prev), P(z)] });
         }
       }
+      // triple top / triple bottom: X1, T1, X2, T2, X3 at about the same level, neckline = the outer trough
+      let triple = false;
+      if (n >= 6) {
+        const [p0, x1, t1, x2, t2, x3] = Z.slice(-6), d = z.hi ? -1 : 1, xs = [x1.p, x2.p, x3.p];
+        const ext = d < 0 ? Math.max(...xs) : Math.min(...xs), neckP = d < 0 ? Math.min(t1.p, t2.p) : Math.max(t1.p, t2.p);
+        const depth = d < 0 ? Math.min(...xs) - neckP : neckP - Math.max(...xs);
+        if (Math.max(...xs) - Math.min(...xs) <= tol && depth >= o.minDepthAtr * a && x3.i - x1.i <= 2 * o.maxSpan && (d < 0 ? p0.p < neckP : p0.p > neckP)) {
+          triple = true;
+          arm({ type: d < 0 ? 'tripleTop' : 'tripleBottom', name: d < 0 ? 'Triple top' : 'Triple bottom', dir: d, kind: 'reversal', neck: () => neckP, inval: ext, target: neckP + d * depth, until: i + (x3.i - x1.i) / 2 + 10, pts: [P(p0), P(x1), P(t1), P(x2), P(t2), P(x3)] });
+        }
+      }
+      // triangles, wedges and rectangles: two boundary lines through the last 5 swings (3 touches + 2)
+      if (n >= 5) {
+        const w = Z.slice(-5), H = w.filter(x => x.hi), L = w.filter(x => !x.hi), span = w[4].i - w[0].i;
+        const line = (A2, B2) => { const sl = (B2.p - A2.p) / (B2.i - A2.i); return j => A2.p + sl * (j - A2.i); };
+        if (span >= o.geoMinSpan && span <= 2 * o.maxSpan) {
+          const up = line(H[0], H.at(-1)), dn = line(L[0], L.at(-1));
+          const fit = H.every(x => Math.abs(x.p - up(x.i)) <= tol) && L.every(x => Math.abs(x.p - dn(x.i)) <= tol);
+          const i0 = w[0].i, i1 = w[4].i, dU = up(i1) - up(i0), dD = dn(i1) - dn(i0), h0 = up(i0) - dn(i0), h1 = up(i1) - dn(i1);
+          const flatU = Math.abs(dU) <= tol, flatD = Math.abs(dD) <= tol;
+          if (fit && h0 >= o.minDepthAtr * a && h1 > 0) {
+            let kind = null;
+            if (flatU && flatD) kind = 'rect';
+            else if (h1 < 0.85 * h0) {
+              if (flatU && dD > tol) kind = 'asc';
+              else if (flatD && dU < -tol) kind = 'desc';
+              else if (dU < -tol && dD > tol) kind = 'sym';
+              else if (dU < -tol && dD < -tol) kind = 'fallW';
+              else if (dU > tol && dD > tol) kind = 'riseW';
+            }
+            const pts = w.map(P), until = i + Math.max(10, Math.round(span * 0.75));
+            const mk = (type, name, d, kd) => arm({ type, name, dir: d, kind: kd, neck: d > 0 ? up : dn, inval: d > 0 ? dn : up, target: null, height: h0, until, pts });
+            if (kind === 'rect') { mk('rectUp', 'Rectangle breakout up', 1, 'continuation'); mk('rectDown', 'Rectangle breakout down', -1, 'continuation'); }
+            if (kind === 'asc') mk('ascTriangle', 'Ascending triangle', 1, 'continuation');
+            if (kind === 'desc') mk('descTriangle', 'Descending triangle', -1, 'continuation');
+            if (kind === 'sym') { mk('symTriUp', 'Symmetrical triangle (break up)', 1, 'continuation'); mk('symTriDown', 'Symmetrical triangle (break down)', -1, 'continuation'); }
+            if (kind === 'fallW') mk('fallingWedge', 'Falling wedge', 1, 'reversal');
+            if (kind === 'riseW') mk('risingWedge', 'Rising wedge', -1, 'reversal');
+          }
+        }
+      }
+      // cup and handle / inverse: two rims at about the same level around a rounded base, then a shallow handle
+      if (n >= 6) {
+        const hd = z, d = z.hi ? -1 : 1, rimR = Z[n - 2];
+        for (let q = n - 6; q >= 0; q--) {
+          const rimL = Z[q]; if (rimL.hi === hd.hi) continue;
+          const inside = Z.slice(q + 1, n - 2); if (inside.length < 3) continue;
+          const bottom = d > 0 ? Math.min(...inside.map(x => x.p)) : Math.max(...inside.map(x => x.p)), bi = inside.find(x => x.p === bottom).i;
+          const rim = d > 0 ? Math.min(rimL.p, rimR.p) : Math.max(rimL.p, rimR.p), depth = d * (rim - bottom), span = rimR.i - rimL.i;
+          if (depth < o.cupDepthAtr * a || span < o.cupMinSpan || span > 2 * o.maxSpan) continue;
+          if (Math.abs(rimL.p - rimR.p) > Math.max(tol, 0.15 * depth)) continue;
+          if (inside.some(x => d * (x.p - rim) > 0)) continue;           // nothing pokes above the rims
+          if ((bi - rimL.i) / span < 0.25 || (bi - rimL.i) / span > 0.75) continue; // rounded, centred base
+          const hDepth = d * (rimR.p - hd.p);
+          if (hDepth < 0.3 * a || hDepth > 0.5 * depth || hd.i - rimR.i > span / 2) continue;
+          const neckP = d > 0 ? Math.max(rimL.p, rimR.p) : Math.min(rimL.p, rimR.p);
+          arm({ type: d > 0 ? 'cupHandle' : 'invCupHandle', name: d > 0 ? 'Cup and handle' : 'Inverse cup and handle', dir: d, kind: 'continuation', neck: () => neckP, inval: hd.p, target: neckP + d * depth, until: i + Math.round(span / 2), pts: [P(rimL), P(inside.find(x => x.p === bottom)), P(rimR), P(hd)] });
+          break;
+        }
+      }
       // double top (M) / double bottom (W): X1, T, X2 with X1 ~ X2, preceded by a trend into X1
-      if (n >= 4) {
+      if (n >= 4 && !triple) {
         const [p0, x1, t, x2] = Z.slice(-4), d = z.hi ? -1 : 1;
         const depth = d < 0 ? Math.min(x1.p, x2.p) - t.p : t.p - Math.max(x1.p, x2.p);
         const trendIn = d < 0 ? p0.p < t.p : p0.p > t.p;
@@ -178,11 +239,13 @@ function patterns(c, opt = {}) {
     const b = c[i];
     // 2) armed M/W/H&S: confirmed on a close through the neckline, cancelled beyond the last extreme
     for (let j = armed.length - 1; j >= 0; j--) {
-      const q = armed[j], nk = q.neck(i);
+      const q = armed[j]; if (!q) continue;
+      const nk = q.neck(i), iv = typeof q.inval === 'function' ? q.inval(i) : q.inval;
       if (q.dir < 0 ? b.c < nk : b.c > nk) {
-        ev(i, { type: q.type, name: q.name, dir: q.dir, kind: q.kind, level: nk, target: q.target ?? nk + q.dir * q.height, pts: [...q.pts, [b.t, nk]] });
-        armed.splice(j, 1);
-      } else if ((q.dir < 0 ? b.c > q.inval : b.c < q.inval) || i > q.until) armed.splice(j, 1);
+        ev(i, { type: q.type, name: q.name, dir: q.dir, kind: q.kind, level: nk, target: q.target ?? nk + q.dir * q.height, inval: iv, pts: [...q.pts, [b.t, nk]] });
+        for (let k2 = armed.length - 1; k2 >= 0; k2--) if (armed[k2] === q || armed[k2].pts === q.pts) armed.splice(k2, 1); // the other side of a range/triangle goes too
+        j = Math.min(j, armed.length);
+      } else if ((q.dir < 0 ? b.c > iv : b.c < iv) || i > q.until) armed.splice(j, 1);
     }
     // 3) CHoCH: first close against the swing structure
     if (lastH && lastL) {

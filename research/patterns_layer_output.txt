@@ -1,0 +1,102 @@
+=== 1. Each pattern on its own: average move 24 bars after it is confirmed, in its direction, minus the normal drift (ATR units)
+pattern                                       dev 1H          val 1H          dev 4H          val 4H
+Ascending triangle                        +0.96 (47)     -0.20 (108)      +0.49 (14)      +0.01 (37)
+Bear flag                                -0.24 (664)    -0.01 (1263)     +0.44 (163)     +0.44 (271)
+Bear pennant                             -0.64 (103)     -0.02 (175)      +1.12 (26)      +0.24 (38)
+Bearish RSI divergence                   +0.24 (355)     +0.04 (864)     +0.01 (118)     -0.16 (308)
+Bull flag                                +0.01 (817)    +0.07 (1655)     -0.05 (226)     +0.01 (469)
+Bull pennant                             -0.16 (148)     +0.16 (219)      -0.78 (37)      +0.02 (70)
+Bullish RSI divergence                   +0.07 (263)     -0.14 (697)      -0.30 (76)     -0.48 (212)
+Change of character (bearish)            +0.14 (958)    -0.09 (2163)     +0.02 (250)     +0.01 (551)
+Change of character (bullish)            +0.13 (958)    +0.04 (2163)     +0.22 (249)     -0.11 (552)
+Cup and handle                            +1.51 (90)     +0.35 (198)      -0.51 (41)      +0.31 (79)
+Descending triangle                       -0.05 (45)      -0.10 (97)      +0.22 (15)      +1.20 (16)
+Double bottom (W)                        +0.35 (143)     +0.02 (303)      +0.04 (52)     +0.63 (109)
+Double top (M)                           -0.18 (136)     -0.20 (303)      +0.26 (54)     -0.74 (113)
+Falling wedge                            +0.32 (134)     -0.32 (375)      -0.05 (54)     -0.21 (134)
+Head and shoulders                       +0.54 (109)     -0.03 (231)      -0.26 (36)      -0.61 (96)
+Inverse cup and handle                    +0.55 (57)     -0.38 (148)      +0.11 (33)      +0.06 (47)
+Inverse head and shoulders               +0.59 (120)     +0.44 (255)      +0.62 (46)     -0.02 (110)
+Rectangle breakout down                   +0.50 (21)      -0.25 (61)      -2.40 (10)      +0.27 (19)
+Rectangle breakout up                     -0.16 (15)      +0.26 (54)       -0.76 (4)      -0.40 (14)
+Rising wedge                             -0.28 (203)     +0.01 (484)      +0.11 (79)     +0.03 (231)
+Symmetrical triangle (break down)        +0.36 (128)     +0.03 (285)      +0.29 (45)      +0.30 (60)
+Symmetrical triangle (break up)          +0.47 (136)     -0.06 (287)      +0.98 (24)      +0.23 (73)
+Triple bottom                             -0.28 (18)      -0.77 (73)       -1.43 (5)      -0.01 (14)
+Triple top                                +0.20 (42)      +0.29 (73)       +1.10 (9)      -0.30 (20)
+
+=== 2. SMC plan setups (Daily+4H agree, sweep, BOS, limit at the zone), avg R per filled trade after spread
+                          Gold dev 2004-1     Gold 2015-25    US500 2021-26   NAS100 2021-26  Deriv XAUUSD 15  Deriv US500 15M  Deriv NAS100 15
+all                            -0.241 x64       -0.154 x85       +0.172 x50       -0.409 x47       -0.405 x25       +0.072 x24       -0.528 x23
+pattern agrees                 -0.281 x62       -0.082 x79       +0.160 x48       -0.415 x42       -0.249 x20       +0.226 x15       -0.207 x14
+no pattern either way           -1.044 x1        -1.088 x2                –        -1.018 x1        -1.025 x2        -1.082 x4        -1.035 x5
+pattern against                -0.170 x49       -0.091 x58       +0.232 x41       -0.531 x34       -0.286 x21       +0.309 x16       -0.350 x17
+agrees, none against           -0.431 x14       -0.226 x25        -0.098 x9       -0.012 x12        -1.037 x2        +0.278 x4        -1.016 x1
+skip if against                -0.472 x15       -0.290 x27        -0.098 x9       -0.090 x13        -1.031 x4        -0.402 x8        -1.032 x6
+  SMC setups — by pattern family that AGREES (avg R x trades)
+   cupHandle                   -0.282 x10        -0.508 x8        -0.254 x4        -0.520 x8        +0.861 x5        +0.995 x6        -1.018 x3
+   double                      -0.430 x14       -0.075 x21       -0.642 x13       -1.029 x10        -1.031 x7        +0.347 x5                –
+   flag                        -0.192 x50       -0.300 x53       +0.325 x39       -0.414 x35       -0.355 x14       +0.317 x14       +0.016 x11
+   headShoulders               -1.111 x13       +0.690 x11        +0.510 x6        +0.330 x9        -1.024 x2        -1.024 x1        -1.021 x3
+   rect                         -1.072 x2        +0.587 x2        -1.085 x1                –        -1.029 x1                –        -1.029 x1
+   rsiDiv                       -0.715 x9       -0.119 x13       +0.274 x10        -0.521 x8        +0.523 x4        -1.039 x1        -1.017 x4
+   triangle                    -0.217 x11       -0.399 x18       +0.078 x11       -0.725 x10        -1.031 x5                –                –
+   triple                       -1.165 x1        -1.143 x2        -1.032 x2        -1.027 x1                –                –                –
+   wedge                       -0.485 x14       +0.187 x15        +1.791 x4        -0.456 x7        +0.004 x5        -1.041 x3        -1.016 x2
+  ... and by pattern family pointing AGAINST
+   cupHandle                    -0.256 x4                –        -1.042 x3                –        -1.047 x1                –        -1.016 x2
+   double                       +2.551 x5        -1.036 x1        -1.027 x2        -1.015 x1        -1.039 x1        -1.035 x3        -1.032 x1
+   flag                        -0.031 x32       +0.164 x23       +0.577 x19       -0.566 x21        +0.705 x9        +3.909 x3        +5.404 x1
+   headShoulders                -0.159 x5        -0.557 x6        -1.026 x3        -1.032 x1        -1.025 x4                –        -1.025 x4
+   rect                                 –        +1.050 x2                –                –        -1.047 x1                –                –
+   rsiDiv                      -0.430 x24       -0.288 x33       +0.832 x23       -0.573 x21       -0.413 x10        -0.065 x7       -1.021 x12
+   triangle                     +0.457 x3        +1.071 x5        -0.014 x7        -1.020 x1        -1.029 x2        -1.108 x1                –
+   triple                               –        +0.897 x2                –                –                –        -1.019 x1        -1.032 x1
+   wedge                        -0.538 x8       -0.036 x22       -0.051 x13       -0.410 x17        -1.033 x8        +0.322 x5        -0.467 x9
+
+=== 3b. Same swing trades, only patterns from the last 12h (1H) / 24h (4H) count
+                             Gold 2004-14     Gold 2015-25    US500 2021-26   NAS100 2021-26     Deriv XAUUSD      Deriv US500     Deriv NAS100
+all                           +0.034 x388      +0.047 x395      +0.047 x199      +0.026 x187       +0.008 x34       -0.054 x34       +0.023 x33
+pattern agrees                +0.076 x218      -0.005 x197       +0.080 x93       -0.071 x91       -0.213 x14        -0.444 x8        +0.343 x8
+no pattern either way         -0.010 x124      +0.108 x141       +0.001 x68       +0.114 x73       -0.131 x13       +0.085 x24       -0.030 x23
+pattern against                +0.218 x88       +0.106 x94       +0.019 x65       +0.067 x47        +0.871 x8        -0.438 x3        -0.658 x2
+agrees, none against          -0.026 x176      -0.041 x160       +0.122 x66       -0.097 x67       -0.383 x13        -0.364 x7        +0.343 x8
+skip if against               -0.020 x300      +0.029 x301      +0.061 x134      +0.013 x140       -0.257 x26       -0.016 x31       +0.066 x31
+
+=== 4. Everything combined: swing trades split by the 24h forecast (walk-forward, never trained on the day it predicts) and patterns (12h/24h)
+                             Gold 2004-14     Gold 2015-25    US500 2021-26   NAS100 2021-26     Deriv XAUUSD      Deriv US500     Deriv NAS100
+all (with a forecast)         +0.027 x257      +0.048 x390      +0.067 x192      +0.040 x184       +0.079 x29       -0.215 x22       -0.014 x21
+forecast agrees                +0.071 x79      -0.039 x123       +0.215 x88       +0.115 x81        +0.821 x5       -0.249 x13        +0.373 x8
+forecast against              +0.008 x178      +0.088 x267      -0.058 x104      -0.020 x103       -0.075 x24        -0.167 x9       -0.252 x13
+forecast agrees by 3+ pts       +0.137 x44       -0.111 x38       +0.260 x30       -0.037 x33                –        +0.142 x5        +0.289 x4
+forecast + pattern agree       +0.063 x38       -0.058 x41       +0.293 x26       -0.013 x24        -0.371 x2        -1.004 x1        +0.549 x5
+forecast agrees, no pattern against       +0.069 x59       -0.061 x87       +0.345 x56       +0.152 x63        +0.176 x3       -0.308 x12        +0.373 x8
+
+=== 3. Daily trend swing trades (SL 1.5 / TP 3 daily ATR, 5 days), avg R per trade after spread
+                             Gold 2004-14     Gold 2015-25    US500 2021-26   NAS100 2021-26     Deriv XAUUSD      Deriv US500     Deriv NAS100
+all                           +0.034 x388      +0.047 x395      +0.047 x199      +0.026 x187       +0.008 x34       -0.054 x34       +0.023 x33
+pattern agrees                +0.058 x342      +0.046 x340      +0.070 x172      -0.045 x163       -0.078 x30       +0.004 x23       -0.059 x19
+no pattern either way          -0.357 x17       +0.169 x21        -0.175 x6       +0.896 x10        +0.134 x2        +1.438 x3       +0.080 x10
+pattern against               +0.034 x252      +0.006 x260      +0.055 x149      +0.002 x140       +0.176 x21       -0.189 x21       -0.434 x17
+agrees, none against          +0.091 x119      +0.119 x114       +0.048 x44       -0.116 x37       -0.334 x11       -0.217 x10        +1.220 x6
+skip if against               +0.035 x136      +0.126 x135       +0.022 x50       +0.099 x47       -0.262 x13       +0.165 x13       +0.508 x16
+  Trend swing — by pattern family that AGREES (avg R x trades)
+   cupHandle                   +0.136 x69       +0.101 x53       -0.032 x29       -0.078 x39        -0.353 x8        -0.280 x6        -0.211 x6
+   double                      +0.023 x69       +0.000 x70       +0.149 x38       -0.119 x33       -0.027 x10        -0.307 x8        +0.481 x5
+   flag                       +0.050 x289      +0.062 x256      +0.056 x138      -0.088 x132       -0.191 x22       -0.372 x10       -0.161 x15
+   headShoulders               +0.096 x61       +0.037 x68       +0.199 x33       -0.086 x25        +0.634 x4        +0.081 x4        +0.182 x4
+   rect                        -0.071 x14       -0.077 x14        -0.026 x7        -0.508 x4        -0.292 x3        -1.005 x1        -1.002 x1
+   rsiDiv                      -0.011 x50       -0.075 x75       -0.045 x40       -0.097 x45        -0.076 x6        +0.096 x4        -0.358 x4
+   triangle                    +0.126 x84       -0.012 x81       +0.051 x23       -0.009 x27        -0.145 x8        -0.804 x3        -0.506 x1
+   triple                      -0.140 x21       +0.041 x15        +0.501 x7        +0.120 x6        +0.260 x1                –                –
+   wedge                       +0.167 x49       -0.077 x46       -0.055 x25       +0.181 x22        +0.221 x1        +0.539 x7        +0.746 x3
+  ... and by pattern family pointing AGAINST
+   cupHandle                    +0.108 x9       -0.183 x11        -0.088 x5        +0.491 x5        +1.579 x1                –        -1.002 x2
+   double                      -0.098 x31       +0.336 x28       +0.011 x19       +0.058 x18        +0.875 x3        -0.668 x3        +0.213 x2
+   flag                       +0.153 x108       +0.120 x99       +0.052 x50       -0.006 x50        +0.840 x7        -0.114 x8        +0.017 x6
+   headShoulders               +0.237 x37       -0.107 x30       -0.050 x19       -0.004 x27        -0.101 x3        -1.004 x1        -0.028 x2
+   rect                         +0.414 x6        -0.012 x8        +1.995 x1        -0.477 x2                –                –                –
+   rsiDiv                     +0.009 x125      +0.016 x132       -0.061 x84       +0.060 x75       +0.245 x13        +0.227 x7        -0.412 x6
+   triangle                    -0.171 x26       -0.015 x44       -0.216 x13       +0.396 x14        -0.017 x5        -1.004 x1        -0.526 x3
+   triple                       +0.193 x6       +0.529 x10        -0.168 x4        -0.422 x3                –        -0.233 x1                –
+   wedge                       +0.161 x66       +0.022 x78       +0.090 x44       -0.110 x39        -0.083 x7        -0.592 x5        -0.664 x5

@@ -85,6 +85,33 @@ What the site shows because of this:
 - Each card has a **Next 24 hours** box. It shows the chance that price ends higher, with that model's real accuracy printed next to it. It also shows the typical high and low for today, and the band price stays inside on 8 in 10 days. It flags a take profit that sits beyond that band.
 - Each signal says what history says about setups like it: fill rate, how often take profit was reached, and the average result. These numbers come from `research/signal_stats.json`.
 
+## Chart patterns as an extra layer (Dec 2026)
+
+`engine.js` now finds every pattern from the classic chart-pattern sheet on the 1H and 4H charts: symmetrical,
+ascending and descending triangles, rising and falling wedges, rectangles, bull/bear flags and pennants, head and
+shoulders (and inverse), cup and handle (and inverse), double and triple tops/bottoms, plus RSI divergence and
+change of character. A pattern is reported only on the candle that **closes through its breakout line**, using swings
+that were already confirmed then (no look-ahead).
+
+`research/patterns_layer.js` tags every trade of both baselines with the patterns confirmed just before it and
+compares the groups (output: `patterns_layer_output.txt`):
+
+| Daily trend swing, avg R per trade | Gold 04-14 (dev) | Gold 15-25 | US500 | NAS100 |
+|---|---|---|---|---|
+| all trades | +0.034 | +0.047 | +0.047 | +0.026 |
+| a pattern agrees (12h/24h) | +0.076 | −0.005 | +0.080 | −0.071 |
+| a pattern points against | +0.218 | +0.106 | +0.019 | +0.067 |
+| 24h forecast agrees | +0.071 | −0.039 | +0.215 | +0.115 |
+| forecast + pattern agree | +0.063 | −0.058 | +0.293 | −0.013 |
+
+- No pattern filter (require agreement, skip when against, by family, longer or shorter look-back) helped on every
+  unseen set; the sign flips between markets. Same for the SMC zone setups.
+- On their own, a few patterns looked good on 1H in both halves (inverse head and shoulders, cup and handle), but
+  with 24 patterns × 2 timeframes that is what chance alone produces; the forecast model even gives patterns a
+  slightly negative weight.
+- So patterns are shown on each card (✓ agrees, ⚠ against) as support for your judgement. They never create,
+  block or change a signal. The forecast model was retrained because one of its inputs counts patterns.
+
 ## Data sources
 - **Prices:** Deriv's public WebSocket feed (`wss://api.derivws.com/trading/v1/options/ws/public`). No account or key needed, with live ticks. OANDA is optional (Settings → Advanced).
 - **News:** `news.json`, refreshed every 4 hours by `.github/workflows/news.yml` from Forex Factory's weekly calendar. It keeps high-impact USD events only.
