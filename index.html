@@ -119,6 +119,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .fc .rng .now{position:absolute;top:4px;width:3px;height:22px;border-radius:2px;background:var(--gold);transform:translateX(-1px)}
 .fc .rng .tp{position:absolute;top:2px;width:2px;height:26px;background:var(--green)}
 .fc p{margin:0}
+.fcl{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid var(--edge)}
+details.more>summary{cursor:pointer;font-size:14px;color:var(--mute)}
+details.more .morein{display:grid;gap:10px;margin-top:10px}
+details.more .morein p{margin:0}
 .mini{width:100%;height:190px;display:block;background:rgba(0,0,0,.22);border-radius:12px;border:1px solid var(--edge)}
 details{border-top:1px solid var(--rule);padding-top:10px}summary{cursor:pointer;font-weight:600;min-height:30px}
 .tv{width:100%;height:420px;border:0;border-radius:12px;margin-top:8px}
@@ -562,7 +566,7 @@ function stateOf(sym, key, s) {
   const ht = ranPast(sym, s, t0); if (ht) return kill(`price moved ${LIVE_R}R past the entry (to ${pf(sym, runLevel(s))}) (${tDate(ht)})`);
   return 'live';
 }
-const expiryLine = (sym, key, s) => { const t0 = entryT(sym, key, s); return `Expires if price reaches ${pf(sym, runLevel(s))} (${LIVE_R}R past the entry)${t0 ? ` or at ${hhmm(t0 + ENTRY_WINDOW)}` : ''}, whichever comes first. After that, don't enter.`; };
+const expiryLine = (sym, key, s) => { const t0 = entryT(sym, key, s); return `Don't enter if price passes ${pf(sym, runLevel(s))}${t0 ? ` or after ${hhmm(t0 + ENTRY_WINDOW)}` : ''}.`; };
 function marketView(sym) {
   const rank = {live: 0, order: 1};
   const all = activeAll(sym).map(o => ({...o, st: stateOf(sym, o.key, o.s)})).filter(o => o.st === 'live' || o.st === 'order');
@@ -581,7 +585,7 @@ function liveAlerts() {
     <div class="big">${s.dir > 0 ? 'BUY' : 'SELL'} ${NAME[sym]} at market <span data-px="${sym}">${pf(sym, px)}</span></div>
     <div class="lv"><span>Stop loss <b class="bad">${pf(sym, s.sl)}</b></span><span>Take profit <b class="ok">${pf(sym, s.tp)}</b></span><span>Lots <b>${lots ? lots.toFixed(2) : 'too small'}</b></span></div>
     ${lots ? '' : `<p class="warnc" style="margin:0">${esc(minLotNote(sym, px, s.sl))}</p>`}
-    <p class="small" style="margin:0">${s.swing ? `Daily trend swing, made at ${new Date(s.bosT).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})}. Enter at market now.` : `If you already set the limit order, it has filled: nothing to do. If not, enter at market now.`} <b class="warnc">${esc(expiryLine(sym, key, s))}</b></p>
+    <p class="small" style="margin:0">${s.swing ? 'Daily trend swing.' : 'Limit order already set? It has filled.'} <b class="warnc">${esc(expiryLine(sym, key, s))}</b></p>
     <div class="row">${took ? '<span class="chip bull">✓ Logged in My trades</span>' : `<button type="button" class="green" data-take="${sym}|${key}|mkt">I took this trade</button>`}<button type="button" class="ghost sm" data-copy="${sym}|${key}|mkt">Copy levels</button></div></div>`; }).join('');
   for (const o of L) { const id = sigId(o.sym, o.key, o.s); if (liveSeen.has(id)) continue; liveSeen.add(id);
     const title = `ENTER NOW: ${o.s.dir > 0 ? 'BUY' : 'SELL'} ${NAME[o.sym]}`, body = `At market ~${pf(o.sym, priceOf(o.sym))} · SL ${pf(o.sym, o.s.sl)} · TP ${pf(o.sym, o.s.tp)}`;
@@ -592,7 +596,7 @@ function liveAlerts() {
 }
 // ---------- money maths
 const pointRand = sym => S().specs[sym].pp * usdzar(); // rand per 1.0 price move per 1 lot
-function minLotNote(sym, entry, sl) { const sp = S().specs[sym], r = sp.min * Math.abs(entry - sl) * pointRand(sym), bal = limitsNow().bal; return `Even the smallest size (${sp.min} lots) would risk ${rand(r)} (${(r / bal * 100).toFixed(1)}% of your balance), more than your ${S().riskPct}% rule. Skip it, or only take it if you accept the bigger risk.`; }
+function minLotNote(sym, entry, sl) { const sp = S().specs[sym], r = sp.min * Math.abs(entry - sl) * pointRand(sym), bal = limitsNow().bal, pc = r / bal * 100; return `Too big for your ${S().riskPct}% rule: even ${sp.min} lots risks ${rand(r)} (${pc >= 10 ? Math.round(pc) : pc.toFixed(1)}% of your balance).${pc > 25 ? ` Your balance shows as ${rand(bal)}: if that is wrong, fix it in Settings.` : ' Skip it, or accept the bigger risk.'}`; }
 function lotsFor(sym, entry, sl) {
   const s = S(), spec = s.specs[sym], dist = Math.abs(entry - sl); if (!(dist > 0)) return 0;
   const lots = Math.floor(riskRand() / (dist * pointRand(sym)) / spec.step + 1e-9) * spec.step;
@@ -700,6 +704,12 @@ function forecastNow(m) {
   const f = SMC.forecastSeries(h1, dl)(i); if (!f) return null;
   return {...f, ...SMC.forecastApply(fcModel, f.x), made: h1[i].t + 36e5, until: h1[i].t + 36e5 + fcModel.horizonH * 36e5};
 }
+function forecastLine(sym, sig) {
+  const f = market[sym].fc; if (!fcModel || !f) return '';
+  const R = fcModel.range[sym], up = Math.round(f.up * 100), hi80 = f.c + R.up80 * f.a, lo80 = f.c - R.dn80 * f.a;
+  const beyond = sig && (sig.dir > 0 ? sig.tp > hi80 : sig.tp < lo80);
+  return `<p class="fcl"><span>Next 24h: <b class="${up >= 53 ? 'ok' : up <= 47 ? 'bad' : ''}">${up}% chance up</b>${up > 47 && up < 53 ? ' (coin flip)' : ''}</span><span>Usual range <b>${pf(sym, lo80)} – ${pf(sym, hi80)}</b></span>${beyond ? '<span class="warnc">TP likely needs more than a day</span>' : ''}</p>`;
+}
 function forecastBox(sym, sig) {
   const m = market[sym], f = m.fc; if (!fcModel) return '';
   if (!f) return `<div class="fc"><h4>NEXT 24 HOURS</h4><p class="small">The forecast needs today's 09:00 candle and 300 days of history. It appears after the next price check.</p></div>`;
@@ -743,18 +753,26 @@ function trackLine(adv, sym, tf) {
 }
 function orderBlock(sym, o, bias, taken) {
   const s = o.s, lots = lotsFor(sym, s.entry, s.sl), risk = Math.abs(s.entry - s.sl), rew = Math.abs(s.tp - s.entry), id = sigId(sym, o.key, s);
+  const tm = o.swing ? ['Close by', s.validUntil] : s.status === 'pending' ? ['Cancel if not filled by', s.validUntil] : ['Filled', s.fillT];
+  const todo = o.st === 'live' ? `<b class="warnc">${esc(expiryLine(sym, o.key, s))}</b>` : `Set a limit order at ${pf(sym, s.entry)}. It fills by itself if price comes back.`;
+  const pats = o.swing ? '' : patternBox(sym, s, bias);
   return `<div class="sig" style="gap:10px">
-    <div class="row between"><div class="state ${s.dir > 0 ? 'buy' : 'sell'}">${s.dir > 0 ? 'BUY' : 'SELL'} <span style="font-size:17px">${o.st === 'live' ? '<span class="nowtag">ENTER NOW</span>' : 'limit order'}</span></div><span class="chip">${o.swing ? 'Daily trend swing' : tfName(o.tf) + ' entry' + (o.adv ? ' · advance order' : '')}</span></div>
+    <div class="row between"><div class="state ${s.dir > 0 ? 'buy' : 'sell'}">${s.dir > 0 ? 'BUY' : 'SELL'} <span style="font-size:17px">${o.st === 'live' ? '<span class="nowtag">ENTER NOW</span>' : 'limit order'}</span></div><span class="chip">${o.swing ? 'Daily trend swing' : tfName(o.tf) + (o.adv ? ' · advance order' : '')}</span></div>
     <div class="levels">
-      <div class="e"><span>Entry</span><b>${pf(sym, s.entry)}</b><small>${o.swing ? 'market, ' + new Date(s.bosT).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : 'limit order'}</small></div>
+      <div class="e"><span>Entry</span><b>${pf(sym, s.entry)}</b><small>${o.st === 'live' ? 'at market' : 'limit order'}</small></div>
       <div class="s"><span>Stop loss</span><b>${pf(sym, s.sl)}</b><small>${lots ? '−' + rand(moneyAt(sym, lots, risk)) : ''}</small></div>
       <div class="t"><span>Take profit</span><b>${pf(sym, s.tp)}</b><small>${lots ? '+' + rand(moneyAt(sym, lots, rew)) : ''}</small></div>
     </div>
-    <div class="facts"><div><span>Lot size</span><b>${lots ? lots.toFixed(2) : 'Stop too wide'}</b></div><div><span>Reward : risk</span><b>${fx(s.rr, 1)} : 1</b></div><div><span>${o.swing ? 'Close by (if still open)' : s.status === 'pending' ? 'Cancel if not filled by' : 'Filled'}</span><b>${esc(tShort(o.swing ? s.validUntil : s.status === 'pending' ? s.validUntil : s.fillT))}</b></div></div>
+    <div class="facts"><div><span>Lot size</span><b>${lots ? lots.toFixed(2) : 'Too small'}</b></div><div><span>Reward : risk</span><b>${fx(s.rr, 1)} : 1</b></div><div><span>${tm[0]}</span><b>${esc(tShort(tm[1]))}</b></div></div>
     ${lots ? '' : `<p class="warnc" style="margin:0;font-size:14px">${esc(minLotNote(sym, s.entry, s.sl))}</p>`}
-    ${o.swing ? '' : patternBox(sym, s, bias)}
-    <p class="small" style="margin:0">${o.swing ? 'Rule: Daily and 4H structure agree and price is on the trend side of the daily 20 EMA. Stop 1.5 × daily ATR, target 3 × daily ATR (2R). If neither is hit in 5 days, close it. ' : ''}${o.st === 'live' ? `Price has reached the entry and is still close to it: enter at market now (or your limit order has filled). <b class="warnc">${esc(expiryLine(sym, o.key, s))}</b> ` : `Place a limit order now; it fills by itself if price comes back. Cancel it if it has not filled by ${esc(tShort(s.validUntil))}. Once it fills, the 2-hour / ${LIVE_R}R expiry applies. `}${esc(o.swing ? swingLine(sym) : trackLine(o.adv, sym, o.tf))}</p>
+    <p style="margin:0;font-size:14px">${todo}</p>
+    ${forecastLine(sym, s)}
     <div class="row">${taken.has(id) ? '<span class="chip bull">✓ Logged in My trades</span>' : `<button type="button" class="green" data-take="${sym}|${o.key}">I took this trade</button>`}<button type="button" class="ghost sm" data-copy="${sym}|${o.key}">Copy levels</button></div>
+    <details class="more"><summary>More about this signal</summary><div class="morein">
+      <p class="small">${o.swing ? 'Rule: Daily and 4H trends agree and price is on the trend side of the daily 20 EMA. Stop 1.5 × daily ATR, target 3 × daily ATR (2R). Close it if neither is hit by the time above. ' : ''}${o.st === 'live' ? `The signal expires once price runs ${LIVE_R}R past the entry or 2 hours after price reached it.` : `Once it fills, it expires for anyone who has not entered after 2 hours or ${LIVE_R}R past the entry.`}</p>
+      <p class="small">${esc(o.swing ? swingLine(sym) : trackLine(o.adv, sym, o.tf))}</p>
+      ${pats}${forecastBox(sym, s)}
+    </div></details>
   </div>`;
 }
 function renderSignals() {
@@ -779,14 +797,15 @@ function renderSignals() {
          cc.bias <= 0 && cc.bearSweep ? `Price swept a high at ${tShort(r.entry[cc.bearSweep.i]?.t)}. Waiting for a candle to close below ${pf(sym, cc.bearSweep.bos)} to confirm a sell.` :
          c.bias > 0 ? 'Uptrend: waiting for price to dip and sweep a recent low during London or New York hours.' : c.bias < 0 ? 'Downtrend: waiting for price to spike and sweep a recent high during London or New York hours.' : 'Waiting for the trend to become clear.');
       const ex = [...expired.values()].filter(e => e.sym === sym && e.t > Date.now() - 24 * 36e5).at(-1), swOpen = m.res.ts?.signals?.at(-1);
-      const exNote = ex ? `<p class="small" style="margin:0">Last signal expired: ${ex.s.dir > 0 ? 'BUY' : 'SELL'} at ${pf(sym, ex.s.entry)}, because ${esc(ex.why)}.${ex.s.swing && swOpen && swOpen.status === 'filled' ? ` The trend swing rule takes no new swing on ${NAME[sym]} until that one would have closed (${esc(tShort(swOpen.validUntil))}).` : ''}</p>` : '';
-      body = `<div class="state none">No signal right now</div><p style="margin:0;font-size:15px">${esc(wait)}</p>${exNote}${patternBox(sym, null, c.bias)}`;
+      const exNote = ex ? `<p class="small" style="margin:0">Last signal (${ex.s.dir > 0 ? 'BUY' : 'SELL'} at ${pf(sym, ex.s.entry)}) expired: ${esc(ex.why)}.</p>` : '';
+      const swNote = ex && ex.s.swing && swOpen && swOpen.status === 'filled' ? `<p class="small">The trend swing rule takes no new swing on ${NAME[sym]} until that one would have closed (${esc(tShort(swOpen.validUntil))}).</p>` : '';
+      body = `<div class="state none">No signal right now</div><p style="margin:0;font-size:15px">${esc(wait)}</p>${exNote}${forecastLine(sym, null)}
+        <details class="more"><summary>More about this market</summary><div class="morein">${swNote}${patternBox(sym, null, c.bias)}${forecastBox(sym, null)}</div></details>`;
     }
     cards.push(`<article class="card sig${view.main?.st === 'live' && !view.clash ? ' islive' : ''}">
       <div class="hd"><div class="nm"><h3>${NAME[sym]}</h3><span>${sym}</span></div><span class="px" data-px="${sym}">${pf(sym, priceOf(sym))}</span></div>
       <div class="chips">${chip('Daily', c.d)}${chip('4H', c.h4)}<span class="chip">${c.bias > 0 ? 'Buys only' : c.bias < 0 ? 'Sells only' : 'Stand aside'}</span></div>
       ${body}
-      ${forecastBox(sym, act[0]?.s)}
       ${mini(sym, firstKey, act[0]?.s)}
       <details><summary>Open the full chart (TradingView)</summary><div data-tv="${INST[sym].tv}|${act[0]?.tf === 'M15' ? 15 : 60}"></div></details>
     </article>`);
