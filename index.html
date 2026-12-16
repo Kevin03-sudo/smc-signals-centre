@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07140f">
 <title>SMC Signals Centre</title>
 <script src="engine.js?v=13"></script>
-<script src="tgk.js?v=2"></script>
+<script src="tgk.js?v=3"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -301,7 +301,8 @@ legend{padding:0 6px;font-weight:700;font-size:14px;color:var(--gold)}
       <li><b>Sweeps</b> (direct, indirect and takeout), <b>flag sweeps</b> on the 1H and 4H, <b>re-entries</b> when a point of interest is swept, and <b>non-standard</b> fast moves follow the videos too.</li>
       <li><b>Exits:</b> Parts 1-3 don't cover stop loss, take profit or size (that is probably Part 4). Until then your plan is used: 1% risk, at least 2R, take profit at the next opposite zone. A small-counter trade is closed as soon as a medium counter starts.</li>
     </ol>
-    <p><b>Tested honestly (Dec 2026):</b> about breakeven to slightly negative on 21 years of gold and on US 500 and NASDAQ 100 2021-2026, after spread. It was positive on the last year of Deriv US 500 and NASDAQ 100, but that sample is small. Entries at the video's points of interest did better than random entries in the same zone on 3 of the 4 long tests. Each card shows the tested numbers for its own kind of signal.</p></div>
+    <p><b>Stop and take profit:</b> the stop goes beyond the level whose break proves the idea wrong (the previous counter low or high, or the structure). The take profit is the next zone where price may turn back that pays at least 2 times the risk. A trade is closed early if a candle closes through its point of interest. Trades whose stop is too small to pay for the spread are skipped.</p>
+    <p><b>Tested honestly (Dec 2026):</b> about breakeven to slightly negative on 21 years of gold and on US 500 and NASDAQ 100 2021-2026, after spread. The changes above improved gold and US 500 on years they were not chosen on, and left NASDAQ about the same. It was positive on the last year of Deriv US 500 and NASDAQ 100, but that sample is small. Entries at the video's points of interest did better than random entries in the same zone on 3 of the 4 long tests. Each card shows the tested numbers for its own kind of signal.</p></div>
     <div><h4>The older plan scanner (Settings → Which signals)</h4>
     <p>Every minute it reads live prices for gold, US 500 and NASDAQ 100 and applies your plan:</p>
     <ol>
@@ -529,7 +530,7 @@ async function scan() {
       for (const cf of configs()) {
         const entry = m[cf.tf].filter(c => c.done);
         if (cf.swing) { m.res[cf.key] = swingResult(m, entry); continue; }
-        if (cf.tgk) { const r = TGK.tgk(h1, {}); m.res[cf.key] = {signals: r.signals.filter(x => x.status !== 'expired' || x.bosT > Date.now() - 7 * 864e5), ctx: r.ctx, entry: h1, tf: 'H1', tgk: true}; continue; }
+        if (cf.tgk) { const r = TGK.tgk(h1, {spread: TGK_SPREAD[sym] || 0}); m.res[cf.key] = {signals: r.signals.filter(x => x.status !== 'expired' || x.bosT > Date.now() - 7 * 864e5), ctx: r.ctx, entry: h1, tf: 'H1', tgk: true}; continue; }
         m.res[cf.key] = SMC.run(entry, {maxTradesDay: 99, maxConsecLossesDay: 99, maxDailyLossR: 99, maxWeeklyLossR: 99, sessionFn: sessFn, patternMode: s.patternMode, newsFn: newsBlock, ...cf.opt}, h1);
         Object.assign(m.res[cf.key], {entry, tf: cf.tf, adv: !!cf.adv});
       }
@@ -779,6 +780,7 @@ function trackLine(adv, sym, tf) {
   return `In testing, ${Math.round(a.f / a.o * 100)}% of orders like this got filled and ${a.n ? Math.round(a.w / a.n * 100) : 0}% of filled ones were winners.`;
 }
 // ---------- TGK (the user's strategy videos; rules in research/tgk/TGK_RULES.md)
+const TGK_SPREAD = {XAUUSD: 0.30, US500: 0.5, NAS100: 1.5}; // typical spread in price points; trades with a stop under 6 spreads are skipped
 const TGK_KIND = {medium: 'medium counter', inner: 'inner structure', extension: 'medium counter extension', reeval: 'medium counter re-evaluation', h4: 'H4 counter', h4re: 'H4 counter re-evaluation', h4ext: 'H4 counter extension', small: 'small counter', nonStd: 'fast move', reentry: 're-entry', sweep: 'sweep entry'};
 const POI_NAME = {rangeOB: 'range order block', shadow: 'shadow block', hidden: 'hidden POI', liqGrab: 'liquidity grab', breaker: 'breaker block', fvg: 'fair value gap', orderBlock: 'order block'};
 const tfLbl = tf => tf === 'H4' ? '4H' : tf === 'D1' ? 'Daily' : '1H';
@@ -799,6 +801,13 @@ function tgkLine(sym, s) {
     case 'small': return `Flag sweep on the ${tfLbl(s.tf)} in a small counter. Exit if price reaches a previous 4H/Daily POI: a medium counter starts there.`;
     default: return 'Fast move into a 4H POI, then a flag sweep.';
   }
+}
+// how the stop and take profit were set, and the early exit (from the strategy's structure)
+function tgkExit(sym, s) {
+  const up = s.dir > 0, tp = 'Take profit: the next zone where price may turn back.';
+  if (s.market || !s.poi) return tp;
+  const far = up ? s.poi.bot : s.poi.top, stop = s.floor != null ? `Stop beyond the previous counter ${up ? 'low' : 'high'}, where this idea is proven wrong.` : 'Stop beyond the structure.';
+  return `${stop} ${tp} Close early if a ${tfLbl(s.poi.tf)} candle closes ${up ? 'below' : 'above'} ${pf(sym, far)}: the point of interest is broken.`;
 }
 let tgkStats = null;
 function tgkTrack(sym, kind) {
@@ -830,7 +839,7 @@ function orderBlock(sym, o, bias, taken) {
     <div class="facts"><div><span>Lot size</span><b>${lots ? lots.toFixed(2) : 'Too small'}</b></div><div><span>Reward : risk</span><b>${fx(s.rr, 1)} : 1</b></div><div><span>${tm[0]}</span><b>${esc(tShort(tm[1]))}</b></div></div>
     ${lots ? '' : `<p class="warnc" style="margin:0;font-size:14px">${esc(minLotNote(sym, s.entry, s.sl))}</p>`}
     <p style="margin:0;font-size:14px">${todo}</p>
-    ${o.tgk ? `<p class="small" style="margin:0">${esc(tgkLine(sym, s))}</p>` : ''}
+    ${o.tgk ? `<p class="small" style="margin:0">${esc(tgkLine(sym, s))} ${esc(tgkExit(sym, s))}</p>` : ''}
     ${patLine(sym, s)}
     ${forecastLine(sym, s)}
     <div class="row">${taken.has(id) ? '<span class="chip bull">✓ Logged in My trades</span>' : `<button type="button" class="green" data-take="${sym}|${o.key}">I took this trade</button>`}<button type="button" class="ghost sm" data-copy="${sym}|${o.key}">Copy levels</button></div>
@@ -881,7 +890,7 @@ function renderSignals() {
   const hist = [];
   for (const sym of SYMS) for (const cf of configs()) for (const s of market[sym]?.res?.[cf.key]?.signals || []) if (!hist.some(h => h.sym === sym && h.s.dir === s.dir && Math.abs(h.s.entry - s.entry) < 1e-9)) hist.push({sym, tf: cf.swing ? 'swing' : cf.tgk ? 'tgk' : cf.tf, s});
   hist.sort((a, b) => b.s.bosT - a.s.bosT);
-  const lab = s => ({pending: 'Waiting for entry', filled: s.swing ? 'Rule trade still running' : 'Open now', expired: 'Never filled', ranAway: 'Missed (went to TP without filling)', cancelled: 'Skipped (outside session)', closed: s.result === 'TP' ? 'Take profit hit' : s.result === 'SL' ? 'Stop loss hit' : s.result === 'BE' ? 'Half profit, rest at entry' : s.result === 'oppBOS' ? 'Closed early (structure broke)' : s.result === 'time' ? 'Closed at the time limit' : s.result === 'medium counter started' ? 'Closed: medium counter started' : 'Closed before weekend'}[s.status]);
+  const lab = s => ({pending: 'Waiting for entry', filled: s.swing ? 'Rule trade still running' : 'Open now', expired: 'Never filled', ranAway: 'Missed (went to TP without filling)', cancelled: 'Skipped (outside session)', closed: s.result === 'TP' ? 'Take profit hit' : s.result === 'SL' ? 'Stop loss hit' : s.result === 'BE' ? 'Half profit, rest at entry' : s.result === 'oppBOS' ? 'Closed early (structure broke)' : s.result === 'time' ? 'Closed at the time limit' : s.result === 'medium counter started' ? 'Closed: medium counter started' : s.result === 'POI liquidated' ? 'Closed: the point of interest was broken' : 'Closed before weekend'}[s.status]);
   $('#sigHist').innerHTML = hist.length ? `<table class="stack"><thead><tr><th>When</th><th>Signal</th><th class="n">Entry</th><th class="n">Stop</th><th class="n">Target</th><th>What happened</th><th class="n">Result</th></tr></thead><tbody>${hist.slice(0, 40).map(({sym, tf, s}) => `<tr><td data-l="When">${esc(tDate(s.bosT))}</td><td data-l="Signal"><b class="${s.dir > 0 ? 'pos' : 'neg'}">${s.dir > 0 ? 'BUY' : 'SELL'}</b> ${NAME[sym]} <span class="small">${tfName(tf)}</span></td><td class="n" data-l="Entry">${pf(sym, s.entry)}</td><td class="n" data-l="Stop">${pf(sym, s.sl)}</td><td class="n" data-l="Target">${pf(sym, s.tp)}</td><td data-l="What happened">${esc(lab(s))}</td><td class="n ${s.r > 0 ? 'pos' : s.r < 0 ? 'neg' : ''}" data-l="Result">${s.status === 'closed' ? (s.r > 0 ? '+' : '') + fx(s.r, 1) + 'R' : ''}</td></tr>`).join('')}</tbody></table><p class="small">R = multiples of your risk. +2R at 1% risk is +2% of your account.</p>` : '<p class="small">No signals in the loaded history yet.</p>';
 }
 
@@ -990,7 +999,7 @@ $('#csvBtn').addEventListener('click', () => {
 });
 
 fetch('research/forecast_model.json?v=8').then(r => r.ok ? r.json() : null).then(j => { if (j) { fcModel = j; for (const sym of SYMS) if (market[sym]?.H1) market[sym].fc = forecastNow(market[sym]); renderSignals(); } }).catch(() => {});
-fetch('research/tgk_results.json?v=2').then(r => r.ok ? r.json() : null).then(j => { if (j) { tgkStats = j; renderSignals(); } }).catch(() => {});
+fetch('research/tgk_results.json?v=3').then(r => r.ok ? r.json() : null).then(j => { if (j) { tgkStats = j; renderSignals(); } }).catch(() => {});
 fetch('research/trend_swing_results.json?v=9').then(r => r.ok ? r.json() : null).then(j => { if (j) { swingStats = j; renderSignals(); } }).catch(() => {});
 fetch('research/signal_stats.json?v=7').then(r => r.ok ? r.json() : null).then(j => { if (j) { sigStats = j; renderSignals(); } }).catch(() => {});
 // ---------- backtest table in "How it works"

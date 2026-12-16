@@ -168,7 +168,7 @@ measurement choice in `TGKDEF` is used (section 9).
 | H4.3 extension (complex H4 counter) | H4 counter high swept: limit order at the H4 counter low and below with a 4H POI | h4ext |
 | H5 H4 counter not below the previous H4 counter low | That low is the floor and the stop for H4 kinds | all H4 kinds |
 | H6 no H4 counter inside an H4 counter | One H4 counter at a time; it ends when the H4 trend returns to the Daily direction | – |
-| SL, TP, size, management | Not in Parts 1-3. The user's plan: 1% risk, at least 2R, TP at the next opposite zone; stop beyond the floor/structure | – |
+| SL, TP, size, management | Not in Parts 1-3. Built from the strategy's structure and the user's plan: stop beyond the floor (M6/H5) or the structure; TP at the next opposite zone (where price may turn back) that pays at least 2R; close early when the POI is liquidated (a close through it, not a sweep); skip stops under 6 spreads; the plan's daily/weekly limits. Tested in `research/tgk_improve.js` | – |
 
 ## 9. What the videos do NOT define (gaps; do not invent silently)
 

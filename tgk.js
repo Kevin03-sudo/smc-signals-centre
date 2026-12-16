@@ -36,10 +36,23 @@ const TGKDEF = {
   sweepEntries: true,  // [E-SW] a sweep of a previous low inside the desired zone is an entry
   fsH4: true,          // [P2 3:17] flag sweeps spotted on the 4H too
   opt2: true, opt3: true, opt4: true, h4opt2: true, h4opt3: true, // [M9] options 2-4 after a medium counter, [H4] options 2-3 of the H4 counter
+  // ---- exits and trade management. The videos (Parts 1-3) give none; these are the user's plan options [TGK_RULES 9],
+  // tested in research/tgk_improve.js. Defaults = the plan as first coded.
+  tpMode: 'zone',      // where price may turn back (TP), nearest that pays >= minRR: 'zone' = any opposite 1H/4H/Daily POI or the counter's target;
+                       // 'htf' = opposite 4H/Daily POIs or the target; 'turn' = only POIs that would START a counter [P2 3:41] (previous structure, at a turn), or the target;
+                       // 'target' = the counter's own target (e.g. the medium counter high), else 'zone'; 'R' = fixed tpR (not strategy-based, for comparison)
+  tpR: 3,
+  beAt: 0,             // move the stop to the entry once price is this many R in profit (0 = off)
+  partAt: 0, partPct: 0.5, // take partPct of the position off at partAt R (0 = off)
+  trailAt: 0,          // from this many R in profit, trail the stop behind each new confirmed 1H swing (0 = off)
+  oppBos: false,
+  poiExit: true,        // close a limit-order trade when a candle of the POI's timeframe closes through it (the POI was liquidated; a sweep is not an exit: it is a re-entry [P2 3:07])       // close when a 1H candle closes past the last swing made after the entry (plan: "close on an opposing BOS")
+  minRiskSpread: 6,    // skip trades whose stop distance is under 6 spreads: the spread would eat them (research/tgk_improve_output.txt)
   control: false,      // research only: true = replace the POI entry with a random price in the same desired zone (same stop, same rules)
   sessions: null,      // e.g. [[7,11],[12,16]] = only fill/enter in these UTC hours (user plan: no Asian middle hours)
 };
 
+const CACHE = new WeakMap();
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const bull = b => b.c > b.o, bear = b => b.c < b.o;
 const lowWick = b => Math.min(b.o, b.c) - b.l, upWick = b => b.h - Math.max(b.o, b.c);
@@ -151,10 +164,14 @@ function findPOIs(c, tf, o) {
 // the four options after a medium counter, sweeps -> 3.3 the H4 counter and its options.
 function tgk(h1, opt = {}) {
   const o = { ...TGKDEF, ...opt };
-  const h4 = E.resample(h1, 4 * 36e5), dl = E.resample(h1, 864e5);
-  const S4 = E.htfStructure(h4, 3), SD = E.htfStructure(dl, 3), A = E.atr(h1);
-  const P1 = findPOIs(h1, 'H1', o), P4 = findPOIs(h4, 'H4', o), PD = findPOIs(dl, 'D1', o);
-  P4.forEach(p => p.trendAt = S4[p.i] ? S4[p.i].trend : 0); PD.forEach(p => p.trendAt = SD[p.i] ? SD[p.i].trend : 0);
+  const ck = JSON.stringify([o.h1Piv, o.poiPiv, o.wickRatio, o.lgWickX, o.robMin, o.robMax, o.robAtr, o.moveAtr, o.brkRun, o.obBigAtr, o.obSeries, h1.length, h1[h1.length - 1].t]);
+  let C = CACHE.get(h1); if (!C || C.k !== ck) {   // POIs depend only on the candles and the measurement choices: reuse them between runs
+    const h4 = E.resample(h1, 4 * 36e5), dl = E.resample(h1, 864e5), S4 = E.htfStructure(h4, 3), SD = E.htfStructure(dl, 3);
+    const P1 = findPOIs(h1, 'H1', o), P4 = findPOIs(h4, 'H4', o), PD = findPOIs(dl, 'D1', o);
+    P4.forEach(p => p.trendAt = S4[p.i] ? S4[p.i].trend : 0); PD.forEach(p => p.trendAt = SD[p.i] ? SD[p.i].trend : 0);
+    C = { k: ck, h4, dl, S4, SD, P1, P4, PD, A: E.atr(h1) }; CACHE.set(h1, C);
+  }
+  const { h4, dl, S4, SD, P1, P4, PD, A } = C;
   const htf = [...P4, ...PD], entryP = [...P1, ...P4];
   const { ph, pl } = E.pivots(h1, o.h1Piv), V4 = E.pivots(h4, o.h4Piv);
   const last = (arr, t) => { let lo = 0, hi = arr.length - 1, a = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (arr[m].end <= t) { a = m; lo = m + 1; } else hi = m - 1; } return a; };
@@ -162,6 +179,7 @@ function tgk(h1, opt = {}) {
   const inSess = t => !o.sessions || o.sessions.some(([a, b]) => { const hr = new Date(t).getUTCHours(); return hr >= a && hr < b; });
   const touched = (p, d, sw) => d > 0 ? sw.p >= p.bot && h1[sw.i].c <= p.top : sw.p <= p.top && h1[sw.i].c >= p.bot; // a buy-side swing high reached a sell POI
   const signals = [];
+  let act = []; const add = x => { signals.push(x); act.push(x); };
   let a = 0, b = 0, Hs = [], Ls = [], a4 = 0, b4 = 0, H4s = [], L4s = [];
   let dirPrev = 0, phasePrev = null;
   let med = null, prevMedLow = null, lastMedLow = null; // medium counters [M6]
@@ -173,6 +191,16 @@ function tgk(h1, opt = {}) {
     const z = [...cands.filter(v => v != null), ...htf.filter(p => p.dir === -d && live(p, t)).map(p => d > 0 ? p.bot : p.top), ...(o.tpZones === 'all' ? P1.filter(p => p.dir === -d && live(p, t)).map(p => d > 0 ? p.bot : p.top) : [])]
       .filter(v => d * (v - entry) >= o.minRR * risk).sort((x, y) => d * (x - y));
     return z.length ? z[0] : null;
+  };
+  const tpPick = (d, entry, risk, t, cands) => {
+    if (o.tpMode === 'R') return entry + d * o.tpR * risk;
+    if (o.tpMode === 'target' && cands[0] != null && d * (cands[0] - entry) >= o.minRR * risk) return cands[0];
+    if (o.tpMode === 'htf' || o.tpMode === 'turn') {
+      const z = [...cands.filter(v => v != null), ...htf.filter(p => (o.tpMode === 'turn' ? medPOI(p, d, t) : p.dir === -d && live(p, t))).map(p => d > 0 ? p.bot : p.top)]
+        .filter(v => d * (v - entry) >= o.minRR * risk).sort((x, y) => d * (x - y));
+      return z.length ? z[0] : null;
+    }
+    return tpFor(d, entry, risk, t, cands);
   };
   // limit order at the first live POI of the desired zone ("price first": at or below zoneHi, above the floor) [M3] [M4]
   const makeLimit = (i, d, kind, zoneHi, floor, tf, why, cands, stopLvl, meta = {}) => {
@@ -189,25 +217,27 @@ function tgk(h1, opt = {}) {
       const lvl = o.stopMode === 'structure' && stopLvl != null && d * (stopLvl - (d > 0 ? p.bot : p.top)) < 0 ? stopLvl : (d > 0 ? p.bot : p.top);
       const sl = lvl - d * o.slBufAtr * at, risk = Math.abs(entry - sl);
       if (!(risk > 0)) continue;
-      const tp = tpFor(d, entry, risk, t, cands); if (tp == null) continue;
-      signals.push({ ...rest, kind, dir: d, entry, sl, tp, risk, rr: Math.abs(tp - entry) / risk, poi: p, why, i, bosT: t, validUntil: t + o.orderBars * 36e5, status: 'pending', zoneHi, floor, killAbove: kill !== undefined ? kill : cands[0] });
+      if (o.spread && risk < o.minRiskSpread * o.spread) continue;
+      const tp = tpPick(d, entry, risk, t, cands); if (tp == null) continue;
+      add({ ...rest, kind, dir: d, entry, sl, tp, risk, rr: Math.abs(tp - entry) / risk, poi: p, why, i, bosT: t, validUntil: t + o.orderBars * 36e5, status: 'pending', zoneHi, floor, killAbove: kill !== undefined ? kill : cands[0] });
       return true;
     }
     return false;
   };
   const market = (i, d, kind, sl, cands, why, meta = {}) => { // enter at the close of candle i
     const t = h1[i].t + 36e5, px = h1[i].c, risk = Math.abs(px - sl);
-    if (!(risk > 0) || d * (px - sl) <= 0 || !inSess(t)) return false;
-    const tp = tpFor(d, px, risk, t, cands); if (tp == null) return false;
-    signals.push({ ...meta, kind, dir: d, entry: px, sl, tp, risk, rr: Math.abs(tp - px) / risk, poi: meta.poi || null, why, i, bosT: t, fillT: t, fillI: i, status: 'filled', market: true });
+    if (!(risk > 0) || d * (px - sl) <= 0 || !inSess(t) || (o.spread && risk < o.minRiskSpread * o.spread)) return false;
+    const tp = tpPick(d, px, risk, t, cands); if (tp == null) return false;
+    add({ ...meta, kind, dir: d, entry: px, sl, tp, risk, rr: Math.abs(tp - px) / risk, poi: meta.poi || null, why, i, bosT: t, fillT: t, fillI: i, status: 'filled', market: true });
     return true;
   };
-  function close(s, i, px, why) { s.status = 'closed'; s.result = why; s.exit = px; s.exitT = h1[i].t; s.exitI = i; s.r = s.dir * (px - s.entry) / s.risk - o.spread / s.risk; }
+  function close(s, i, px, why) { s.status = 'closed'; s.result = why; s.exit = px; s.exitT = h1[i].t; s.exitI = i; const r = s.dir * (px - s.entry) / s.risk; s.r = (s.partDone ? o.partPct * o.partAt + (1 - o.partPct) * r : r) - o.spread / s.risk; }
 
   for (let i = 30; i < h1.length; i++) {
     const bar = h1[i], t = bar.t + 36e5;
     // ---- manage open signals with this bar (orders were placed before it)
-    for (const s of signals) {
+    act = act.filter(s => s.status === 'pending' || s.status === 'filled' || (s.status === 'closed' && s.result === 'SL' && i - s.exitI <= 2));
+    for (const s of act) {
       if (s.status === 'pending') {
         const d = s.dir;
         if (s.killAbove != null && d * ((d > 0 ? bar.h : bar.l) - s.killAbove) >= 0) { s.status = 'expired'; s.why2 = 'counter ended before the entry'; continue; }
@@ -217,22 +247,31 @@ function tgk(h1, opt = {}) {
         continue;
       }
       if (s.status !== 'filled' || s.fillI === i) continue;
-      const d = s.dir;
-      if (d > 0 ? bar.l <= s.sl : bar.h >= s.sl) close(s, i, s.sl, 'SL');
-      else if (d > 0 ? bar.h >= s.tp : bar.l <= s.tp) close(s, i, s.tp, 'TP');
+      const d = s.dir, stop = s.stop != null ? s.stop : s.sl, fav = d > 0 ? bar.h : bar.l, Rof = x => d * (x - s.entry) / s.risk;
+      if (d > 0 ? bar.l <= stop : bar.h >= stop) { close(s, i, stop, s.stop != null ? s.stopWhy : 'SL'); continue; }
+      if (o.partAt && !s.partDone && Rof(fav) >= o.partAt) s.partDone = true;                  // plan: partials
+      s.mfe = Math.max(s.mfe || 0, Rof(fav));
+      const after = (d > 0 ? Ls : Hs).filter(x => x.i > s.fillI), lastOpp = after[after.length - 1];
+      if (d > 0 ? bar.h >= s.tp : bar.l <= s.tp) close(s, i, s.tp, 'TP');
+      else if (o.poiExit && !s.market && s.poi && s.poi.dead <= t) close(s, i, bar.c, 'POI liquidated');
+      else if (o.oppBos && lastOpp && d * (bar.c - lastOpp.p) < 0) close(s, i, bar.c, 'opposing BOS');      // plan: close on an opposing BOS
       // [M5] small-counter entries are exited the moment a medium counter starts: price reaches a previous-structure 4H/Daily POI
       else if (s.kind === 'small' && htf.some(p => medPOI(p, d, t) && (d > 0 ? bar.h >= p.bot : bar.l <= p.top))) close(s, i, bar.c, 'medium counter started');
       else if (i - s.fillI >= o.maxBars) close(s, i, bar.c, 'time');
+      if (s.status === 'filled') {                                                                  // stop moves, used from the next candle
+        if (o.beAt && s.mfe >= o.beAt && d * (s.entry - stop) > 0) { s.stop = s.entry; s.stopWhy = 'break-even'; }
+        if (o.trailAt && s.mfe >= o.trailAt && lastOpp) { const L = lastOpp.p - d * o.slBufAtr * A[i]; if (d * (L - (s.stop != null ? s.stop : s.sl)) > 0 && d * (bar.c - L) > 0) { s.stop = L; s.stopWhy = 'trailing stop'; } }
+      }
     }
     // ---- [E-RE] every POI can be swept for a re-entry, because the first entry gets taken out [P2 3:07]
-    if (o.reentry) for (const s of signals) {
+    if (o.reentry) for (const s of [...act]) {
       if (s.market || !s.poi || s.reent || !(s.status === 'filled' || (s.status === 'closed' && s.result === 'SL' && i - s.exitI <= 2)) || !s.poi.sweeps.includes(t)) continue;
       s.reent = true; const d = s.dir;
       const sl = s.status === 'filled' ? s.sl : (d > 0 ? Math.min(bar.l, h1[i - 1].l) : Math.max(bar.h, h1[i - 1].h)) - d * o.slBufAtr * A[i];
       market(i, d, 'reentry', sl, [s.tp], `re-entry: the ${s.poi.tf} ${s.poi.type} was swept`, { from: s.from || s.poi, of: s.kind, poi: s.poi });
     }
     // ---- [E-SW] sweeps of previous lows are entries too [P2 3:14]: a previous H1 low inside the desired zone of a waiting order gets swept
-    if (o.sweepEntries) for (const s of signals) {
+    if (o.sweepEntries) for (const s of [...act]) {
       if (s.status !== 'pending' || s.market) continue;
       const d = s.dir, lows = d > 0 ? Ls : Hs;
       const x = lows.find(x => x.conf < i - 1 && d * (x.p - s.zoneHi) <= 0 && d * (x.p - s.entry) > 0 && (s.floor == null || d * (x.p - s.floor) > 0) && h1.slice(x.i + 1, i - 1).every(k => d > 0 ? k.l > x.p : k.h < x.p) && sweptAt(h1, i, x.p, d));

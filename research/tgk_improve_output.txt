@@ -1,0 +1,64 @@
+avg R/trade after spread, trades, R per year, max drawdown (R), profit factor. First column = development set (chosen on); the rest were never used for choosing.
+
+== 0 as now: {} + plan limits
+  Gold 2004-14     -0.092 x1495 -13.1R/yr dd178 pf0.86
+  Gold 2015-25     -0.059 x1716 -9.0R/yr dd173 pf0.91
+  US500 2021-26    -0.003 x773 -0.5R/yr dd43 pf1.00
+  NAS100 2021-26   -0.039 x718 -5.6R/yr dd77 pf0.94
+  Deriv XAUUSD     +0.023 x114 +2.7R/yr dd21 pf1.04
+  Deriv US500      +0.144 x85 +12.3R/yr dd20 pf1.23
+  Deriv NAS100     +0.218 x94 +20.5R/yr dd15 pf1.38
+
+== F = 0 + skip stops under 4 spreads: {"minRiskSpread":4} + plan limits
+  Gold 2004-14     -0.062 x1400 -8.2R/yr dd146 pf0.90
+  Gold 2015-25     -0.055 x1655 -8.0R/yr dd163 pf0.91
+  US500 2021-26    +0.006 x766 +1.0R/yr dd33 pf1.01
+  NAS100 2021-26   -0.037 x717 -5.3R/yr dd77 pf0.94
+  Deriv XAUUSD     +0.023 x114 +2.7R/yr dd21 pf1.04
+  Deriv US500      +0.144 x85 +12.3R/yr dd20 pf1.23
+  Deriv NAS100     +0.218 x94 +20.5R/yr dd15 pf1.38
+
+== G = 0 + skip stops under 6 spreads: {"minRiskSpread":6} + plan limits
+  Gold 2004-14     -0.059 x1302 -7.3R/yr dd139 pf0.91
+  Gold 2015-25     -0.053 x1570 -7.4R/yr dd169 pf0.91
+  US500 2021-26    +0.011 x746 +1.7R/yr dd38 pf1.02
+  NAS100 2021-26   -0.033 x711 -4.7R/yr dd77 pf0.95
+  Deriv XAUUSD     +0.023 x114 +2.7R/yr dd21 pf1.04
+  Deriv US500      +0.144 x85 +12.3R/yr dd20 pf1.23
+  Deriv NAS100     +0.218 x94 +20.5R/yr dd15 pf1.38
+
+== H = 0 + skip stops under 10 spreads: {"minRiskSpread":10} + plan limits
+  Gold 2004-14     -0.064 x1112 -6.8R/yr dd117 pf0.90
+  Gold 2015-25     -0.038 x1385 -4.7R/yr dd128 pf0.94
+  US500 2021-26    +0.028 x704 +3.9R/yr dd34 pf1.04
+  NAS100 2021-26   -0.044 x701 -6.1R/yr dd80 pf0.93
+  Deriv XAUUSD     +0.051 x114 +5.8R/yr dd21 pf1.08
+  Deriv US500      +0.159 x84 +13.4R/yr dd19 pf1.26
+  Deriv NAS100     +0.257 x94 +24.2R/yr dd15 pf1.46
+
+== I = 0 + exit when the POI is liquidated: {"poiExit":true} + plan limits
+  Gold 2004-14     -0.083 x1516 -12.0R/yr dd160 pf0.87
+  Gold 2015-25     -0.052 x1724 -7.9R/yr dd164 pf0.91
+  US500 2021-26    +0.009 x784 +1.4R/yr dd37 pf1.01
+  NAS100 2021-26   -0.046 x728 -6.7R/yr dd75 pf0.93
+  Deriv XAUUSD     +0.026 x114 +3.0R/yr dd20 pf1.04
+  Deriv US500      +0.138 x86 +11.9R/yr dd18 pf1.23
+  Deriv NAS100     +0.229 x95 +21.7R/yr dd13 pf1.41
+
+== J = G + exit when the POI is liquidated: {"minRiskSpread":6,"poiExit":true} + plan limits
+  Gold 2004-14     -0.049 x1327 -6.1R/yr dd124 pf0.92
+  Gold 2015-25     -0.048 x1582 -6.8R/yr dd164 pf0.92
+  US500 2021-26    +0.021 x752 +3.1R/yr dd34 pf1.03
+  NAS100 2021-26   -0.041 x721 -5.9R/yr dd74 pf0.93
+  Deriv XAUUSD     +0.026 x114 +3.0R/yr dd20 pf1.04
+  Deriv US500      +0.138 x86 +11.9R/yr dd18 pf1.23
+  Deriv NAS100     +0.229 x95 +21.7R/yr dd13 pf1.41
+
+== K = G without the plan limits: {"minRiskSpread":6}
+  Gold 2004-14     -0.074 x1408 -9.8R/yr dd161 pf0.88
+  Gold 2015-25     -0.058 x1697 -8.7R/yr dd173 pf0.91
+  US500 2021-26    +0.016 x788 +2.5R/yr dd37 pf1.03
+  NAS100 2021-26   -0.044 x761 -6.8R/yr dd82 pf0.93
+  Deriv XAUUSD     -0.012 x118 -1.5R/yr dd25 pf0.98
+  Deriv US500      +0.103 x88 +9.1R/yr dd23 pf1.16
+  Deriv NAS100     +0.244 x97 +23.7R/yr dd15 pf1.43

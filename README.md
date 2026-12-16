@@ -26,21 +26,34 @@ written down, with the video and time for each, in `research/tgk/TGK_RULES.md`. 
 rule, in video order, to the code in `tgk.js`. Word-for-word transcripts are in `research/tgk/transcripts/`.
 Chart patterns, the forecast and the trend swing are support layers only.
 
-Backtest (`node research/tgk_test.js`): average R per closed trade after spread, all TGK signal kinds together.
+Backtest (`node research/tgk_test.js`): average R per closed trade after spread, all signal kinds together
+(without the plan's daily limits; with them the results are a little better, see below).
 
 | Set | Trades | Avg R |
 |---|---|---|
-| Gold 2004-14 (development) | 1635 | -0.095 |
-| Gold 2015-25 | 1880 | -0.076 |
-| US500 2021-26 | 827 | -0.005 |
-| NAS100 2021-26 | 768 | -0.049 |
-| Deriv XAUUSD (last year) | 118 | -0.012 |
-| Deriv US500 (last year) | 88 | +0.103 |
-| Deriv NAS100 (last year) | 97 | +0.244 |
+| Gold 2004-14 (development) | 1408 | -0.062 |
+| Gold 2015-25 | 1697 | -0.052 |
+| US500 2021-26 | 788 | +0.020 |
+| NAS100 2021-26 | 761 | -0.049 |
+| Deriv XAUUSD (last year) | 118 | -0.007 |
+| Deriv US500 (last year) | 88 | +0.112 |
+| Deriv NAS100 (last year) | 97 | +0.234 |
 
 - Results by kind are in `research/tgk_test_output.txt`. Switching each rule off in turn (`research/tgk_ablation_output.txt`) changes results only within noise.
 - POI limit entries beat random entry levels in the same zone on 3 of the 4 long sets.
 - No long-run edge is proven. Stop loss, take profit and management are not in Parts 1-3; the user's plan is used until Part 4 (Market Approach) is supplied.
+
+### Improving the results without changing the video rules (Dec 2026)
+
+`node research/tgk_improve.js` tests only what the videos leave open: where the stop and take profit go, the plan's
+management (break-even, partials, trailing, close on an opposing BOS), the plan's limits (5 trades a day, stop after
+3 losses in a row, -3R a day, -5R a week) and costs. Choices were made on gold 2004-14 only, then checked on the rest
+(`research/tgk_improve_grid1.txt`, `tgk_improve_grid2.txt`, `tgk_improve_output*.txt`).
+
+- Before costs the strategy is about breakeven on gold 2004-14 (+0.02R a trade); the spread costs about 0.1R a trade, mostly on flag sweeps with tiny stops.
+- Kept (now the default): skip trades whose stop is under 6 spreads; close a limit-order trade when a candle closes through its point of interest (it was liquidated; a sweep is a re-entry, not an exit); the plan's limits.
+  With the limits: gold 2004-14 -0.092 → -0.049, gold 2015-25 -0.059 → -0.048, US500 -0.003 → +0.021, NAS100 -0.039 → -0.041, Deriv year about the same (+0.03 / +0.14 / +0.23).
+- Not kept, because they did not hold on the unseen sets: take profit only at 4H/Daily zones, only at zones that would start a counter, or at a fixed R; break-even, partials, trailing and closing on an opposing BOS; London/New York hours only; shorter order life.
 
 ## The rules (engine.js)
 - **Direction:** Daily and 4H structure must agree (higher highs and higher lows, or lower highs and lower lows).
