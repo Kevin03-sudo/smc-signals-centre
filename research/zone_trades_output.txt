@@ -1,0 +1,59 @@
+1) Why most zones are not traded: how many zones there were, how many price came back to, and how many the strategy traded
+   set                    zones   came back   strategy traded
+   Gold 2004-14           48031         45%                2%
+   Gold 2015-25           53390         53%                2%
+   US500 2021-26          24442         73%                2%
+   NAS100 2021-26         24704         83%                2%
+   Deriv XAUUSD            4637         87%                2%
+   Deriv US500             3246         85%                1%
+   Deriv NAS100            3228         88%                2%
+
+2) Trading every zone once (entry, stop, 2R target as above). Avg R per trade after spread, trades, win %
+   zones traded                                        Gold 2004-14            Gold 2015-25           US500 2021-26          NAS100 2021-26            Deriv XAUUSD             Deriv US500            Deriv NAS100
+   every zone                                    -0.152 x21498 w32%      -0.174 x28314 w31%      -0.260 x17935 w27%      -0.269 x20384 w26%       -0.215 x4036 w27%       -0.274 x2754 w26%       -0.287 x2851 w25%
+   every zone, with Daily trend                  -0.158 x11110 w31%      -0.180 x14517 w30%       -0.238 x9064 w28%      -0.238 x10218 w27%       -0.209 x1936 w27%       -0.222 x1322 w28%       -0.301 x1412 w24%
+   H1 Order block                                 -0.082 x1034 w34%       -0.150 x1477 w32%       -0.228 x1219 w28%       -0.285 x1426 w26%        -0.021 x282 w34%        -0.234 x153 w27%        -0.314 x151 w24%
+   H1 Order block, with Daily trend                -0.079 x551 w34%        -0.224 x811 w29%        -0.216 x611 w29%        -0.214 x735 w28%        -0.039 x160 w33%         -0.229 x83 w28%         -0.279 x80 w25%
+   H1 Breaker block                               -0.154 x1369 w32%       -0.235 x1969 w29%       -0.266 x1748 w27%       -0.301 x2107 w26%        -0.110 x421 w31%        -0.328 x261 w25%        -0.322 x266 w24%
+   H1 Breaker block, with Daily trend              -0.157 x691 w32%       -0.232 x1027 w29%        -0.208 x876 w29%       -0.258 x1033 w27%        -0.103 x196 w31%        -0.366 x116 w23%        -0.436 x116 w20%
+   H1 Range order block                           -0.095 x2628 w34%       -0.036 x3147 w35%       -0.164 x1860 w30%       -0.140 x1917 w30%        -0.002 x248 w34%        +0.089 x249 w37%        +0.122 x245 w38%
+   H1 Range order block, with Daily trend         -0.106 x1367 w33%       -0.030 x1593 w35%        -0.159 x987 w30%        -0.130 x987 w30%        -0.011 x137 w34%        +0.058 x124 w36%        +0.054 x129 w36%
+   H1 Shadow block                                -0.218 x2808 w30%       -0.232 x4038 w29%       -0.276 x2904 w27%       -0.338 x3501 w24%        -0.227 x758 w27%        -0.257 x494 w27%        -0.320 x503 w24%
+   H1 Shadow block, with Daily trend              -0.257 x1443 w28%       -0.226 x2073 w29%       -0.295 x1490 w26%       -0.279 x1745 w26%        -0.206 x358 w28%        -0.250 x232 w27%        -0.407 x249 w21%
+   H1 Hidden POI                                  -0.191 x2512 w31%       -0.188 x3672 w30%       -0.323 x2734 w25%       -0.344 x3425 w24%        -0.306 x785 w25%        -0.349 x465 w24%        -0.263 x525 w26%
+   H1 Hidden POI, with Daily trend                -0.259 x1333 w28%       -0.207 x1872 w30%       -0.284 x1360 w27%       -0.327 x1697 w25%        -0.311 x361 w24%        -0.305 x213 w25%        -0.279 x257 w25%
+   H1 Liquidity grab                              -0.079 x3297 w34%       -0.163 x4226 w31%       -0.256 x2046 w27%       -0.164 x2211 w29%        -0.173 x453 w28%        -0.263 x218 w26%        -0.458 x225 w19%
+   H1 Liquidity grab, with Daily trend            -0.050 x1706 w35%       -0.181 x2160 w30%       -0.221 x1016 w28%       -0.162 x1083 w29%        -0.144 x199 w29%        -0.192 x100 w28%        -0.523 x109 w17%
+   H1 Fair value gap                               -0.400 x834 w23%       -0.423 x1041 w22%        -0.646 x843 w14%       -0.603 x1032 w16%        -0.531 x255 w17%        -0.652 x139 w14%        -0.507 x180 w18%
+   H1 Fair value gap, with Daily trend             -0.453 x411 w21%        -0.427 x497 w22%        -0.693 x403 w13%        -0.586 x495 w16%        -0.611 x117 w15%         -0.587 x70 w16%         -0.480 x91 w19%
+   H4 Order block                                  -0.143 x395 w32%        -0.100 x486 w33%        -0.272 x340 w26%        -0.022 x338 w34%         -0.194 x58 w28%         -0.144 x50 w30%         +0.127 x39 w38%
+   H4 Order block, with Daily trend                -0.249 x217 w28%        -0.164 x260 w31%        -0.265 x182 w26%        -0.018 x187 w34%         -0.230 x38 w26%         -0.163 x24 w29%         +0.477 x22 w50%
+   H4 Breaker block                                -0.253 x724 w28%        -0.121 x959 w32%        -0.254 x558 w27%        -0.237 x549 w27%         -0.022 x81 w33%         -0.174 x62 w29%         -0.274 x80 w25%
+   H4 Breaker block, with Daily trend              -0.186 x381 w30%        -0.087 x479 w34%        -0.142 x283 w31%        -0.268 x266 w26%         -0.098 x39 w31%         -0.125 x36 w31%         -0.310 x38 w24%
+   H4 Range order block                            -0.108 x812 w32%        -0.145 x713 w30%        -0.173 x486 w29%        -0.028 x547 w33%         +0.046 x37 w35%         +0.091 x54 w37%         -0.367 x42 w21%
+   H4 Range order block, with Daily trend          -0.088 x446 w33%        -0.050 x380 w33%        -0.188 x288 w28%        -0.024 x295 w33%         -0.674 x18 w11%         +0.871 x27 w63%         -0.488 x23 w17%
+   H4 Shadow block                                -0.104 x1490 w33%       -0.187 x1972 w30%        -0.127 x941 w31%        -0.135 x986 w30%        -0.167 x201 w28%        -0.366 x178 w22%        -0.411 x191 w20%
+   H4 Shadow block, with Daily trend               -0.083 x767 w33%       -0.224 x1030 w28%        -0.080 x497 w32%        -0.121 x533 w30%        -0.076 x102 w31%         -0.282 x95 w25%         -0.377 x98 w21%
+   H4 Hidden POI                                  -0.074 x1337 w34%       -0.163 x1749 w31%        -0.178 x951 w29%       -0.184 x1040 w29%        -0.338 x201 w23%        -0.405 x180 w21%        -0.413 x191 w20%
+   H4 Hidden POI, with Daily trend                 +0.000 x699 w36%        -0.189 x935 w30%        -0.157 x478 w30%        -0.131 x532 w30%        -0.347 x102 w23%         -0.337 x90 w23%         -0.421 x95 w20%
+   H4 Liquidity grab                              -0.083 x1141 w33%       -0.092 x1463 w32%        -0.129 x586 w30%        -0.236 x625 w26%        -0.245 x111 w26%        -0.173 x108 w29%         -0.247 x98 w26%
+   H4 Liquidity grab, with Daily trend             -0.193 x537 w29%        -0.049 x707 w34%        -0.060 x242 w32%        -0.267 x285 w25%         -0.128 x42 w31%         +0.068 x43 w37%         -0.052 x50 w32%
+   H4 Fair value gap                               -0.438 x310 w21%        -0.418 x428 w22%        -0.607 x267 w15%        -0.554 x275 w17%         -0.425 x59 w20%         -0.488 x49 w18%         -0.594 x34 w15%
+   H4 Fair value gap, with Daily trend             -0.383 x168 w23%        -0.492 x211 w20%        -0.575 x137 w16%        -0.508 x144 w18%         -0.231 x26 w27%         -0.349 x22 w23%         -0.665 x16 w13%
+   D1 Order block                                   -0.088 x53 w32%         -0.144 x45 w31%         -0.105 x41 w32%         +0.113 x32 w38%          +0.495 x4 w50%          +0.482 x4 w50%          +0.793 x5 w60%
+   D1 Order block, with Daily trend                 +0.005 x34 w35%         +0.027 x28 w36%         -0.001 x28 w36%         +0.161 x23 w39%          -0.004 x3 w33%          +0.482 x4 w50%          +0.492 x4 w50%
+   D1 Breaker block                                -0.062 x109 w33%        +0.028 x152 w36%         -0.038 x64 w33%         +0.187 x55 w40%         +0.193 x15 w40%         -0.466 x21 w19%         -0.165 x15 w27%
+   D1 Breaker block, with Daily trend               -0.208 x64 w28%         -0.104 x93 w31%         +0.129 x39 w38%         +0.259 x33 w42%          +0.192 x5 w40%          -0.767 x12 w8%          -0.009 x6 w33%
+   D1 Range order block                             -0.306 x34 w24%         -0.195 x32 w28%         -0.030 x25 w36%         +0.357 x11 w45%          -0.175 x6 w33%          +1.326 x9 w78%          +0.996 x3 w67%
+   D1 Range order block, with Daily trend           -0.112 x23 w30%         -0.335 x22 w23%         +0.096 x14 w43%          -0.006 x9 w33%          -0.609 x5 w20%          +1.243 x8 w75%         +1.998 x1 w100%
+   D1 Shadow block                                 -0.243 x221 w28%        -0.014 x262 w34%        +0.024 x106 w35%         -0.118 x99 w30%         -0.384 x24 w21%         -0.616 x15 w13%         +0.275 x21 w43%
+   D1 Shadow block, with Daily trend               -0.168 x104 w30%        +0.000 x126 w35%         +0.038 x51 w35%         -0.120 x49 w31%         -0.258 x12 w25%          -0.515 x6 w17%         +0.492 x10 w50%
+   D1 Hidden POI                                   -0.346 x219 w24%        -0.106 x271 w32%        +0.033 x105 w35%        -0.171 x103 w28%         -0.559 x20 w15%         -0.265 x24 w25%         +0.456 x20 w50%
+   D1 Hidden POI, with Daily trend                 -0.209 x114 w29%        +0.021 x134 w37%         +0.164 x46 w39%         -0.040 x49 w33%          -0.341 x9 w22%          -0.344 x9 w22%         +0.832 x11 w64%
+   D1 Liquidity grab                                -0.092 x76 w36%        -0.172 x109 w29%         +0.217 x55 w42%         -0.209 x54 w28%          +0.173 x5 w60%          -0.509 x4 w25%           -0.837 x3 w0%
+   D1 Liquidity grab, with Daily trend              +0.766 x10 w60%         -0.015 x28 w36%           -1.014 x6 w0%          -0.340 x9 w22%         +0.976 x2 w100%                       –                       –
+   D1 Fair value gap                                -0.640 x95 w15%        -0.688 x103 w13%         -0.641 x56 w14%         -0.694 x51 w12%          -0.762 x12 w8%         -0.672 x17 w12%         -0.378 x14 w21%
+   D1 Fair value gap, with Daily trend              -0.702 x44 w14%         -0.572 x51 w16%         -0.496 x30 w20%         -0.432 x29 w21%           -1.011 x5 w0%          -0.645 x8 w13%          -0.164 x7 w29%
+
+3) Worth adding (rule fixed before running: above zero on gold 2004-14 with 100+ trades AND on gold 2015-25, US 500, NASDAQ 100 with 30+ each):
+   none
