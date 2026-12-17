@@ -1,0 +1,22 @@
+Average R per closed trade after spread, and trades. Rows: stack + which signals are traded.
+row                      Gold 2004-14 (dev)         Gold 2015-25        US500 2021-26       NAS100 2021-26         Deriv XAUUSD          Deriv US500         Deriv NAS100
+swing all                      -0.062 x1408         -0.052 x1697          +0.020 x788          -0.049 x761          -0.007 x118           +0.112 x88           +0.234 x97
+swing trend                     -0.056 x891         -0.029 x1097          +0.013 x556          -0.060 x506           +0.153 x86           +0.023 x54           +0.240 x53
+swing ema                      -0.045 x1229         -0.039 x1459          +0.014 x686          -0.069 x656           +0.072 x96           -0.001 x71           +0.254 x71
+swing plan                      -0.131 x115          +0.007 x166           -0.005 x77           +0.249 x85            -0.137 x9            +0.126 x4            -1.017 x1
+swing trend+plan                 -0.070 x91          +0.077 x137           +0.101 x60           +0.185 x69            +0.112 x7            +0.126 x4            -1.017 x1
+intraday all                   -0.058 x4133         -0.062 x6063         -0.068 x3015         -0.098 x3587          -0.108 x709          -0.028 x407          -0.002 x444
+intraday trend                 -0.066 x2211         -0.059 x3112         -0.039 x1570         -0.084 x1827          -0.112 x310          -0.060 x198          +0.069 x175
+intraday ema                   -0.066 x2903         -0.043 x4310         -0.061 x2005         -0.080 x2420          -0.070 x464          -0.087 x280          -0.022 x288
+intraday plan                   +0.012 x468          +0.026 x660          -0.081 x466          -0.017 x546           -0.028 x80           +0.372 x81           -0.122 x70
+intraday trend+plan             -0.073 x240          +0.068 x343          -0.090 x259          -0.056 x262           -0.305 x38           +0.218 x32           -0.095 x33
+
+Verdict (kept = better than "all" on gold 2004-14 AND above zero on gold 2015-25, US 500 and NASDAQ 100):
+  swing trend          not kept
+  swing ema            not kept
+  swing plan           not kept
+  swing trend+plan     not kept
+  intraday trend       not kept
+  intraday ema         not kept
+  intraday plan        not kept
+  intraday trend+plan  not kept

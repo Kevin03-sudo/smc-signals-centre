@@ -231,6 +231,16 @@ Search for better measurement choices, round 3 (`research/tgk_round3.js`, `tgk_r
 
 `tgk.js` fix in the same change: the entry candles carry no `end`, so a POI's start time now uses one entry candle (`o.bar`). Before, it used the gap between the first two candles, which is wrong when the history starts across a weekend. Results on the 7 swing test sets are unchanged (`tgk_test_output.txt`).
 
+Profit tests, round 4 (`research/profit_tests.js`, `profit_tests_output.txt`): which of the strategy's own signals to trade,
+using the support layers (Daily trend swing direction, Daily EMA20 side, original plan agrees). Rule set before running:
+better than trading every signal on gold 2004-14, and above zero on gold 2015-25, US 500 and NASDAQ 100.
+
+- None of the 8 versions passed.
+- Closest: swing signals where the trend swing and the original plan both agree: +0.077 / +0.101 / +0.185 on the
+  three unseen sets, but worse on gold 2004-14 (−0.070 vs −0.062), so it is not kept (picking it now would be fitting to the results).
+- Intraday loses on all four long sets with every filter.
+- What has tested positive on development and all unseen long sets is still only the Daily trend swing.
+
 ## Volatility indices test (Dec 2026)
 
 Your strategy, every rule unchanged, on three Deriv volatility indices with low margin and low volatility:
