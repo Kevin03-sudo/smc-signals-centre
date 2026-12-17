@@ -199,3 +199,20 @@ compares the groups (output: `patterns_layer_output.txt`):
 - `index.html` + `engine.js`: the website (GitHub Pages, branch `main`, folder `/`).
 - `research/`: backtests (`full_backtest.js`, `holdout.js`, `tweak_grid.js`, `pattern_study.js`). Data files are not in the repo; `research/data.js` says where they go.
 - `tradingview/SMC_Signals_Centre.pine`: a TradingView version of the original rules with alerts.
+
+## Volatility indices test (Dec 2026)
+
+Your strategy, every rule unchanged, on three Deriv volatility indices with low margin and low volatility:
+Volatility 10, Volatility 10 (1s) and Volatility 15 (1s). The data is from Deriv's public feed, which only gives the last year
+(17 Dec 2025 to 17 Dec 2026). Cost is Deriv's published minimum spread. Swaps are not included.
+Scripts: `research/vol_indices.js` and `research/vol_randomwalk.js` (it runs the same rules on simulated random walks with the same volatility).
+
+| Index | Swing (avg R, trades) | Intraday (avg R, trades) | Swing, random entries | Random walks, swing (12 simulated years) |
+| --- | --- | --- | --- | --- |
+| Volatility 10 | −0.011 x254 | −0.090 x1265 | +0.001 | −0.20 to +0.21 |
+| Volatility 10 (1s) | +0.033 x286 | −0.099 x1249 | +0.076 | −0.25 to +0.23 |
+| Volatility 15 (1s) | +0.102 x243 | −0.172 x1329 | +0.009 | −0.21 to +0.15 |
+
+Finding: intraday loses on all three, by more than spread alone explains. Swing results sit inside the range that pure random walks
+give the same rules, so one year cannot show an edge. Volatility 15 (1s) swing was positive in both halves of the year
+(t = 1.0, not significant). Do not trade these with real money on this evidence.

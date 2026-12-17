@@ -1,0 +1,55 @@
+Your strategy on Deriv volatility indices. Average R per closed trade after spread, trades, win %, R per year, max drawdown.
+
+== Volatility 10 (R_10)  min lot 0.5, margin 0.02%, leverage up to 1:5000, min spread 0.188
+  SWING  (2025-12-17 to 2026-12-17, 8760 candles)
+    min spread        -0.011R x254 w30% -2.8R/yr dd34R   typical stop 0.322% of price, held 21.2 h
+    no spread         +0.018R x254 w30% +4.7R/yr dd28R
+    2x spread         -0.035R x250 w30% -8.7R/yr dd36R
+    first half        +0.066R x104 w31% +13.6R/yr dd21R
+    second half       -0.064R x150 w29% -19.2R/yr dd25R
+    random entries    +0.001R avg of 5 runs (0.007, 0.056, -0.010, -0.036, -0.012)
+    by kind           small +0.11 x156 · reentry -0.14 x36 · h4 +0.25 x18 · medium -0.36 x14 · sweep -0.47 x12 · h4re -0.46 x9 · inner -0.78 x6 · reeval +0.25 x3
+  INTRADAY  (2025-12-17 to 2026-12-17, 35040 candles)
+    min spread        -0.090R x1265 w31% -113.4R/yr dd140R   typical stop 0.214% of price, held 7.0 h
+    no spread         -0.032R x1284 w30% -41.5R/yr dd70R
+    2x spread         -0.081R x1131 w32% -91.9R/yr dd117R
+    first half        -0.082R x593 w31% -97.1R/yr dd85R
+    second half       -0.096R x672 w31% -129.6R/yr dd76R
+    random entries    -0.108R avg of 5 runs (-0.106, -0.113, -0.108, -0.105, -0.108)
+    by kind           small -0.09 x729 · reentry -0.23 x141 · sweep -0.06 x138 · h4re +0.08 x61 · medium +0.08 x60 · h4 +0.05 x48 · inner -0.36 x45 · reeval -0.14 x28 · nonStd +0.33 x9 · extension -0.12 x5 · h4ext -0.78 x1
+
+== Volatility 10 (1s) (1HZ10V)  min lot 0.5, margin 0.02%, leverage up to 1:5000, min spread 0.38
+  SWING  (2025-12-17 to 2026-12-17, 8760 candles)
+    min spread        +0.033R x286 w34% +9.4R/yr dd40R   typical stop 0.388% of price, held 23.4 h
+    no spread         +0.061R x286 w34% +17.4R/yr dd38R
+    2x spread         +0.025R x283 w34% +7.1R/yr dd41R
+    first half        +0.155R x107 w36% +33.3R/yr dd11R
+    second half       -0.040R x179 w32% -14.4R/yr dd40R
+    random entries    +0.076R avg of 5 runs (0.059, 0.067, 0.070, 0.093, 0.090)
+    by kind           small +0.13 x166 · sweep -0.41 x32 · reentry +0.05 x31 · inner -0.10 x25 · medium -0.11 x11 · h4re -0.43 x7 · h4 +0.05 x6 · reeval +0.47 x5 · nonStd +1.01 x3
+  INTRADAY  (2025-12-17 to 2026-12-17, 35040 candles)
+    min spread        -0.099R x1249 w31% -124.0R/yr dd155R   typical stop 0.269% of price, held 8.3 h
+    no spread         -0.058R x1261 w31% -73.2R/yr dd115R
+    2x spread         -0.102R x1127 w32% -115.4R/yr dd140R
+    first half        -0.089R x550 w31% -98.2R/yr dd65R
+    second half       -0.107R x699 w31% -149.7R/yr dd99R
+    random entries    -0.127R avg of 5 runs (-0.138, -0.131, -0.130, -0.118, -0.118)
+    by kind           small -0.15 x642 · reentry -0.01 x182 · sweep -0.01 x147 · medium -0.04 x76 · h4re +0.16 x70 · h4 -0.05 x55 · inner -0.40 x47 · reeval -0.41 x28 · nonStd +2.52 x1 · extension -1.04 x1
+
+== Volatility 15 (1s) (1HZ15V)  min lot 0.2, margin 0.03%, leverage up to 1:3000, min spread 0.919
+  SWING  (2025-12-17 to 2026-12-17, 8760 candles)
+    min spread        +0.102R x243 w33% +24.8R/yr dd22R   typical stop 0.488% of price, held 23.0 h
+    no spread         +0.140R x243 w33% +34.0R/yr dd21R
+    2x spread         +0.088R x231 w34% +20.2R/yr dd23R
+    first half        +0.088R x143 w32% +25.2R/yr dd20R
+    second half       +0.122R x100 w35% +24.4R/yr dd22R
+    random entries    +0.009R avg of 5 runs (0.045, -0.011, 0.021, -0.048, 0.038)
+    by kind           small +0.02 x145 · reentry +0.34 x29 · medium -0.30 x16 · sweep +0.73 x15 · inner +0.31 x11 · h4re +0.34 x10 · reeval -0.19 x9 · h4 +0.11 x8
+  INTRADAY  (2025-12-17 to 2026-12-17, 35040 candles)
+    min spread        -0.172R x1329 w28% -228.7R/yr dd234R   typical stop 0.326% of price, held 6.2 h
+    no spread         -0.104R x1367 w28% -142.8R/yr dd151R
+    2x spread         -0.190R x1132 w28% -215.6R/yr dd221R
+    first half        -0.259R x650 w24% -337.3R/yr dd170R
+    second half       -0.088R x679 w32% -120.2R/yr dd88R
+    random entries    -0.149R avg of 5 runs (-0.154, -0.136, -0.145, -0.166, -0.144)
+    by kind           small -0.12 x666 · reentry -0.33 x187 · sweep -0.07 x137 · medium -0.10 x94 · h4re -0.23 x73 · inner -0.16 x62 · h4 -0.36 x61 · reeval -0.36 x34 · nonStd -0.69 x8 · extension -0.84 x5 · h4ext -0.18 x2

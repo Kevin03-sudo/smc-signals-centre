@@ -1,0 +1,6 @@
+R_10 swing: price 5551.6->4948.0 vol/yr 10.1% | real avg -0.011 sd 1.51 t=-0.12 | random-walk years avg -0.004 range -0.202..0.206 (-0.20 -0.14 -0.14 -0.09 -0.07 0.01 0.01 0.06 0.10 0.10 0.12 0.21)
+R_10 intraday: price 5557.6->4947.8 vol/yr 10.0% | real avg -0.090 sd 1.38 t=-2.31 | random-walk years avg -0.030 range -0.066..0.007 (-0.07 -0.06 0.00 0.01)
+1HZ10V swing: price 9543.9->9850.4 vol/yr 10.1% | real avg 0.033 sd 1.48 t=0.38 | random-walk years avg 0.018 range -0.252..0.225 (-0.25 -0.21 -0.09 -0.08 -0.01 0.03 0.06 0.12 0.13 0.15 0.16 0.23)
+1HZ10V intraday: price 9543.9->9852.3 vol/yr 10.1% | real avg -0.099 sd 1.32 t=-2.66 | random-walk years avg -0.055 range -0.107..-0.001 (-0.11 -0.06 -0.06 -0.00)
+1HZ15V swing: price 12920.0->13935.4 vol/yr 14.9% | real avg 0.102 sd 1.56 t=1.02 | random-walk years avg -0.010 range -0.213..0.152 (-0.21 -0.18 -0.08 -0.05 -0.03 -0.01 0.00 0.03 0.06 0.07 0.13 0.15)
+1HZ15V intraday: price 12909.0->13934.1 vol/yr 14.9% | real avg -0.172 sd 1.29 t=-4.86 | random-walk years avg -0.034 range -0.157..0.063 (-0.16 -0.04 -0.01 0.06)
