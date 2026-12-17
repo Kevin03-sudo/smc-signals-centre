@@ -68,7 +68,8 @@ input group "Chart and price action (as the site's Analysis page)"
 input bool   ChartColors = true;        // Black chart, green candles going up, red candles going down
 input bool   ShowZones = true;          // Draw the nearest buy and sell zones on the chart
 input int    ZonesOnChart = 1;          // Zones drawn on each side of price (the site draws 2; the Zones page lists all)
-input bool   ShowLevels = true;         // Draw the Daily and 4H swings, yesterday's high and low, and the signal's levels
+input bool   ShowLevels = true;         // Draw the Daily swing high and low, the strategy's value level, and the signal's levels
+input bool   ShowStructure = true;      // Draw the open timeframe's swing points (HH, HL, LH, LL), breaks of structure and sweeps
 
 input group "Measurement choices (the videos give no numbers; defaults = the site)"
 input int    InpH1Piv = 3;              // Swing point: candles each side (entry timeframe)
@@ -680,8 +681,6 @@ string StackLine(int stk, long now) {
 #define C_DOWN   C'255,82,82'
 #define C_GOLD   C'255,196,0'
 #define C_DSW    C'64,196,255'
-#define C_HSW    C'196,128,255'
-#define C_YDAY   C'205,205,205'
 #define C_BUYZ   C'0,40,24'
 #define C_SELLZ  C'56,15,21'
 #define C_BUYZL  C'0,140,80'
@@ -698,9 +697,9 @@ string StackLine(int stk, long now) {
 #define P_DOWN   C'196,28,40'
 #define P_GOLD   C'150,92,0'
 #define P_DSW    C'0,106,184'
-#define P_HSW    C'118,58,186'
 #define P_YDAY   C'86,86,92'
 #define P_TRACK  C'214,214,220'
+#define P_VALUE  C'0,128,118'
 #define P_BTN    C'240,240,244'
 #define P_BTNON  C'0,112,100'
 // Layout is written for a normal screen (96 dpi). Windows display scaling (125%, 150%...) makes MetaTrader's text
@@ -893,14 +892,112 @@ void ApplyChartColors() {
   ChartSetDouble(0, CHART_SHIFT_SIZE, 22);
 }
 
-// zones and levels on the chart (redrawn each second and when the chart moves)
-string CName(string kind, int n) { return "SMC.c." + kind + "." + (string)n; }
+// zones, levels and the open timeframe's structure on the chart. Objects are kept and updated in place (never
+// deleted and drawn again), so nothing flashes; one is removed only when it no longer applies.
+#define C_STRUC  C'170,170,178'
+#define C_VALUE  C'0,206,190'
+string gKeep[];
+string CName(string kind, int n) { return "SMC.c." + kind + "." + IntegerToString(n); }
 void CHide(string nm) { ObjectSetInteger(0, nm, OBJPROP_SELECTABLE, false); ObjectSetInteger(0, nm, OBJPROP_HIDDEN, true); }
 int PriceY(double v) { int x = 0, y = 0; ChartTimePriceToXY(0, 0, TimeCurrent(), v, x, y); return y; }
+void Keep(string nm) { int k = ArraySize(gKeep); ArrayResize(gKeep, k + 1, 64); gKeep[k] = nm; }
+// make it if it is missing, else move it; then set what it looks like
+void CObj(string nm, int type, datetime t1, double p1, datetime t2 = 0, double p2 = 0) {
+  Keep(nm);
+  if (ObjectFind(0, nm) < 0) { ObjectCreate(0, nm, type, 0, t1, p1, t2, p2); CHide(nm); }
+  else { ObjectMove(0, nm, 0, t1, p1); if (type == OBJ_RECTANGLE || type == OBJ_TREND) ObjectMove(0, nm, 1, t2, p2); }
+}
+void CText(string nm, datetime t, double p, string txt, color c, int fs, int anchor) {
+  CObj(nm, OBJ_TEXT, t, p);
+  ObjectSetString(0, nm, OBJPROP_TEXT, txt); ObjectSetString(0, nm, OBJPROP_FONT, FONT);
+  ObjectSetInteger(0, nm, OBJPROP_FONTSIZE, fs); ObjectSetInteger(0, nm, OBJPROP_COLOR, c); ObjectSetInteger(0, nm, OBJPROP_ANCHOR, anchor);
+}
+void CRightLabel(string nm, int y, string txt, color c) {
+  Keep(nm);
+  if (ObjectFind(0, nm) < 0) { ObjectCreate(0, nm, OBJ_LABEL, 0, 0, 0); CHide(nm); }
+  ObjectSetInteger(0, nm, OBJPROP_CORNER, CORNER_RIGHT_UPPER); ObjectSetInteger(0, nm, OBJPROP_ANCHOR, ANCHOR_RIGHT_LOWER);
+  ObjectSetInteger(0, nm, OBJPROP_XDISTANCE, S(8)); ObjectSetInteger(0, nm, OBJPROP_YDISTANCE, y);
+  ObjectSetString(0, nm, OBJPROP_TEXT, txt); ObjectSetString(0, nm, OBJPROP_FONT, FONT);
+  ObjectSetInteger(0, nm, OBJPROP_FONTSIZE, 8); ObjectSetInteger(0, nm, OBJPROP_COLOR, c);
+}
+// remove the EA's chart objects that were not drawn this time
+void Sweep() {
+  for (int k = ObjectsTotal(0) - 1; k >= 0; k--) {
+    string nm = ObjectName(0, k);
+    if (StringFind(nm, "SMC.c.") != 0) continue;
+    bool keep = false; for (int q = 0; q < ArraySize(gKeep); q++) if (gKeep[q] == nm) { keep = true; break; }
+    if (!keep) ObjectDelete(0, nm);
+  }
+}
+// the open timeframe's structure, as the strategy reads it: swing points (higher/lower highs and lows),
+// breaks of structure (a candle closing past the last swing), and direct sweeps (past a swing, closing back)
+void DrawStructure(double vmin, double vmax) {
+  MqlRates r[]; ArraySetAsSeries(r, false);
+  int n = CopyRates(_Symbol, _Period, 1, 300, r); if (n < 30) return;
+  int len = InpH1Piv; datetime tFirst = r[MathMax(0, n - 160)].time;
+  // swing points
+  int pi[]; int pd[]; double pp[]; int np = 0;
+  for (int i = len; i < n - len; i++) {
+    bool hi = true, lo = true;
+    for (int j = i - len; j <= i + len; j++) { if (j == i) continue; if (r[j].high >= r[i].high) hi = false; if (r[j].low <= r[i].low) lo = false; }
+    if (hi) { np++; ArrayResize(pi, np); ArrayResize(pd, np); ArrayResize(pp, np); pi[np - 1] = i; pd[np - 1] = 1; pp[np - 1] = r[i].high; }
+    if (lo) { np++; ArrayResize(pi, np); ArrayResize(pd, np); ArrayResize(pp, np); pi[np - 1] = i; pd[np - 1] = -1; pp[np - 1] = r[i].low; }
+  }
+  // names: each swing against the one before it on the same side; only the last 8 are written
+  double lastH = NA, lastL = NA; int shown = 0;
+  for (int k = 0; k < np; k++) {
+    string nmk = "";
+    if (pd[k] > 0) { if (!IsNA(lastH)) nmk = pp[k] > lastH ? "HH" : "LH"; lastH = pp[k]; }
+    else { if (!IsNA(lastL)) nmk = pp[k] > lastL ? "HL" : "LL"; lastL = pp[k]; }
+    if (nmk == "" || k < np - 8 || r[pi[k]].time < tFirst || pp[k] < vmin || pp[k] > vmax) continue;
+    CText(CName("sp", shown++), r[pi[k]].time, pp[k], nmk, C_STRUC, 7, pd[k] > 0 ? ANCHOR_LOWER : ANCHOR_UPPER);
+  }
+  // walk forward: breaks and sweeps of the last confirmed swing high and low
+  int bi[]; int bt[]; int bfrom[]; int bdir[]; double bp[]; int nb = 0;
+  int si[]; int sd[]; int ns = 0;
+  int a = 0, trend = 0; double hi = NA, lo = NA; int hiI = -1, loI = -1; bool hiSw = false, loSw = false;   // one sweep mark per swing
+  for (int i = 0; i < n; i++) {
+    while (a < np && pi[a] + len <= i) { if (pd[a] > 0) { hi = pp[a]; hiI = pi[a]; hiSw = false; } else { lo = pp[a]; loI = pi[a]; loSw = false; } a++; }
+    if (!IsNA(hi) && r[i].close > hi) {
+      nb++; ArrayResize(bi, nb); ArrayResize(bt, nb); ArrayResize(bfrom, nb); ArrayResize(bdir, nb); ArrayResize(bp, nb);
+      bi[nb - 1] = i; bfrom[nb - 1] = hiI; bdir[nb - 1] = 1; bp[nb - 1] = hi; bt[nb - 1] = trend == 1 ? 0 : 1; trend = 1; hi = NA;
+    } else if (!IsNA(hi) && !hiSw && r[i].high > hi && r[i].close < hi) { hiSw = true; ns++; ArrayResize(si, ns); ArrayResize(sd, ns); si[ns - 1] = i; sd[ns - 1] = -1; }
+    if (!IsNA(lo) && r[i].close < lo) {
+      nb++; ArrayResize(bi, nb); ArrayResize(bt, nb); ArrayResize(bfrom, nb); ArrayResize(bdir, nb); ArrayResize(bp, nb);
+      bi[nb - 1] = i; bfrom[nb - 1] = loI; bdir[nb - 1] = -1; bp[nb - 1] = lo; bt[nb - 1] = trend == -1 ? 0 : 1; trend = -1; lo = NA;
+    } else if (!IsNA(lo) && !loSw && r[i].low < lo && r[i].close > lo) { loSw = true; ns++; ArrayResize(si, ns); ArrayResize(sd, ns); si[ns - 1] = i; sd[ns - 1] = 1; }
+  }
+  // the last 3 breaks: a dotted line from the swing to the candle that closed past it
+  int w = 0;
+  for (int k = MathMax(0, nb - 3); k < nb; k++) {
+    if (r[bfrom[k]].time < tFirst || bp[k] < vmin || bp[k] > vmax) continue;
+    color c = bdir[k] > 0 ? C_UP : C_DOWN;
+    string ln = CName("bl", w);
+    CObj(ln, OBJ_TREND, r[bfrom[k]].time, bp[k], r[bi[k]].time, bp[k]);
+    ObjectSetInteger(0, ln, OBJPROP_COLOR, c); ObjectSetInteger(0, ln, OBJPROP_STYLE, STYLE_DOT); ObjectSetInteger(0, ln, OBJPROP_WIDTH, 1);
+    ObjectSetInteger(0, ln, OBJPROP_RAY_RIGHT, false); ObjectSetInteger(0, ln, OBJPROP_BACK, true);
+    string tip = bt[k] ? "Change of trend: " : "Break of structure: "; string side = bdir[k] > 0 ? "above" : "below";
+    ObjectSetString(0, ln, OBJPROP_TOOLTIP, tip + "a candle closed " + side + " the swing at " + Px(bp[k]));
+    datetime tm = r[(bfrom[k] + bi[k]) / 2].time;
+    CText(CName("bt", w), tm, bp[k], bt[k] ? "CHoCH" : "BOS", c, 7, bdir[k] > 0 ? ANCHOR_LOWER : ANCHOR_UPPER);
+    w++;
+  }
+  // the last 3 direct sweeps: a small mark at the wick
+  int v = 0, lastI = -100;
+  for (int k = MathMax(0, ns - 3); k < ns; k++) {
+    int i = si[k]; double p = sd[k] > 0 ? r[i].low : r[i].high;
+    if (r[i].time < tFirst || p < vmin || p > vmax || i - lastI < 6) continue;   // marks closer than 6 candles would overlap
+    lastI = i;
+    string tn = CName("sw", v++);
+    CText(tn, r[i].time, p, "sweep", C_GOLD, 7, sd[k] > 0 ? ANCHOR_UPPER : ANCHOR_LOWER);
+    string where = sd[k] > 0 ? "below the last swing low" : "above the last swing high";
+    ObjectSetString(0, tn, OBJPROP_TOOLTIP, "Direct sweep: price went " + where + " and closed back");
+  }
+}
 void DrawChart() {
   UiScale();
-  ObjectsDeleteAll(0, "SMC.c.");
-  if (!gFOk) return;
+  ArrayResize(gKeep, 0);
+  if (!gFOk) { Sweep(); return; }
   double vmax = ChartGetDouble(0, CHART_PRICE_MAX), vmin = ChartGetDouble(0, CHART_PRICE_MIN), vr = vmax - vmin;
   int ps = PeriodSeconds(_Period); datetime tLast = iTime(_Symbol, _Period, 0); if (tLast == 0) tLast = TimeCurrent();
   datetime tRight = tLast + 200 * ps;
@@ -929,12 +1026,12 @@ void DrawChart() {
       string tip = TfLbl(gPaZ[k].tf) + " " + PoiName(gPaZ[k].type) + " (" + (d > 0 ? "buy" : "sell") + ") " + Px(bot) + "–" + Px(top);
       if (!tall) {
         string nf = CName("zf", j);
-        ObjectCreate(0, nf, OBJ_RECTANGLE, 0, ToServer(gPaZ[k].t), top, tRight, bot); CHide(nf);
+        CObj(nf, OBJ_RECTANGLE, ToServer(gPaZ[k].t), top, tRight, bot);
         ObjectSetInteger(0, nf, OBJPROP_COLOR, d > 0 ? C_BUYZ : C_SELLZ); ObjectSetInteger(0, nf, OBJPROP_FILL, true); ObjectSetInteger(0, nf, OBJPROP_BACK, true);
         ObjectSetString(0, nf, OBJPROP_TOOLTIP, tip);
       }
       string nm = CName("z", j);
-      ObjectCreate(0, nm, OBJ_RECTANGLE, 0, ToServer(gPaZ[k].t), top, tRight, bot); CHide(nm);
+      CObj(nm, OBJ_RECTANGLE, ToServer(gPaZ[k].t), top, tRight, bot);
       ObjectSetInteger(0, nm, OBJPROP_COLOR, d > 0 ? C_BUYZL : C_SELLZL);
       ObjectSetInteger(0, nm, OBJPROP_FILL, false);
       ObjectSetInteger(0, nm, OBJPROP_BACK, true);
@@ -947,25 +1044,24 @@ void DrawChart() {
       for (int q = 0; q < nu; q++) if (MathAbs(used[q] - py) < S(14)) clash = true;
       if (clash) continue;
       nu++; ArrayResize(used, nu); used[nu - 1] = py;
-      string tn = CName("zt", j);
-      ObjectCreate(0, tn, OBJ_TEXT, 0, tLast + 2 * ps, ly); CHide(tn);
-      ObjectSetString(0, tn, OBJPROP_TEXT, TfLbl(gPaZ[k].tf) + " " + ZoneShort(gPaZ[k].type));
-      ObjectSetString(0, tn, OBJPROP_FONT, FONT);
-      ObjectSetInteger(0, tn, OBJPROP_FONTSIZE, 8);
-      ObjectSetInteger(0, tn, OBJPROP_COLOR, d > 0 ? C_UP : C_DOWN);
-      ObjectSetInteger(0, tn, OBJPROP_ANCHOR, d > 0 ? ANCHOR_LEFT_LOWER : ANCHOR_LEFT_UPPER);
+      CText(CName("zt", j), tLast + 2 * ps, ly, TfLbl(gPaZ[k].tf) + " " + ZoneShort(gPaZ[k].type), d > 0 ? C_UP : C_DOWN, 8, d > 0 ? ANCHOR_LEFT_LOWER : ANCHOR_LEFT_UPPER);
     }
   }
+  if (ShowStructure) DrawStructure(vr > 0 ? vmin : -DBL_MAX, vr > 0 ? vmax : DBL_MAX);
   if (ShowLevels) {
-    // the site's key levels: Daily and 4H swings, yesterday's high and low, and the main signal's entry, stop and target
+    // the Daily swing high and low, where the strategy says buyers or sellers found value, and the main signal's levels
     double lv[]; string ln[]; color lc[]; int ls[]; int n = 0;
     double v0[9]; string n0[9]; color c0[9]; int s0[9]; int m = 0;
     v0[m] = gFD.hi; n0[m] = "Daily swing high"; c0[m] = C_DSW; s0[m] = STYLE_DASH; m++;
     v0[m] = gFD.lo; n0[m] = "Daily swing low"; c0[m] = C_DSW; s0[m] = STYLE_DASH; m++;
-    v0[m] = gFF.hi; n0[m] = "4H swing high"; c0[m] = C_HSW; s0[m] = STYLE_DOT; m++;
-    v0[m] = gFF.lo; n0[m] = "4H swing low"; c0[m] = C_HSW; s0[m] = STYLE_DOT; m++;
-    v0[m] = gFHasY ? gFYest.h : NA; n0[m] = "Yesterday high"; c0[m] = C_YDAY; s0[m] = STYLE_DASHDOTDOT; m++;
-    v0[m] = gFHasY ? gFYest.l : NA; n0[m] = "Yesterday low"; c0[m] = C_YDAY; s0[m] = STYLE_DASHDOTDOT; m++;
+    if (gPaDir != 0) {
+      bool up = gPaDir > 0; string side = up ? "buys" : "sells";
+      if (gPaPhase == -1 && !IsNA(gPaLastMedLow)) { v0[m] = gPaLastMedLow; n0[m] = "4H counter target: no " + side + " " + (up ? "above" : "below") + " here"; c0[m] = C_VALUE; s0[m] = STYLE_SOLID; m++; }
+      else if (gPaMedOn && !gPaMedReached && !IsNA(gPaMedValue)) {
+        v0[m] = gPaMedValue; n0[m] = "Value: " + side + " " + (up ? "at or below" : "at or above"); c0[m] = C_VALUE; s0[m] = STYLE_SOLID; m++;
+        if (!IsNA(gPaMedHigh)) { v0[m] = gPaMedHigh; string hl = up ? "high" : "low"; n0[m] = "Medium counter " + hl; c0[m] = C_VALUE; s0[m] = STYLE_DOT; m++; }
+      }
+    }
     // the main signal (the EA's own orders and trades already show their levels in MetaTrader)
     if (ArraySize(gV) > 0 && OurCount(-1, gR[gV[0].rec].stk, gR[gV[0].rec].dir) == 0) {
       SigRec r = gR[gV[0].rec];
@@ -986,30 +1082,22 @@ void DrawChart() {
     }
     int w = 0;
     for (int k = 0; k < n; k++) {
-      if (w > 0 && MathAbs(lv[w - 1] - lv[k]) <= MathAbs(lv[k]) * 2e-5) { string t = ln[k]; StringReplace(t, "Yesterday ", "yday "); ln[w - 1] += " · " + t; continue; }
+      if (w > 0 && MathAbs(lv[w - 1] - lv[k]) <= MathAbs(lv[k]) * 2e-5) { ln[w - 1] += " · " + ln[k]; continue; }
       lv[w] = lv[k]; ln[w] = ln[k]; lc[w] = lc[k]; ls[w] = ls[k]; w++;
     }
     int lastY = -100;
     for (int k = 0; k < w; k++) {
       string nm = CName("l", k);
-      ObjectCreate(0, nm, OBJ_HLINE, 0, 0, lv[k]); CHide(nm);
+      CObj(nm, OBJ_HLINE, 0, lv[k]);
       ObjectSetInteger(0, nm, OBJPROP_COLOR, lc[k]); ObjectSetInteger(0, nm, OBJPROP_STYLE, ls[k]); ObjectSetInteger(0, nm, OBJPROP_WIDTH, 1);
       ObjectSetInteger(0, nm, OBJPROP_BACK, true);
       ObjectSetString(0, nm, OBJPROP_TOOLTIP, ln[k] + " " + Px(lv[k]));
       // the name sits on its line at the right edge, pushed down when two would touch
       int y = (int)MathMax(PriceY(lv[k]), lastY + S(14)); lastY = y;
-      string tn = CName("lt", k);
-      ObjectCreate(0, tn, OBJ_LABEL, 0, 0, 0); CHide(tn);
-      ObjectSetInteger(0, tn, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
-      ObjectSetInteger(0, tn, OBJPROP_ANCHOR, ANCHOR_RIGHT_LOWER);
-      ObjectSetInteger(0, tn, OBJPROP_XDISTANCE, S(8));
-      ObjectSetInteger(0, tn, OBJPROP_YDISTANCE, y);
-      ObjectSetString(0, tn, OBJPROP_TEXT, ln[k] + "  " + Px(lv[k]));
-      ObjectSetString(0, tn, OBJPROP_FONT, FONT);
-      ObjectSetInteger(0, tn, OBJPROP_FONTSIZE, 8);
-      ObjectSetInteger(0, tn, OBJPROP_COLOR, lc[k]);
+      CRightLabel(CName("lt", k), y, ln[k] + "  " + Px(lv[k]), lc[k]);
     }
   }
+  Sweep();
 }
 
 //+------------------------------------------------------------------+
@@ -1141,8 +1229,8 @@ int PagePA(int y, long now) {
   // what the colours on the chart mean (the chart's own colours are brighter, for the black background)
   y += 2;
   string it[]; color ic[]; ArrayResize(it, 6); ArrayResize(ic, 6);
-  it[0] = "■ Buy zone"; it[1] = "■ Sell zone"; it[2] = "— Daily swing"; it[3] = "··· 4H swing"; it[4] = "-·- Yesterday"; it[5] = "— Signal";
-  ic[0] = P_UP; ic[1] = P_DOWN; ic[2] = P_DSW; ic[3] = P_HSW; ic[4] = P_YDAY; ic[5] = P_GOLD;
+  it[0] = "■ Buy zone"; it[1] = "■ Sell zone"; it[2] = "— Daily swing"; it[3] = "— Value"; it[4] = "··· BOS"; it[5] = "— Signal";
+  ic[0] = P_UP; ic[1] = P_DOWN; ic[2] = P_DSW; ic[3] = P_VALUE; ic[4] = P_TEXT; ic[5] = P_GOLD;
   return PItems(y, it, ic) + 2;
 }
 int PageToday(int y, long now) {

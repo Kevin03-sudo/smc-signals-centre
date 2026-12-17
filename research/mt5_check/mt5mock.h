@@ -230,10 +230,10 @@ typedef unsigned int color;
 #define clrBlack ((color)0)
 #define clrWhite ((color)0xFFFFFF)
 #define clrNONE ((color)0xFFFFFFFF)
-enum { OBJ_HLINE = 1, OBJ_RECTANGLE = 16, OBJ_TEXT = 101, OBJ_LABEL = 102, OBJ_BUTTON = 103, OBJ_RECTANGLE_LABEL = 110 };
+enum { OBJ_HLINE = 1, OBJ_TREND = 2, OBJ_RECTANGLE = 16, OBJ_TEXT = 101, OBJ_LABEL = 102, OBJ_BUTTON = 103, OBJ_RECTANGLE_LABEL = 110 };
 enum { OBJPROP_COLOR, OBJPROP_STYLE, OBJPROP_WIDTH, OBJPROP_BACK, OBJPROP_FILL, OBJPROP_SELECTABLE, OBJPROP_HIDDEN, OBJPROP_CORNER, OBJPROP_ANCHOR,
   OBJPROP_XDISTANCE, OBJPROP_YDISTANCE, OBJPROP_XSIZE, OBJPROP_YSIZE, OBJPROP_FONTSIZE, OBJPROP_BGCOLOR, OBJPROP_BORDER_TYPE, OBJPROP_BORDER_COLOR, OBJPROP_STATE,
-  OBJPROP_TEXT, OBJPROP_FONT, OBJPROP_TOOLTIP };
+  OBJPROP_TEXT, OBJPROP_FONT, OBJPROP_TOOLTIP, OBJPROP_RAY_RIGHT };
 enum { CORNER_LEFT_UPPER, CORNER_LEFT_LOWER, CORNER_RIGHT_LOWER, CORNER_RIGHT_UPPER };
 enum { ANCHOR_LEFT_UPPER, ANCHOR_LEFT, ANCHOR_LEFT_LOWER, ANCHOR_LOWER, ANCHOR_RIGHT_LOWER, ANCHOR_RIGHT, ANCHOR_RIGHT_UPPER, ANCHOR_UPPER, ANCHOR_CENTER };
 enum { STYLE_SOLID, STYLE_DASH, STYLE_DOT, STYLE_DASHDOT, STYLE_DASHDOTDOT };
@@ -274,6 +274,9 @@ inline int ObjectFind(long, const string &n) { return CH().obj.count(n) ? 0 : -1
 inline bool ObjectCreate(long, const string &n, int type, int, datetime t1, double p1, datetime t2 = 0, double p2 = 0) {
   if (CH().obj.count(n)) return false; MObj o; o.type = type; o.t1 = t1; o.p1 = p1; o.t2 = t2; o.p2 = p2; o.seq = CH().seq++; CH().obj[n] = o; return true; }
 inline bool ObjectDelete(long, const string &n) { return CH().obj.erase(n) > 0; }
+inline bool ObjectMove(long, const string &n, int pt, datetime t, double p) { auto it = CH().obj.find(n); if (it == CH().obj.end()) return false; if (pt == 0) { it->second.t1 = t; it->second.p1 = p; } else { it->second.t2 = t; it->second.p2 = p; } return true; }
+inline int ObjectsTotal(long) { return (int)CH().obj.size(); }
+inline string ObjectName(long, int i) { auto it = CH().obj.begin(); std::advance(it, i); return it->first; }
 inline int ObjectsDeleteAll(long, const string &pre) { int c = 0; for (auto it = CH().obj.begin(); it != CH().obj.end();) { if (it->first.compare(0, pre.size(), pre) == 0) { it = CH().obj.erase(it); c++; } else ++it; } return c; }
 inline bool ObjectSetInteger(long, const string &n, int p, long v) { auto it = CH().obj.find(n); if (it == CH().obj.end()) return false; it->second.in[p] = v; return true; }
 inline bool ObjectSetString(long, const string &n, int p, const string &v) { auto it = CH().obj.find(n); if (it == CH().obj.end()) return false; it->second.st[p] = v; return true; }

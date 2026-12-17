@@ -53,10 +53,12 @@ To keep the chart clear, the panel shows one page at a time, and **Hide** folds 
 On the chart itself:
 
 - the nearest zone price is in, the nearest sell zone above and the nearest buy zone below, each as a dark fill with a thin edge and its name. A zone that sits mostly inside one already drawn on the same side is left off. "Zones drawn on each side" sets how many; the site's chart draws 2.
-- the Daily swing high and low (blue, dashed), the 4H swing high and low (violet, dotted), and yesterday's high and low (grey);
+- the Daily swing high and low (blue, dashed). The 4H swings and yesterday's high and low are on the panel, not the chart;
+- where the strategy says buyers or sellers found value (teal): during a medium counter, "Value: buys at or below" and the counter's high; during a 4H counter, its target;
+- on the timeframe you have open (15M, 1H, 4H, Daily...): the last swing points named HH, HL, LH or LL, the last 3 breaks of structure (a dotted line from the swing to the candle that closed past it, named BOS, or CHoCH when it turned the trend), and the last direct sweeps of a swing (wick past it, close back), one per swing;
 - the main signal's entry, stop and target (gold, red, green) until the EA has an order for it.
 
-Every line is named at the right edge. Levels at the same price share one name. Hover over a zone or line for its details.
+Nothing is deleted and drawn again each second, so nothing flashes: each drawing stays and moves only when the chart changes. Every line is named at the right edge. Levels at the same price share one name. Hover over a zone or line for its details.
 
 What it looks like, drawn by the checking simulator from real gold data (MT5's own fonts differ a little):
 

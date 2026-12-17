@@ -241,6 +241,17 @@ better than trading every signal on gold 2004-14, and above zero on gold 2015-25
 - Intraday loses on all four long sets with every filter.
 - What has tested positive on development and all unseen long sets is still only the Daily trend swing.
 
+## Market study (Dec 2026)
+
+`node research/market_study.js` (output `research/market_study_output.txt`). How the three markets move, and the strategy's trades split by conditions.
+
+- Day after day: a day closes the same way as the day before 48-50% of the time. There is no day-to-day memory to trade.
+- Daily trend: over the next 5 days price goes with the Daily structure trend 49% of the time on gold (no follow-through), 53-56% on the indices (their upward drift).
+- Hours: most movement is 12:00-16:00 UTC (14:00-18:00 South African time), when New York opens: 1H candles there are 1.6-2.2 times the average. 02:00-05:00 UTC is the quietest.
+- Sweeps of yesterday's high or low (wick past, close back inside on the 1H): price reaches the middle of yesterday's range before going back past the wick only 30-36% of the time. Most sweeps do not turn into reversals.
+- The strategy's trades by direction, session, volatility, stop size and Daily trend: no group is better than the rest on every set. The groups picked on gold 2004-14 by a rule fixed in advance (swing: buys in New York hours; intraday: calm markets) did not hold on gold 2015-25 or NASDAQ 100.
+- Earlier, `research/tgk_claims.js` found that price reaches the strategy's value levels about as often as it does on random walks.
+
 ## Volatility indices test (Dec 2026)
 
 Your strategy, every rule unchanged, on three Deriv volatility indices with low margin and low volatility:

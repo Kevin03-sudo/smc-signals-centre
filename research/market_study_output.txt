@@ -1,0 +1,88 @@
+PART A: how the markets move (no strategy)
+  Gold 2004-14 (dev)  A1 day follows day 48.5% (2699)   A2 next 5 days go with the Daily trend 49.2% (2665)   up days 52.2%
+  Gold 2015-25        A1 day follows day 47.6% (2824)   A2 next 5 days go with the Daily trend 48.9% (2790)   up days 52.2%
+  US500 2021-26       A1 day follows day 49.2% (1299)   A2 next 5 days go with the Daily trend 55.7% (1265)   up days 53.7%
+  NAS100 2021-26      A1 day follows day 50.2% (1298)   A2 next 5 days go with the Daily trend 53.3% (1251)   up days 55.0%
+  Deriv XAUUSD        A1 day follows day 48.1% (258)   A2 next 5 days go with the Daily trend 56.3% (224)   up days 47.5%
+  Deriv US500         A1 day follows day 48.4% (252)   A2 next 5 days go with the Daily trend 59.6% (218)   up days 52.2%
+  Deriv NAS100        A1 day follows day 49.2% (252)   A2 next 5 days go with the Daily trend 61.5% (218)   up days 52.6%
+
+  A3 by UTC hour: average size of a 1H candle as a share of the day's average, and the average close-to-close drift in basis points
+  Gold 2004-14 (dev)
+    size  00:1.0 01:0.6 02:0.6 03:0.6 04:0.6 05:0.8 06:1.0 07:1.0 08:0.9 09:0.9 10:1.0 11:1.4 12:1.7 13:1.7 14:1.6 15:1.4 16:1.2 17:1.0 18:0.9 19:0.7 20:0.5 21:0.4 22:0.8 23:0.9
+    drift 00:1.5 01:0.9 02:0.6 03:0.4 04:0.3 05:1.6 06:-0.4 07:-0.6 08:-0.6 09:-0.9 10:-0.2 11:0.4 12:0.0 13:-1.3 14:0.0 15:2.1 16:0.1 17:-0.2 18:0.4 19:0.0 20:0.7 21:-0.2 22:0.8 23:-0.2
+  Gold 2015-25
+    size  00:1.0 01:1.1 02:0.8 03:0.6 04:0.6 05:0.8 06:1.0 07:1.1 08:1.0 09:0.9 10:0.8 11:1.0 12:1.6 13:1.8 14:1.8 15:1.4 16:1.1 17:1.0 18:0.9 19:0.9 20:0.7 21:0.5 22:0.7 23:0.6
+    drift 00:0.1 01:0.9 02:0.7 03:-0.4 04:-0.3 05:0.8 06:0.0 07:0.1 08:0.2 09:0.0 10:0.0 11:-0.1 12:-0.1 13:-0.5 14:-0.3 15:0.4 16:0.4 17:0.2 18:0.0 19:0.1 20:-0.5 21:0.8 22:2.4 23:1.3
+  US500 2021-26
+    size  00:1.0 01:0.7 02:0.5 03:0.5 04:0.4 05:0.5 06:0.6 07:0.9 08:0.9 09:0.8 10:0.7 11:0.8 12:1.1 13:1.6 14:2.0 15:1.7 16:1.4 17:1.4 18:1.4 19:1.7 20:1.0 21:0.5 22:0.9 23:0.6
+    drift 00:-1.6 01:0.4 02:0.3 03:-0.1 04:0.5 05:-0.1 06:0.2 07:0.0 08:0.7 09:0.1 10:0.2 11:-0.0 12:-0.4 13:1.5 14:-0.6 15:0.5 16:0.2 17:0.5 18:0.7 19:0.7 20:-0.1 21:-0.6 22:1.3 23:1.1
+  NAS100 2021-26
+    size  00:1.0 01:0.7 02:0.5 03:0.4 04:0.4 05:0.6 06:0.6 07:0.8 08:0.9 09:0.7 10:0.7 11:0.8 12:1.1 13:1.8 14:2.2 15:1.8 16:1.4 17:1.4 18:1.3 19:1.5 20:1.0 21:0.6 22:0.9 23:0.6
+    drift 00:-1.7 01:0.6 02:0.3 03:-0.2 04:0.3 05:0.1 06:0.6 07:0.5 08:0.3 09:0.0 10:0.1 11:-0.2 12:-0.4 13:1.5 14:-1.3 15:0.8 16:0.6 17:0.7 18:1.1 19:0.8 20:0.2 21:-0.9 22:1.6 23:1.9
+
+  A4 direct sweep of yesterday's high or low on the 1H (wick beyond, close back inside), first one each day:
+     "reverse" = price then reaches the middle of yesterday's range before trading back beyond the sweep wick
+  Gold 2004-14 (dev)  reverse 34.8% of 1669  (high swept: 31.6% of 902, low swept: 38.6% of 767)
+  Gold 2015-25        reverse 34.5% of 1880  (high swept: 33.0% of 965, low swept: 36.2% of 915)
+  US500 2021-26       reverse 30.0% of 960  (high swept: 28.1% of 537, low swept: 32.4% of 423)
+  NAS100 2021-26      reverse 29.7% of 933  (high swept: 27.3% of 528, low swept: 32.8% of 405)
+  Deriv XAUUSD        reverse 36.5% of 178  (high swept: 37.5% of 80, low swept: 35.7% of 98)
+  Deriv US500         reverse 35.9% of 170  (high swept: 34.9% of 86, low swept: 36.9% of 84)
+  Deriv NAS100        reverse 29.9% of 167  (high swept: 27.7% of 94, low swept: 32.9% of 73)
+
+PART B: the strategy's own trades, split by what was true when they were filled (avg R after spread, trades)
+
+  swing
+  group                         Gold 2004-14 (dev)        Gold 2015-25       US500 2021-26      NAS100 2021-26        Deriv XAUUSD         Deriv US500        Deriv NAS100
+  all                                 -0.062 x1408        -0.052 x1697         +0.020 x788         -0.049 x761         -0.007 x118          +0.112 x88          +0.234 x97
+  buys                                 +0.004 x676         -0.091 x847         +0.051 x353         -0.063 x382          -0.499 x37          -0.695 x22          +0.177 x29
+  sells                                -0.124 x732         -0.013 x850         -0.005 x435         -0.036 x379          +0.218 x81          +0.381 x66          +0.259 x68
+  Asia 00-07                           -0.280 x200         -0.012 x322          -0.118 x98          -0.200 x87          +0.048 x35           -0.517 x2           -0.614 x4
+  London 07-12                         -0.185 x407         -0.099 x419         -0.009 x142         -0.023 x163          -0.305 x18          +0.209 x13          +0.099 x22
+  New York 12-17                       +0.084 x609         -0.066 x664         +0.029 x321         -0.038 x311          +0.033 x44          +0.107 x42          +0.275 x47
+  late 17-24                           -0.042 x192         +0.004 x292         +0.085 x227         -0.022 x200          +0.074 x21          +0.119 x31          +0.420 x24
+  calm (ATR < 0.8 avg)                 -0.142 x156         -0.117 x146         -0.118 x121         +0.158 x126           -0.686 x6          -0.017 x12          +0.944 x11
+  normal (0.8-1.2)                     -0.041 x936        -0.038 x1261         +0.073 x474         -0.038 x450          +0.019 x99          +0.182 x51          +0.007 x61
+  busy (ATR > 1.2 avg)                 -0.085 x316         -0.078 x290         -0.024 x193         -0.219 x185          +0.115 x13          +0.030 x25          +0.476 x25
+  stop < 1 ATR                         -0.079 x307         -0.154 x456         -0.068 x308         -0.184 x259          +0.225 x53          -0.054 x42          +0.003 x43
+  stop 1-2 ATR                         -0.082 x385         -0.008 x446         -0.050 x199         -0.031 x191          -0.077 x31          -0.164 x24          +0.559 x23
+  stop >= 2 ATR                        -0.044 x716         -0.018 x795         +0.167 x281         +0.052 x311          -0.303 x34          +0.729 x22          +0.314 x31
+  with Daily trend                    -0.060 x1404        -0.053 x1696         +0.020 x788         -0.049 x761         -0.007 x118          +0.112 x88          +0.234 x97
+  Daily trend against or none            -0.833 x4           +2.312 x1                   –                   –                   –                   –                   –
+
+  intraday
+  group                         Gold 2004-14 (dev)        Gold 2015-25       US500 2021-26      NAS100 2021-26        Deriv XAUUSD         Deriv US500        Deriv NAS100
+  all                                 -0.058 x4133        -0.062 x6063        -0.068 x3015        -0.098 x3587         -0.108 x709         -0.028 x407         -0.002 x444
+  buys                                -0.057 x2034        -0.078 x3105        -0.103 x1405        -0.078 x1822         -0.182 x371         -0.159 x152         -0.078 x217
+  sells                               -0.059 x2099        -0.045 x2958        -0.036 x1610        -0.119 x1765         -0.028 x338         +0.050 x255         +0.070 x227
+  Asia 00-07                           -0.062 x856        -0.078 x1569         +0.013 x462         -0.110 x631         -0.051 x244          -0.975 x15          +0.006 x22
+  London 07-12                        -0.115 x1045        -0.025 x1484         -0.105 x720         -0.100 x935         -0.179 x145         -0.103 x128         +0.070 x126
+  New York 12-17                      -0.024 x1647        -0.076 x2080        -0.037 x1144        -0.094 x1288         -0.035 x187         +0.020 x190         -0.033 x214
+  late 17-24                           -0.045 x585         -0.060 x930         -0.133 x689         -0.091 x733         -0.240 x133          +0.172 x74          -0.036 x82
+  calm (ATR < 0.8 avg)                 +0.015 x923        -0.052 x1266         +0.020 x836        -0.096 x1158         +0.206 x125          +0.072 x77         +0.269 x104
+  normal (0.8-1.2)                    -0.057 x1812        -0.056 x3104        -0.085 x1086        -0.105 x1238         -0.170 x461         +0.029 x228         +0.064 x220
+  busy (ATR > 1.2 avg)                -0.107 x1398        -0.079 x1693        -0.117 x1093        -0.093 x1191         -0.198 x123         -0.230 x102         -0.360 x120
+  stop < 1 ATR                         -0.156 x330         -0.155 x659         -0.124 x806        -0.127 x1200         -0.047 x292         -0.077 x169         +0.140 x179
+  stop 1-2 ATR                        -0.104 x1049        -0.130 x1587         -0.059 x847         -0.094 x894         -0.203 x157         -0.201 x101         -0.099 x103
+  stop >= 2 ATR                       -0.028 x2754        -0.017 x3817        -0.040 x1362        -0.077 x1493         -0.120 x260         +0.160 x137         -0.099 x162
+  with Daily trend                    -0.066 x2440        -0.075 x3430        -0.029 x1698        -0.094 x1972         -0.162 x355         -0.024 x240         -0.042 x225
+  Daily trend against or none         -0.047 x1693        -0.045 x2633        -0.117 x1317        -0.102 x1615         -0.054 x354         -0.033 x167         +0.038 x219
+
+PICK (gold 2004-14 only; then the unseen sets):
+  swing: kept groups on gold 2004-14: buys, New York 12-17
+    Gold 2004-14 (dev)  picked +0.090 x314   (every trade -0.062 x1408)
+    Gold 2015-25        picked -0.193 x348   (every trade -0.052 x1697)
+    US500 2021-26       picked +0.024 x128   (every trade +0.020 x788)
+    NAS100 2021-26      picked -0.088 x147   (every trade -0.049 x761)
+    Deriv XAUUSD        picked -0.635 x17   (every trade -0.007 x118)
+    Deriv US500         picked -0.545 x14   (every trade +0.112 x88)
+    Deriv NAS100        picked -0.136 x14   (every trade +0.234 x97)
+  intraday: kept groups on gold 2004-14: calm (ATR < 0.8 avg)
+    Gold 2004-14 (dev)  picked +0.015 x923   (every trade -0.058 x4133)
+    Gold 2015-25        picked -0.052 x1266   (every trade -0.062 x6063)
+    US500 2021-26       picked +0.020 x836   (every trade -0.068 x3015)
+    NAS100 2021-26      picked -0.096 x1158   (every trade -0.098 x3587)
+    Deriv XAUUSD        picked +0.206 x125   (every trade -0.108 x709)
+    Deriv US500         picked +0.072 x77   (every trade -0.028 x407)
+    Deriv NAS100        picked +0.269 x104   (every trade -0.002 x444)

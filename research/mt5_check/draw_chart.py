@@ -32,6 +32,8 @@ def draw(o):
         else: g.rectangle([x1 * SC, y1 * SC, x2 * SC, y2 * SC], outline=c, width=SC)
     elif t == 1:  # horizontal line
         dline(0, o['y1'], W, c, o.get('i1', 0))
+    elif t == 2:  # trend line (flat here: breaks of structure)
+        dline(min(o['x1'], o['x2']), o['y1'], max(o['x1'], o['x2']), c, o.get('i1', 0))
     elif t in (101, 102, 103, 110):
         fs = o.get('i13', 9); text = o.get('s18', ''); bold = 'Semibold' in o.get('s19', '')
         if t == 101: x, y = o['x1'], o['y1']
@@ -49,6 +51,7 @@ def draw(o):
         f = font(fs, bold); tw = g.textlength(text, font=f) / SC; th = fs * DPI / 72
         a = o.get('i8', 0)
         if a in (4, 5, 6): x -= tw
+        if a in (3, 7, 8): x -= tw / 2
         if a in (2, 3, 4): y -= th + 2
         g.text((x * SC, y * SC), text, font=f, fill=c)
 for o in back: draw(o)
