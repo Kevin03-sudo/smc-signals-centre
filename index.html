@@ -14,14 +14,14 @@
 /* Design pass follows unslop by Damir Sokolovsky (@heydamir), CC BY 4.0: https://github.com/heydamir/unslop
    Direction (user's reference, Dec 2026): a navy-teal night scene at the top with a frosted live-market card, light content below, one accent (bullion gold), green and red only for gain and loss.
    Signature: the price ladder (stop, entry, take profit on one rail with the live price on it). */
-:root{color-scheme:light;
- --page:#edf3f6;--bg0:#ffffff;--bg:#f4f8fa;--card:#ffffff;--raised:#e8eff3;--raised2:#dbe6ec;
- --line:rgba(12,34,51,.09);--line2:rgba(12,34,51,.15);
- --ink:#0c2233;--ink2:#46596a;--mute:#667a8a;
- --gold:#0b7a80;--warn:#a5620a;--mint:#8fe3d9;--navy:#081a2b;--green:#12825a;--red:#cf3f48;--blue:#46596a;
- --cu:#a9b9c6;--cd:#2e4a63;--lv1:#5b7082;--lv2:#94a4b2;
+:root{color-scheme:dark;
+ --page:#0a1826;--bg0:#0c1c2b;--bg:#0c1c2b;--card:#0f2132;--raised:#172c3f;--raised2:#1e364b;
+ --line:rgba(226,238,245,.08);--line2:rgba(226,238,245,.14);
+ --ink:#e9f1f5;--ink2:#a9b9c5;--mute:#8094a3;
+ --gold:#5fd3c8;--warn:#e3a94f;--mint:#8fe3d9;--navy:#081a2b;--green:#4cc38a;--red:#ef6670;--blue:#a9b9c5;
+ --cu:#b9c8d3;--cd:#56748c;--lv1:#9aaebd;--lv2:#647b8d;
  --edge:var(--line2);--rule:var(--line);--glass:var(--card);
- --shadow:0 1px 2px rgba(12,34,51,.04),0 8px 24px rgba(12,34,51,.05);
+ --shadow:inset 0 1px 0 rgba(255,255,255,.03);
  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
  --ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;min-width:0}
@@ -57,21 +57,21 @@ main section.on{display:block;animation:rise 400ms var(--ease)}
 .between{justify-content:space-between}
 .small{font-size:13px;line-height:20px;color:var(--ink2)}
 .muted{color:var(--mute)}
-button{font:inherit;font-weight:500;font-size:14px;min-height:40px;padding:0 20px;border:1px solid transparent;background:var(--ink);color:#fff;cursor:pointer;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color 160ms var(--ease),border-color 160ms var(--ease),color 160ms var(--ease),transform 120ms var(--ease)}
-button:hover:not(:disabled){background:#17384f}
+button{font:inherit;font-weight:500;font-size:14px;min-height:40px;padding:0 20px;border:1px solid transparent;background:var(--ink);color:var(--navy);cursor:pointer;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color 160ms var(--ease),border-color 160ms var(--ease),color 160ms var(--ease),transform 120ms var(--ease)}
+button:hover:not(:disabled){background:#ffffff}
 button:active:not(:disabled){transform:scale(.98)}
 button.ghost{background:var(--card);color:var(--ink);border-color:var(--line2)}
 button.ghost:hover:not(:disabled){background:var(--raised)}
 button.icon.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--ink2)}
 header button.icon.ghost{color:rgba(255,255,255,.8)}header button.icon.ghost:hover:not(:disabled){background:rgba(255,255,255,.1);color:#fff}
 button.icon.ghost:hover:not(:disabled){background:var(--raised);color:var(--ink)}
-button.green{background:var(--ink);color:#fff}
+button.green{background:var(--ink);color:var(--navy)}
 button.red{background:var(--card);color:var(--red);border-color:var(--line2)}
 button.okb{color:var(--green)}button.badb{color:var(--red)}
 button.sm{min-height:34px;padding:0 14px;font-size:13px}
 button:disabled{opacity:.4;cursor:not-allowed}
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:8px 12px;border:1px solid var(--line2);background:var(--bg0);color:var(--ink);border-radius:8px;min-height:40px;transition:border-color 160ms var(--ease)}
-input:hover,select:hover{border-color:rgba(12,34,51,.2)}
+input:hover,select:hover{border-color:rgba(226,238,245,.24)}
 input::placeholder{color:var(--mute)}
 input[type=file]{padding:8px;font-size:14px;color:var(--ink2)}
 select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667a8a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:calc(100% - 12px) 50%;background-repeat:no-repeat;padding-right:36px}
@@ -88,7 +88,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
 .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mute)}
 .live.on::before{background:var(--green)}.live.err::before{background:var(--red)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;border:0;padding:12px 20px;border-radius:12px;font-weight:500;font-size:14px;display:none;z-index:20;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--raised2);color:var(--ink);border:1px solid var(--line2);padding:12px 20px;border-radius:12px;font-weight:500;font-size:14px;display:none;z-index:20;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .banner{border-radius:12px;padding:12px 16px;margin-bottom:16px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--ink2)}
 .banner.stop{border-color:color-mix(in srgb,var(--red) 35%,transparent);background:color-mix(in srgb,var(--red) 7%,var(--card))}
 .banner.warn{border-color:color-mix(in srgb,var(--warn) 35%,transparent);background:color-mix(in srgb,var(--warn) 6%,var(--card))}
@@ -154,7 +154,7 @@ footer.foot .row{gap:16px 32px}
 .state{font-size:24px;font-weight:500;line-height:1.15;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .state .kind{font-size:15px;color:var(--ink2);font-weight:400}
 .state.buy{color:var(--green)}.state.sell{color:var(--red)}.state.none{color:var(--ink);font-size:18px}
-.nowtag{display:inline-block;font:500 12px/16px Geist,sans-serif;padding:4px 8px;border-radius:6px;background:var(--gold);color:#fff;vertical-align:middle}
+.nowtag{display:inline-block;font:500 12px/16px Geist,sans-serif;padding:4px 8px;border-radius:6px;background:var(--gold);color:var(--navy);vertical-align:middle}
 #liveAlert:empty{display:none}
 .livealert{border-radius:20px;padding:20px 24px;margin-bottom:24px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 6%,var(--card));box-shadow:var(--shadow);display:grid;gap:12px}
 .livealert .big{font-size:22px;font-weight:500;line-height:1.25}
@@ -191,8 +191,8 @@ footer.foot .row{gap:16px 32px}
 .fc .two div{border-radius:8px;padding:8px 12px;background:var(--card)}
 .fc .two span{display:block;font-size:12px;line-height:16px;color:var(--mute)}.fc .two b{font:500 15px var(--mono)}
 .fc .rng{position:relative;height:28px;margin:0 4px}
-.fc .rng .band{position:absolute;top:12px;height:4px;border-radius:2px;background:rgba(12,34,51,.12)}
-.fc .rng .core{position:absolute;top:12px;height:4px;border-radius:2px;background:rgba(12,34,51,.32)}
+.fc .rng .band{position:absolute;top:12px;height:4px;border-radius:2px;background:rgba(226,238,245,.12)}
+.fc .rng .core{position:absolute;top:12px;height:4px;border-radius:2px;background:rgba(226,238,245,.32)}
 .fc .rng .now{position:absolute;top:6px;width:2px;height:16px;border-radius:1px;background:var(--gold);transform:translateX(-1px)}
 .fc .rng .tp{position:absolute;top:6px;width:2px;height:16px;border-radius:1px;background:var(--green)}
 .fc p{margin:0}
@@ -218,7 +218,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:500;color:var(--mute);font-size:12px;line-height:16px}
 tbody tr{transition:background-color 120ms var(--ease)}
-tbody tr:hover{background:rgba(12,34,51,.025)}
+tbody tr:hover{background:rgba(226,238,245,.03)}
 td.n,th.n{text-align:right}
 td.n{font-family:var(--mono);font-size:13px}
 .pos{color:var(--green);font-weight:500}.neg{color:var(--red);font-weight:500}
@@ -246,8 +246,8 @@ legend{padding:0 4px;font-weight:500;font-size:13px;color:var(--ink2)}
 .seg{display:inline-flex;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:4px}
 .seg button{border:0;background:transparent;color:var(--ink2);min-height:32px;padding:0 16px;border-radius:8px;box-shadow:none}
 .seg button:hover:not(:disabled){background:var(--raised);color:var(--ink)}
-.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.seg button.b[aria-pressed=true]{background:var(--green);color:#fff}.seg button.s[aria-pressed=true]{background:var(--red);color:#fff}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--navy)}
+.seg button.b[aria-pressed=true]{background:var(--green);color:var(--navy)}.seg button.s[aria-pressed=true]{background:var(--red);color:var(--navy)}
 .about{color:var(--ink2)}
 .about p,.about li{font-size:14px;line-height:22px}.about p{margin:8px 0}.about ul,.about ol{padding-left:20px;margin:8px 0}.about li{margin:4px 0}
 .calc{border-radius:8px;padding:12px 16px;background:var(--bg);border:1px solid var(--line);font-size:14px;color:var(--ink2)}
@@ -873,7 +873,7 @@ function mini(sym, key, s) {
   const r = market[sym].res[key] || Object.values(market[sym].res)[0], f = market[sym]['form' + r.tf], c = [...r.entry.slice(f ? -69 : -70), ...(f ? [f] : [])]; if (c.length < 5) return '';
   const W = 340, H = 190, lv = [...c.flatMap(x => [x.h, x.l]), ...(s ? [s.sl, s.tp] : [])], lo = Math.min(...lv), hi = Math.max(...lv);
   const y = v => 8 + (hi - v) / (hi - lo || 1) * (H - 16), bw = (W - 70) / c.length, x = i => i * bw + bw / 2;
-  let g = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${W - 74}" y1="${H * f}" y2="${H * f}" stroke="rgba(12,34,51,.05)"/>`).join('') + c.map((k, i) => { const col = k.c >= k.o ? 'var(--cu)' : 'var(--cd)'; return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${col}"/><rect x="${x(i) - bw * .35}" width="${bw * .7}" y="${Math.min(y(k.o), y(k.c))}" height="${Math.max(1, Math.abs(y(k.o) - y(k.c)))}" fill="${col}"/>`; }).join('');
+  let g = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${W - 74}" y1="${H * f}" y2="${H * f}" stroke="rgba(226,238,245,.06)"/>`).join('') + c.map((k, i) => { const col = k.c >= k.o ? 'var(--cu)' : 'var(--cd)'; return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${col}"/><rect x="${x(i) - bw * .35}" width="${bw * .7}" y="${Math.min(y(k.o), y(k.c))}" height="${Math.max(1, Math.abs(y(k.o) - y(k.c)))}" fill="${col}"/>`; }).join('');
   const p = r.tf === 'H1' && (market[sym].pats || []).find(e => e.tf === '1H' && e.pts.length >= 3 && e.pts[0][0] >= c[0].t && !e.type.startsWith('choch'));
   if (p) { const xi = t => { const k = c.findIndex(b => b.t >= t); return k < 0 ? x(c.length - 1) : x(k); }; g += `<polyline fill="none" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4" opacity=".7" points="${p.pts.map(([t, v]) => xi(t) + ',' + y(Math.min(hi, Math.max(lo, v)))).join(' ')}"/>`; }
   if (s) {
@@ -1113,8 +1113,8 @@ function bigChart(sym, f, Wd) {
   const pad = (hi - lo) * .12; lo -= pad; hi += pad;
   const y = v => 12 + (hi - v) / (hi - lo) * (H - B - 24), bw = PW / c.length, x = i => i * bw + bw / 2, inR = v => v >= lo && v <= hi;
   let g = '';
-  for (let k = 1; k < 5; k++) { const yy = 12 + k * (H - B - 24) / 5; g += `<line x1="0" x2="${PW}" y1="${yy}" y2="${yy}" stroke="rgba(12,34,51,.05)"/>`; }
-  let lastDay = null, lastX = -99; c.forEach((k, i) => { const d = new Date(k.t); if (lastDay !== null && d.getDay() !== lastDay && i * bw - lastX >= 64) { lastX = i * bw; g += `<line x1="${i * bw}" x2="${i * bw}" y1="12" y2="${H - B - 12}" stroke="rgba(12,34,51,.04)"/><text x="${i * bw + 4}" y="${H - 8}" font-size="11" fill="var(--mute)">${d.toLocaleDateString('en-ZA', {weekday: 'short', day: 'numeric'})}</text>`; } lastDay = d.getDay(); });
+  for (let k = 1; k < 5; k++) { const yy = 12 + k * (H - B - 24) / 5; g += `<line x1="0" x2="${PW}" y1="${yy}" y2="${yy}" stroke="rgba(226,238,245,.06)"/>`; }
+  let lastDay = null, lastX = -99; c.forEach((k, i) => { const d = new Date(k.t); if (lastDay !== null && d.getDay() !== lastDay && i * bw - lastX >= 64) { lastX = i * bw; g += `<line x1="${i * bw}" x2="${i * bw}" y1="12" y2="${H - B - 12}" stroke="rgba(226,238,245,.05)"/><text x="${i * bw + 4}" y="${H - 8}" font-size="11" fill="var(--mute)">${d.toLocaleDateString('en-ZA', {weekday: 'short', day: 'numeric'})}</text>`; } lastDay = d.getDay(); });
   // zones: the nearest live ones around price, drawn from where they formed
   const zs = [...f.inside.slice(0, 2), ...f.above.slice(0, 2), ...f.below.slice(0, 2)].filter((p, i, a) => a.indexOf(p) === i && p.top >= lo && p.bot <= hi);
   const used = [];
@@ -1136,7 +1136,7 @@ function bigChart(sym, f, Wd) {
   for (const l of lv) {
     const now = l.n === 'Now';
     g += `<line x1="0" x2="${PW}" y1="${y(l.v)}" y2="${y(l.v)}" stroke="${l.col}" ${l.da ? `stroke-dasharray="${l.da}"` : ''} opacity="${now ? .9 : .8}"/><path d="M${PW} ${y(l.v)} L${PW + 8} ${l.ly}" stroke="${l.col}" opacity=".5" fill="none"/>`;
-    g += now ? `<rect x="${PW + 8}" y="${l.ly - 10}" width="${G - 12}" height="20" rx="4" fill="var(--gold)"/><text x="${PW + 14}" y="${l.ly + 4}" font-size="12" font-weight="500" fill="#fff">${pf(sym, l.v)}</text>`
+    g += now ? `<rect x="${PW + 8}" y="${l.ly - 10}" width="${G - 12}" height="20" rx="4" fill="var(--gold)"/><text x="${PW + 14}" y="${l.ly + 4}" font-size="12" font-weight="500" fill="#081a2b">${pf(sym, l.v)}</text>`
       : `<text x="${PW + 12}" y="${l.ly - 1}" font-size="11" font-family="Geist,sans-serif" fill="var(--mute)">${l.n}</text><text x="${PW + 12}" y="${l.ly + 12}" font-size="12" fill="${l.col}">${pf(sym, l.v)}</text>`;
   }
   return `<svg class="big" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Geist Mono,monospace" role="img" aria-label="${NAME[sym]} ${ana.tf === 'H4' ? '4-hour' : '1-hour'} chart with zones and key levels">${g}</svg>`;
