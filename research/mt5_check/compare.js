@@ -15,12 +15,12 @@ function cmp(name, js, cpp) {
   console.log(`${name.padEnd(34)} JS ${String(js.length - 1).padStart(5)} signals  MQL5 ${String(cpp.length - 1).padStart(5)}  ${diff ? 'DIFFERENT lines: ' + diff : 'identical'}`);
   if (diff) { bad++; console.log('  first difference at line ' + first + '\n  JS:   ' + js[first] + '\n  MQL5: ' + cpp[first]); }
 }
-function run(name, h, stack, spread) {
+function run(name, h, stack, spread, nas) {
   const f = path.join(TMP, 'mt5chk.txt'); fs.writeFileSync(f, bars(h));
-  const opt = { spread }; if (stack === 'intraday') Object.assign(opt, { bar: 9e5, mid: 36e5, top: 4 * 36e5 });
+  const opt = { spread, ...(nas ? T.MARKET_OPT.NAS100 : {}) }; if (stack === 'intraday') Object.assign(opt, { bar: 9e5, mid: 36e5, top: 4 * 36e5 });
   const js = fmtJS(T.tgk(h, opt));
-  const cpp = execFileSync(BIN, [f, stack, String(spread)], { maxBuffer: 1 << 28 }).toString().trim().split('\n');
-  cmp(`${name} (${stack})`, js, cpp);
+  const cpp = execFileSync(BIN, [f, stack, String(spread), ...(nas ? ['nas'] : [])], { maxBuffer: 1 << 28 }).toString().trim().split('\n');
+  cmp(`${name} (${stack}${nas ? ', NASDAQ settings' : ''})`, js, cpp);
 }
 function runTS(name, h, spread) {
   const dl = E.resample(h, 864e5), f = path.join(TMP, 'mt5chk.txt'); fs.writeFileSync(f, bars(h) + bars(dl));
@@ -40,6 +40,7 @@ function runPat(name, h, dur) {
 const M = markets();
 for (const m of M) run(m.name, m.h, 'swing', SP[m.sym]);
 for (const m of M) run(m.name + ' no spread', m.h, 'swing', 0);
+for (const m of M) if (m.sym === 'NAS100') run(m.name, m.h, 'swing', SP[m.sym], true);
 const g15 = D.weekdays(D.goldHF('15m'));
 run('Gold 15M 2019-21', g15.filter(x => x.t >= Date.UTC(2019, 0, 1) && x.t < Date.UTC(2021, 0, 1)), 'intraday', SP.XAUUSD);
 run('Gold 15M 2023-25', g15.filter(x => x.t >= Date.UTC(2023, 0, 1)), 'intraday', SP.XAUUSD);

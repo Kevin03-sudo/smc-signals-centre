@@ -270,6 +270,26 @@ Round 5 of the settings search (`research/tgk_round5.js`, `tgk_round5_output.txt
 three markets together (gold 2004-14, US 500 and NASDAQ 100 2021-23) instead of gold alone. Picked: target at least 4R, orders live 24 candles,
 "big candle" 1 ATR. Unseen halves: US 500 +0.078 → +0.097, NASDAQ 100 +0.011 → +0.064, but gold 2015-25 −0.052 → −0.057. Fails the rule; not applied.
 
+## Round 6: settings per market (Dec 2026)
+
+`node research/tgk_round6.js <XAUUSD|US500|NAS100>` (outputs `research/tgk_round6_<market>.txt`), then
+`node research/tgk_round6_check.js` (luck check, `research/tgk_round6_check_<market>.txt`). Round 5 showed the markets want
+different settings, so each market got its own, chosen on its own earlier years only. Same measurement choices as before; no rule changes.
+Rule fixed before running: the chosen settings must beat the defaults on the market's later, unseen years, stay above zero, with profit
+factor at least 1.05 and 100+ trades; then they must beat at least 90% of 200 random bundles of settings on those same years.
+
+| Market | Earlier years: defaults → chosen | Unseen years: defaults → chosen | Luck check | Used |
+|---|---|---|---|---|
+| Gold | −0.062 → +0.076 (2004-14) | −0.052 → −0.096 (2015-25) | not run | no |
+| US 500 | +0.015 → +0.186 (2021-23) | +0.078 → +0.084 (2023-26) | beats 59%: luck | no (defaults stay) |
+| NASDAQ 100 | −0.077 → +0.404 (2021-23) | +0.011 → **+0.229** (2023-26, 173 trades, profit factor 1.39) | beats 96% | **yes, swing stack** |
+
+Shown, not deciding: the NASDAQ settings on US 500 2023-26 +0.386 (191 trades) but on US 500 2021-23 −0.124; on Deriv's NASDAQ year
++0.148 on 36 trades (defaults +0.234 on 97). So they look good from 2023 on, not in 2022's falling market. They trade about half as often.
+The settings (target at least 4R, stop 1 ATR past its level, targets only at 4H/Daily zones, orders live 24 candles, trades closed after
+120, entries 07:00-17:00 UTC, and six zone measurements) are in `tgk.js` `MARKET_OPT.NAS100` and the EA's `NasdaqPreset`, used on the NASDAQ
+swing stack only. The EA input "NASDAQ 100 swing stack: use the settings tested for NASDAQ" turns them off.
+
 ## Volatility indices test (Dec 2026)
 
 Your strategy, every rule unchanged, on three Deriv volatility indices with low margin and low volatility:

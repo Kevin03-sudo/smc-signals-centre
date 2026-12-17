@@ -1,0 +1,61 @@
+Market US500. Development: US500 1st half. Score = avg R per trade (min 150 trades).
+as now                             0.0148  +0.015 x405 +2.4R/yr dd25 pf1.03
+h1Piv=2                            -0.0679 (-0.0827)  n=493
+h1Piv=4                            -0.0294 (-0.0441)  n=350
+h1Piv=5                            -0.1498 (-0.1646)  n=266
+poiPiv=1                           0.0122 (-0.0026)  n=425
+poiPiv=3                           0.0013 (-0.0135)  n=401
+wickRatio=1.25                     0.0029 (-0.0119)  n=410
+wickRatio=2                        -0.0069 (-0.0217)  n=399
+wickRatio=3                        0.0093 (-0.0055)  n=386
+lgWickX=2                          0.0148 (+0.0000)  n=405
+lgWickX=3                          0.0148 (+0.0000)  n=405
+robAtr=0.75                        -0.0182 (-0.0330)  n=404
+robAtr=1.5                         0.0368 (+0.0220)  n=402
+robMax=5                           0.0148 (+0.0000)  n=405
+robMax=12                          0.0148 (+0.0000)  n=405
+moveAtr=0.3                        0.0225 (+0.0078)  n=406
+moveAtr=1                          -0.0072 (-0.0219)  n=403
+brkRun=3                           0.0092 (-0.0056)  n=402
+obBigAtr=1                         0.0077 (-0.0071)  n=416
+obBigAtr=2                         0.0063 (-0.0085)  n=405
+obSeries=2                         -0.0028 (-0.0176)  n=403
+obSeries=4                         0.0112 (-0.0035)  n=402
+nsAtr=6                            0.0305 (+0.0157)  n=424
+nsAtr=10                           0.0221 (+0.0074)  n=405
+nsCandleAtr=2                      -0.0553 (-0.0701)  n=422
+nsCandleAtr=4                      0.0279 (+0.0131)  n=397
+slBufAtr=0                         0.0373 (+0.0225)  n=401
+slBufAtr=0.25                      -0.0229 (-0.0377)  n=419
+slBufAtr=0.5                       -0.0853 (-0.1001)  n=422
+slBufAtr=1                         -0.1004 (-0.1152)  n=404
+entryPct=0.25                      -0.0021 (-0.0169)  n=410
+entryPct=0.75                      -0.0195 (-0.0343)  n=403
+minRR=2.5                          0.0103 (-0.0045)  n=403
+minRR=3                            -0.0491 (-0.0639)  n=391
+minRR=4                            -0.0124 (-0.0272)  n=382
+orderBars=24                       0.0331 (+0.0183)  n=387
+orderBars=48                       0.0306 (+0.0158)  n=395
+orderBars=72                       0.0201 (+0.0053)  n=400
+maxBars=48                         0.0174 (+0.0026)  n=402
+maxBars=120                        0.0188 (+0.0040)  n=405
+h4Piv=2                            0.0056 (-0.0092)  n=407
+h4Piv=5                            0.0286 (+0.0138)  n=384
+h4Slight=0                         0.0087 (-0.0060)  n=397
+h4Slight=0.5                       0.0155 (+0.0007)  n=410
+sessions=[[7,17]]                  0.0118 (-0.0030)  n=303
+sessions=[[0,21]]                  -0.0044 (-0.0192)  n=391
+sessions=[[12,21]]                 -0.0368 (-0.0516)  n=304
+tpZones="htf"                      -0.0634 (-0.0782)  n=400
+  kept slBufAtr=0 -> 0.0373
+  kept robAtr=1.5 -> 0.0678
+  kept orderBars=24 -> 0.0902
+  kept nsAtr=6 -> 0.1246
+  kept h4Piv=5 -> 0.1565
+  kept moveAtr=0.3 -> 0.1864
+
+Chosen on development: {"slBufAtr":0,"robAtr":1.5,"orderBars":24,"nsAtr":6,"h4Piv":5,"moveAtr":0.3} (0.0148 -> 0.1864)
+Unseen US500 2nd half: defaults +0.078 x452 +11.8R/yr dd35 pf1.13
+Unseen US500 2nd half: chosen   +0.084 x447 +12.6R/yr dd30 pf1.14
+
+VERDICT US500: PASS (rule: beats defaults, above zero, profit factor >= 1.05, >= 100 trades, on the unseen set)

@@ -1,0 +1,6 @@
+US500 settings {"slBufAtr":0,"robAtr":1.5,"orderBars":24,"nsAtr":6,"h4Piv":5,"moveAtr":0.3}
+unseen US500 2nd half: defaults +0.078 x452 +11.8R/yr dd35 pf1.13 | chosen +0.084 x447 +12.6R/yr dd30 pf1.14
+chance test: random bundles of 6 settings on US500 2nd half: median 0.069, 90th pct 0.149; chosen beats 59%
+VERDICT chance test: FAIL
+shown: on NAS100 2nd half: defaults +0.011 x408 +1.4R/yr dd39 pf1.02 | chosen -0.009 x407 -1.2R/yr dd40 pf0.99
+shown: on Deriv US500: defaults +0.112 x88 +9.9R/yr dd20 pf1.18 | chosen +0.102 x93 +9.5R/yr dd18 pf1.16

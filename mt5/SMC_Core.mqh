@@ -95,6 +95,13 @@ void TGKDefaults(TGKOpt &o) {
   for (int k = 0; k < 4; k++) { o.sessFrom[k] = 0; o.sessTo[k] = 0; }
 }
 
+// NASDAQ 100 swing settings (research/tgk_round6.js): measurement choices only, chosen on NASDAQ 2021-23 and passed on 2023-26
+// and the chance test. Same as tgk.js MARKET_OPT.NAS100.
+void NasdaqPreset(TGKOpt &o) {
+  o.minRR = 4; o.slBufAtr = 1; o.tpZonesAll = false; o.h4Slight = 0; o.maxBars = 120; o.poiPiv = 3; o.orderBars = 24; o.wickRatio = 3;
+  o.nsCandleAtr = 2; o.nSess = 1; o.sessFrom[0] = 7; o.sessTo[0] = 17; o.moveAtr = 1; o.h4Piv = 5; o.obSeries = 2;
+}
+
 TGKOpt gO;
 
 //--- time helpers (UTC, from milliseconds)

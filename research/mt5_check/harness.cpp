@@ -14,12 +14,13 @@ int main(int argc, char **argv) {
     long dur = atol(argv[5]); PatternsRun(h1, h1.size(), dur, (int)(dur / 60000));
     for (auto &e : gPat) { printf("%s %d %d %d %ld", PatName(e.type).c_str(), e.dir, e.kind, e.i, e.avail); pd(e.level); pd(e.target); printf("\n"); }
     return 0; }
-  if (argc > 4) { readBars(f, dl); for (auto &b : dl) b.end = b.t + 86400000;
+  if (argc > 4 && string(argv[4]) == "ts") { readBars(f, dl); for (auto &b : dl) b.end = b.t + 86400000;
     RunTrendSwing(h1, h1.size(), dl, dl.size(), 7, 1.5, 4.5, 240, atof(argv[3]));
     for (auto &x : gTS) { printf("%d %ld", x.dir, x.t); pd(x.entry); pd(x.sl); pd(x.tp); printf(" %ld", x.exitT); pd(x.exitPx); pd(x.r); printf("\n"); }
     if (gTSHasOpen) { printf("open %d %ld", gTSOpen.dir, gTSOpen.t); pd(gTSOpen.entry); pd(gTSOpen.sl); pd(gTSOpen.tp); printf(" %ld\n", gTSOpen.until); }
     return 0; }
   TGKOpt o; TGKDefaults(o); o.spread = atof(argv[3]);
+  if (argc > 4 && string(argv[4]) == "nas") NasdaqPreset(o);
   if (string(argv[2]) == "intraday") { o.bar = 900000; o.mid = 3600000; o.top = 4 * 3600000; }
   RunTGK(h1, h1.size(), o);
   static const char *ST[] = {"", "pending", "filled", "closed", "expired"};

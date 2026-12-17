@@ -812,7 +812,7 @@ async function fetchSym(sym, m) {
 }
 function analyse(sym, m, s) {
   const h1 = m.H1.filter(c => c.done);
-  m.res = {}; try { m.ta = TGK.tgk(h1, {spread: TGK_SPREAD[sym] || 0}); } catch (e) { m.ta = null; }
+  m.res = {}; try { m.ta = TGK.tgk(h1, {spread: TGK_SPREAD[sym] || 0, ...(TGK.MARKET_OPT[sym] || {})}); } catch (e) { m.ta = null; }
   for (const cf of configs()) {
     const entry = m[cf.tf].filter(c => c.done);
     if (cf.swing) { m.res[cf.key] = swingResult(m, entry); continue; }

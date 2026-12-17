@@ -68,7 +68,7 @@ input bool   ShowPanel = true;          // Show the panel: price action, today, 
 input group "Chart and price action (as the site's Analysis page)"
 input bool   ChartColors = true;        // Black chart, green candles going up, red candles going down
 input bool   ShowZones = true;          // Draw the nearest buy and sell zones on the chart
-input int    ZonesOnChart = 1;          // Zones drawn on each side of price (the site draws 2; the Zones page lists all)
+input int    ZonesOnChart = 8;          // Most zones drawn on the chart, newest first (only live zones on screen; overlapping ones left off)
 input bool   ShowLevels = true;         // Draw the Daily swing high and low, the strategy's value level, and the signal's levels
 input bool   ShowStructure = true;      // Draw the open timeframe's swing points (HH, HL, LH, LL), breaks of structure and sweeps
 
@@ -88,6 +88,7 @@ input int    InpH4Piv = 3;              // Swing point on the counter timeframe:
 input double InpH4Slight = 0.25;        // H4 counter option 2, "slightly above the low": share of the bounce
 input int    InpSessFrom = -1;          // Only enter from this UTC hour (-1: any time)
 input int    InpSessTo = -1;            // ...until this UTC hour
+input bool   NasdaqSettings = true;     // NASDAQ 100 swing stack: use the settings tested for NASDAQ (research round 6); replaces the choices above there
 
 input group "Daily trend swing"
 input int    TsHourUTC = 7;             // Decision hour, UTC (09:00 in South Africa)
@@ -315,7 +316,8 @@ bool RunEngines() {
   if (n1 < 300) { gDataNote = StringFormat("Waiting for 1H history (%d candles)", n1); return false; }
   TGKOpt o;
   // the swing run also feeds the price-action view (the site always reads it), so it runs even when the swing stack is off
-  BaseOpt(o); RunTGK(h1, n1, o); SnapshotPA(h1, n1);
+  BaseOpt(o); if (NasdaqSettings && MarketKind(_Symbol) == 3) NasdaqPreset(o);
+  RunTGK(h1, n1, o); SnapshotPA(h1, n1);
   if (SwingMode != STACK_OFF) StoreTGK(0); else ClearStack(0);
   if (IntradayMode != STACK_OFF) {
     Bar m15[]; int n15 = LoadBars(PERIOD_M15, BarsEntry, m15);
@@ -764,6 +766,7 @@ Struc  gFD, gFF;
 Bar    gFToday, gFYest;
 bool   gFHasY = false;
 int    gFPdh = 0, gFPdl = 0;     // yesterday's high / low today: 0 not reached, 1 swept, 2 broken
+int    gRecent[];             // live zones, newest first, no repeats (for the chart)
 int    gIn[];
 int    gAb[];
 int    gBe[];
@@ -789,7 +792,7 @@ int LiqState(double lvl, int d) {
   return st;
 }
 bool PaFacts(long now, double px) {
-  gFOk = false; ArrayResize(gIn, 0); ArrayResize(gAb, 0); ArrayResize(gBe, 0);
+  gFOk = false; ArrayResize(gRecent, 0); ArrayResize(gIn, 0); ArrayResize(gAb, 0); ArrayResize(gBe, 0);
   int n1 = ArraySize(gPaH1), n4 = ArraySize(gPaH4), nd = ArraySize(gPaDl);
   if (!gPaReady || n1 < 2 || n4 < 1 || nd < 1 || !(px > 0)) return false;
   gFpx = px;
@@ -805,6 +808,7 @@ bool PaFacts(long now, double px) {
     for (int y = 0; y < u; y++) { int q = uz[y]; if (gPaZ[q].tf == gPaZ[k].tf && gPaZ[q].type == gPaZ[k].type && gPaZ[q].top == gPaZ[k].top) dup = true; }
     if (!dup) { u++; ArrayResize(uz, u); uz[u - 1] = k; }
   }
+  ArrayResize(gRecent, u); for (int x = 0; x < u; x++) gRecent[x] = uz[x];
   double kIn[]; double kAb[]; double kBe[];
   for (int x = 0; x < u; x++) {
     int k = uz[x];
@@ -1044,15 +1048,13 @@ void DrawChart() {
   int ps = PeriodSeconds(_Period); datetime tLast = iTime(_Symbol, _Period, 0); if (tLast == 0) tLast = TimeCurrent();
   datetime tRight = tLast + 200 * ps;
   if (ShowZones) {
-    // the nearest live zones around price, drawn from where they formed: inside, then above, then below.
+    // up to ZonesOnChart live zones on screen, newest first, drawn from where they formed (all timeframes).
     // A zone mostly inside one of the same side already drawn is left off, so the candles stay easy to read.
     int nz = MathMax(0, ZonesOnChart);
-    int zl[]; int nzl = 0;
-    for (int j = 0; j < ArraySize(gIn) && j < nz; j++) { nzl++; ArrayResize(zl, nzl); zl[nzl - 1] = gIn[j]; }
-    for (int j = 0; j < ArraySize(gAb) && j < nz; j++) { nzl++; ArrayResize(zl, nzl); zl[nzl - 1] = gAb[j]; }
-    for (int j = 0; j < ArraySize(gBe) && j < nz; j++) { nzl++; ArrayResize(zl, nzl); zl[nzl - 1] = gBe[j]; }
+    int zl[]; int nzl = ArraySize(gRecent); ArrayResize(zl, nzl);
+    for (int j = 0; j < nzl; j++) zl[j] = gRecent[j];
     int used[]; int nu = 0; int drawn[]; int nd = 0;
-    for (int j = 0; j < nzl; j++) {
+    for (int j = 0; j < nzl && nd < nz; j++) {
       int k = zl[j]; double top = gPaZ[k].top, bot = gPaZ[k].bot; int d = gPaZ[k].dir;
       if (vr > 0 && (top < vmin || bot > vmax)) continue;
       bool covered = false;

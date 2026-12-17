@@ -1,0 +1,6 @@
+NAS100 settings {"minRR":4,"slBufAtr":1,"tpZones":"htf","h4Slight":0,"maxBars":120,"poiPiv":3,"orderBars":24,"wickRatio":3,"nsCandleAtr":2,"sessions":[[7,17]],"moveAtr":1,"h4Piv":5,"obSeries":2}
+unseen NAS100 2nd half: defaults +0.011 x408 +1.4R/yr dd39 pf1.02 | chosen +0.229 x173 +13.3R/yr dd24 pf1.39
+chance test: random bundles of 13 settings on NAS100 2nd half: median 0.015, 90th pct 0.157; chosen beats 96%
+VERDICT chance test: PASS
+shown: on US500 2nd half: defaults +0.078 x452 +11.8R/yr dd35 pf1.13 | chosen +0.386 x191 +24.6R/yr dd18 pf1.70
+shown: on Deriv NAS100: defaults +0.234 x97 +22.7R/yr dd14 pf1.42 | chosen +0.148 x36 +5.3R/yr dd7 pf1.34

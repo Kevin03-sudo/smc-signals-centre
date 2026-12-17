@@ -410,6 +410,12 @@ function tgk(h1, opt = {}) {
   return { signals, ctx, stat, pois: { H1: P1, H4: P4, D1: PD }, struct: { h4, dl, S4, SD } }; // struct: read-only, for the price-action view
 }
 
-const TGK = { TGKDEF, findPOIs, sweptAt, tgk };
+// Per-market measurement choices (research/tgk_round6.js): NASDAQ 100 swing only, chosen on NASDAQ 2021-23, passed on 2023-26
+// and the chance test (research/tgk_round6_check.js). Gold and US 500 keep the defaults (their tuned settings did not hold).
+const MARKET_OPT = {
+  NAS100: { minRR: 4, slBufAtr: 1, tpZones: 'htf', h4Slight: 0, maxBars: 120, poiPiv: 3, orderBars: 24, wickRatio: 3,
+            nsCandleAtr: 2, sessions: [[7, 17]], moveAtr: 1, h4Piv: 5, obSeries: 2 },
+};
+const TGK = { TGKDEF, MARKET_OPT, findPOIs, sweptAt, tgk };
 if (typeof module !== 'undefined' && module.exports) module.exports = TGK; else root.TGK = TGK;
 })(typeof self !== 'undefined' ? self : this);

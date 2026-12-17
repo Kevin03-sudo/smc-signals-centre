@@ -52,7 +52,7 @@ To keep the chart clear, the panel shows one page at a time, and **Hide** folds 
 
 On the chart itself:
 
-- the nearest zone price is in, the nearest sell zone above and the nearest buy zone below, each as a dark fill with a thin edge and its name. A zone that sits mostly inside one already drawn on the same side is left off. "Zones drawn on each side" sets how many; the site's chart draws 2.
+- up to 8 live zones (Daily, 4H and 1H) inside the visible price range, the newest first, each as a dark fill with a thin edge and its name. A zone that sits mostly inside one already drawn on the same side is left off, and a name that would sit on another name is skipped (hover for it). "Most zones drawn on the chart" sets the number.
 - the Daily swing high and low (blue, dashed). The 4H swings and yesterday's high and low are on the panel, not the chart;
 - where the strategy says buyers or sellers found value (teal): during a medium counter, "Value: buys at or below" and the counter's high; during a 4H counter, its target;
 - on the timeframe you have open (15M, 1H, 4H, Daily...): the last swing points named HH, HL, LH or LL, the last 3 breaks of structure (a dotted line from the swing to the candle that closed past it, named BOS, or CHoCH when it turned the trend), and the last direct sweeps of a swing (wick past it, close back), one per swing;
@@ -145,7 +145,8 @@ files into a report by market, stack, kind, side, entry type, hour and exit reas
 | Show the panel | true | the price-action panel at the top left |
 | Black chart, green candles going up, red candles going down | true | false keeps your chart colours |
 | Draw zones / Draw levels | true | the zones and lines on the chart |
-| Zones drawn on each side of price | 1 | the site's chart draws 2. The Zones page always lists all of them |
+| Most zones drawn on the chart | 8 | live zones on screen, newest first. The Zones page always lists all of them |
+| NASDAQ 100 swing stack: use the settings tested for NASDAQ | true | research round 6 (main README). On NASDAQ it replaces the measurement choices for the swing stack; other markets and stacks are unchanged |
 
 ## Differences from the site you should know about
 
