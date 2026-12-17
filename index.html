@@ -68,7 +68,7 @@ button.icon.ghost:hover:not(:disabled){background:var(--raised);color:var(--ink)
 button.green{background:var(--ink);color:var(--navy)}
 button.red{background:var(--card);color:var(--red);border-color:var(--line2)}
 button.okb{color:var(--green)}button.badb{color:var(--red)}
-button.sm{min-height:34px;padding:0 14px;font-size:13px}
+button.sm{min-height:32px;padding:0 12px;font-size:13px}
 button:disabled{opacity:.4;cursor:not-allowed}
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:8px 12px;border:1px solid var(--line2);background:var(--bg0);color:var(--ink);border-radius:8px;min-height:40px;transition:border-color 160ms var(--ease)}
 input:hover,select:hover{border-color:rgba(226,238,245,.24)}
@@ -84,7 +84,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:500;padding:4px 8px;border-radius:6px;background:var(--raised);color:var(--ink2);white-space:nowrap}
 .chip.bull::before,.chip.bear::before,.chip.warn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
 .chip.bear::before{background:var(--red)}.chip.warn::before{background:var(--warn)}
-.chip svg.i{width:14px;height:14px;color:var(--green)}
+.chip svg.i{width:16px;height:16px}
 .live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
 .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mute)}
 .live.on::before{background:var(--green)}.live.err::before{background:var(--red)}
@@ -122,7 +122,6 @@ select.pill option{color:#0c2233}
 .gx{display:flex;justify-content:space-between;font:11px/16px var(--mono);color:rgba(255,255,255,.55);margin-top:-8px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .tiles div{border-radius:12px;padding:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
-.tiles svg.i{width:22px;height:22px;color:var(--mint);display:block;margin-bottom:12px}
 .tiles span{display:block;font-size:12px;line-height:16px;color:rgba(255,255,255,.65)}
 .tiles b{display:block;font-size:16px;line-height:24px;font-weight:500;color:#fff;margin-top:4px}
 .hero-sm{padding:24px 24px 56px}
@@ -1281,7 +1280,7 @@ function calcLog() {
   const bad = lgDir > 0 ? sl >= e : sl <= e;
   const sug = lotsFor(sym, e, sl), risk = lots > 0 ? moneyAt(sym, lots, Math.abs(e - sl)) : 0, rr = tp > 0 ? Math.abs(tp - e) / Math.abs(e - sl) : NaN;
   el.innerHTML = bad ? `<span class="bad">For a ${lgDir > 0 ? 'buy' : 'sell'} the stop loss must be ${lgDir > 0 ? 'below' : 'above'} the entry.</span>` :
-    `Suggested lots for ${S().riskPct}% risk: <b>${sug ? sug.toFixed(2) : 'stop too wide'}</b>${!lots && sug ? ` <button type="button" class="ghost sm" id="useLots">Use it</button>` : ''}<br>${lots > 0 ? `If the stop is hit you lose <b class="bad">${rand(risk)}</b> (${fx(risk / balance() * 100, 2)}% of balance)${tp > 0 ? `; at take profit you make <b class="ok">${rand(risk * rr)}</b> (${fx(rr, 1)}R)` : ''}.` : ''}${risk > riskRand() * 1.05 ? '<br><span class="warnc">⚠ That is more than your risk per trade.</span>' : ''}${isFinite(rr) && rr < 2 ? '<br><span class="warnc">⚠ Less than 2R: your plan needs at least 2 to 1.</span>' : ''}`;
+    `Suggested lots for ${S().riskPct}% risk: <b>${sug ? sug.toFixed(2) : 'stop too wide'}</b>${!lots && sug ? ` <button type="button" class="ghost sm" id="useLots">Use it</button>` : ''}<br>${lots > 0 ? `If the stop is hit you lose <b class="bad">${rand(risk)}</b> (${fx(risk / balance() * 100, 2)}% of balance)${tp > 0 ? `; at take profit you make <b class="ok">${rand(risk * rr)}</b> (${fx(rr, 1)}R)` : ''}.` : ''}${risk > riskRand() * 1.05 ? '<br><span class="warnc">That is more than your risk per trade.</span>' : ''}${isFinite(rr) && rr < 2 ? '<br><span class="warnc">Less than 2R: your plan needs at least 2 to 1.</span>' : ''}`;
 }
 $('#logForm').addEventListener('submit', e => {
   const sym = $('#lg-sym').value, entry = +$('#lg-entry').value, sl = +$('#lg-sl').value, tp = +$('#lg-tp').value, lots = +$('#lg-lots').value;
