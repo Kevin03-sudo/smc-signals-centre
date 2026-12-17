@@ -195,6 +195,12 @@ compares the groups (output: `patterns_layer_output.txt`):
   the page retries each request (3 tries), replaces a connection that has gone quiet (a ping every 30 s, a new connection after 75 s with no reply),
   asks for live prices again when they stop, and tries the whole load again every 20 s. It keeps the last prices that loaded in this browser
   (up to 14 days old), so a reload still shows prices and signals, with a note saying when they are from. It never shows old prices as live.
+- **Gold backup:** while Deriv is not answering, gold switches to PAXG on Binance (a token backed by one troy ounce of gold), from Binance's
+  public market-data mirror (`data-api.binance.vision`, `data-stream.binance.vision`, no account or key). Only Deriv's gold hours are kept
+  (Monday 00:00 to Friday 21:00 UTC), and prices are moved by PAXG's median gap to Deriv's gold over the last 48 hours both have.
+  Measured over about 1,300 hours (Dec 2026): after that shift the two are typically within $2.50, 90% of hours within $7, 99% within $13.
+  The card, the top price and any alert say "backup". It switches back as soon as Deriv answers, and backup prices are never saved.
+  US 500 and NASDAQ 100 have no keyless backup.
 - **News:** `news.json`, refreshed every 4 hours by `.github/workflows/news.yml` from Forex Factory's weekly calendar. It keeps high-impact USD events only.
 - **USD/ZAR:** open.er-api.com (Rates By Exchange Rate API), updated daily, or typed in by hand.
 - **Your trades:** stored only in your browser. Use Settings → *Back up my trades* to move them.

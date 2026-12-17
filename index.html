@@ -345,7 +345,7 @@ svg.big{display:block}
     <p class="small" style="margin:8px 0 12px">Every signal the scanner found in the loaded history, and how it would have ended if you followed it exactly.</p>
     <div id="sigHist"></div>
   </details>
-  <details class="card" id="scanDiag" style="margin-top:12px" hidden><summary>Connection details · version 6</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;margin:12px 0 0"></pre></details>
+  <details class="card" id="scanDiag" style="margin-top:12px" hidden><summary>Connection details · version 7</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;margin:12px 0 0"></pre></details>
 </section>
 
 <!-- ===================== PRICE ACTION ===================== -->
@@ -521,7 +521,7 @@ svg.big{display:block}
     <ul><li><b>Direction</b> is hard to predict. On years the model never saw, it was right about 52% of the time (gold 2008–2025, US 500 and NASDAQ 2021–2026) and 53% on the last year of Deriv prices. That is only slightly better than a coin flip, so the card shows the real percentage and says so.</li>
     <li><b>Range</b> (how far price is likely to move) is much more predictable. The two lines on the card held on 8 in 10 unseen days in the long history, and on about 7–8 in 10 days on the last year of Deriv prices. Use it to judge whether a take profit is realistic for today.</li></ul></div>
     <div><h4>Where the data comes from</h4>
-    <p class="small">Prices: Deriv's free public feed (live, updates every second) (prices can differ slightly from your broker, so check the levels on your broker's chart). News: the weekly economic calendar from Forex Factory, refreshed every few hours. Rand rate: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. Everything you log is saved only in this browser: use Settings → Back up my trades.</p></div>
+    <p class="small">Prices: Deriv's free public feed (live, updates every second) (prices can differ slightly from your broker, so check the levels on your broker's chart). If Deriv stops answering, gold switches to a backup, PAXG on Binance (a token backed by gold), lined up with Deriv's last prices and marked on the card; it switches back when Deriv answers. US 500 and NASDAQ 100 have no backup: they show their last prices with the time. News: the weekly economic calendar from Forex Factory, refreshed every few hours. Rand rate: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. Everything you log is saved only in this browser: use Settings → Back up my trades.</p></div>
   </div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -685,7 +685,7 @@ const CACHE_KEY = 'smcsc.prices', GSEC = {H1: 3600, M15: 900, D: 86400};
 let feedDown = null, pricesAt = 0, cacheSaved = 0;
 function saveCache() {
   if (Date.now() - cacheSaved < 10 * 6e4) return; cacheSaved = Date.now();
-  const d = {}; for (const k of SYMS) { const m = market[k]; if (!m?.H1) continue; d[k] = {}; for (const g of ['H1', 'M15', 'D']) if (m[g]) d[k][g] = m[g].map(c => [c.t / 1000, c.o, c.h, c.l, c.c]); }
+  const d = {}; for (const k of SYMS) { const m = market[k]?.bk ? market[k].deriv : market[k]; if (!m?.H1) continue; d[k] = {}; for (const g of ['H1', 'M15', 'D']) if (m[g]) d[k][g] = m[g].map(c => [c.t / 1000, c.o, c.h, c.l, c.c]); }
   try { localStorage.setItem(CACHE_KEY, JSON.stringify({v: 1, prov: S().provider, tfs: tfs().join(), at: pricesAt, d})); } catch (e) { try { localStorage.removeItem(CACHE_KEY); } catch (e2) {} }
 }
 function loadCache() {
@@ -697,6 +697,54 @@ function loadCache() {
     if (c.D) m.Dt = j.at; m.price = m.H1.at(-1)?.c; }
   pricesAt = j.at;
 }
+// ---------- gold backup, used only while Deriv is not answering: PAXG on Binance (a token backed by one troy ounce of gold).
+// Binance's public market-data mirror needs no account or key. PAXG is not spot gold: it is shifted by its median gap to
+// Deriv's gold over the last 48 hours both have (measured Dec 2026: typically within about $2.50 after that, 90% within $7).
+// Only the hours Deriv's gold trades are kept (Monday 00:00 to Friday 21:00 UTC).
+const BK = {sym: 'XAUUSD', rest: 'https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT', ws: 'wss://data-stream.binance.vision/ws/paxgusdt@bookTicker', iv: {H1: '1h', M15: '15m', D: '1d'}};
+let bkWs = null;
+const goldOpen = t => { const d = new Date(t), w = d.getUTCDay(); return (w >= 1 && w <= 4) || (w === 5 && d.getUTCHours() < 21); };
+async function bkCandles(g, count) {
+  const sec = GSEC[g], now = Date.now(); let out = [], end = now;
+  for (let k = 0; k < 6 && out.length < count; k++) {
+    const r = await fetch(`${BK.rest}&interval=${BK.iv[g]}&limit=1000&endTime=${end}`); if (!r.ok) throw new Error('backup prices: error ' + r.status);
+    const j = await r.json(); if (!j.length) break;
+    out = j.map(x => ({t: x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], done: x[0] + sec * 1000 <= now})).filter(c => goldOpen(c.t)).concat(out);
+    end = j[0][0] - 1; if (j.length < 1000) break;
+  }
+  return out.slice(-count);
+}
+// dollars to add to PAXG so it lines up with Deriv's gold: the median gap over the last 48 hours both have
+function bkOffset(deriv, paxg) {
+  const M = new Map(paxg.map(c => [c.t, c.c]));
+  const d = (deriv || []).filter(c => c.done && M.has(c.t)).slice(-48).map(c => c.c - M.get(c.t)).sort((a, b) => a - b);
+  return d.length >= 12 ? d[d.length >> 1] : null;
+}
+async function useBackup(m) {
+  const shift = off => c => off == null ? c : {...c, o: c.o + off, h: c.h + off, l: c.l + off, c: c.c + off};
+  if (!m.bk) {
+    const raw = {}; for (const g of ['H1', 'M15', 'D']) raw[g] = await bkCandles(g, g === 'D' ? 300 : 2600);
+    m.deriv = {H1: m.H1, M15: m.M15, D: m.D, Dt: m.Dt}; m.live = undefined;
+    const off = bkOffset(m.H1, raw.H1); m.bk = {off, at: Date.now()};
+    for (const g in raw) m[g] = raw[g].map(shift(off)); m.Dt = Date.now();
+    dLog.push('gold: backup prices (PAXG), ' + (off == null ? 'not adjusted' : 'adjusted by ' + off.toFixed(2)));
+  } else for (const g of ['H1', 'M15']) m[g] = merge(m[g], (await bkCandles(g, 12)).map(shift(m.bk.off)));
+  m.price = m.M15.at(-1)?.c ?? m.H1.at(-1)?.c;
+  for (const g of ['H1', 'M15']) { const last = m[g].at(-1); m['form' + g] = last && !last.done ? {...last} : null; }
+  bkLive(true);
+}
+// live backup price: the middle of Binance's best bid and ask, at most once a second, only while gold trades and Deriv sends no gold ticks
+function bkLive(on) {
+  if (!on) { if (bkWs) { const w = bkWs; bkWs = null; w.onclose = null; try { w.close(); } catch (e) {} } return; }
+  if (bkWs) return;
+  let w; try { w = bkWs = new WebSocket(BK.ws); } catch (e) { bkWs = null; return; }
+  let lastT = 0;
+  w.onmessage = ev => { const m = market[BK.sym]; if (!m?.bk || !goldOpen(Date.now()) || Date.now() - (lastTick[INST[BK.sym].dv] || 0) < 10000 || Date.now() - lastT < 1000) return;
+    let j; try { j = JSON.parse(ev.data); } catch (e) { return; } const q = (+j.b + +j.a) / 2; if (!(q > 0)) return;
+    lastT = Date.now(); onTick(INST[BK.sym].dv, q + (m.bk.off || 0)); };
+  w.onclose = () => { if (bkWs !== w) return; bkWs = null; setTimeout(() => { if (market[BK.sym]?.bk) bkLive(true); }, 5000); };
+}
+const bkNote = m => `Deriv is not answering, so gold prices are from a backup: PAXG on Binance, a token backed by gold, ${m.bk.off == null ? 'not adjusted (no recent Deriv prices to compare with), so levels can differ from Deriv\'s gold by up to about $20' : `moved by ${m.bk.off >= 0 ? '+' : '−'}$${Math.abs(m.bk.off).toFixed(2)} to line up with Deriv's gold. It is usually within about $2.50 of it, sometimes $7 or more`}. Check levels on your broker's chart before you trade.`;
 const host = () => S().env === 'live' ? 'https://api-fxtrade.oanda.com' : 'https://api-fxpractice.oanda.com';
 async function candles(sym, gran, count) {
   if (S().provider !== 'oanda') {
@@ -788,7 +836,13 @@ async function scan() {
   let down = null;
   for (const sym of SYMS) {
     const m = market[sym] ||= {res: {}};
-    if (!down) try { await fetchSym(sym, m); } catch (e) { down = e; }
+    if (!down) {
+      const bk = m.bk ? {H1: m.H1, M15: m.M15, D: m.D, Dt: m.Dt, bk: m.bk} : null;
+      if (bk) { Object.assign(m, m.deriv); delete m.bk; }
+      try { await fetchSym(sym, m); if (bk) { delete m.deriv; m.live = undefined; bkLive(false); dLog.push('gold: back on Deriv prices'); } }
+      catch (e) { down = e; if (bk) { m.deriv = {H1: m.H1, M15: m.M15, D: m.D, Dt: m.Dt}; Object.assign(m, bk); } }
+    }
+    if (down && sym === BK.sym && s.provider !== 'oanda') try { await useBackup(m); } catch (e) { dLog.push('gold backup: ' + e.message); }
     if (m.H1?.length) try { analyse(sym, m, s); } catch (e) { dLog.push('analysis ' + sym + ': ' + e.message); }
   }
   if (s.provider !== 'oanda') subscribeTicks();
@@ -799,7 +853,8 @@ async function scan() {
   } else {
     // Deriv (or OANDA) did not answer. Keep what is on screen, say so plainly, and try again in 20 seconds.
     feedDown = down; const who = s.provider === 'oanda' ? 'OANDA' : 'Deriv';
-    setScan(`${who} is not answering right now${pricesAt ? ` · prices from ${hm(pricesAt)}` : ''} · trying again`, 'warn');
+    const onBk = !!market[BK.sym]?.bk;
+    setScan(`${who} is not answering right now${onBk ? ' · gold on backup prices' : ''}${pricesAt ? ` · ${onBk ? 'others' : 'prices'} from ${hm(pricesAt)}` : ''} · trying again`, 'warn');
     scan.t = setTimeout(scan, 20000);
   }
   showDiag(s.provider !== 'oanda' ? dLog.slice(-12) : down ? [down.message] : []);
@@ -867,7 +922,7 @@ function liveAlerts() {
     <p class="small" style="margin:0">${s.swing ? 'Daily trend swing.' : s.market ? `${(TGK_KIND[s.kind] || 'entry').replace(/^./, c => c.toUpperCase())}: enter at market.` : 'Limit order already set? It has filled.'} <b class="warnc">${esc(expiryLine(sym, key, s))}</b></p>
     <div class="row">${took ? `<span class="chip">${ICON.check}Logged in My trades</span>` : `<button type="button" class="green" data-take="${sym}|${key}|mkt">I took this trade</button>`}<button type="button" class="ghost sm" data-copy="${sym}|${key}|mkt">Copy levels</button></div></div>`; }).join('');
   for (const o of L) { const id = sigId(o.sym, o.key, o.s); if (liveSeen.has(id)) continue; liveSeen.add(id);
-    const title = `Enter now: ${o.s.dir > 0 ? 'Buy' : 'Sell'} ${NAME[o.sym]}`, body = `At market ~${pf(o.sym, priceOf(o.sym))} · SL ${pf(o.sym, o.s.sl)} · TP ${pf(o.sym, o.s.tp)}`;
+    const title = `Enter now: ${o.s.dir > 0 ? 'Buy' : 'Sell'} ${NAME[o.sym]}`, body = `At market ~${pf(o.sym, priceOf(o.sym))} · SL ${pf(o.sym, o.s.sl)} · TP ${pf(o.sym, o.s.tp)}${market[o.sym]?.bk ? ' · backup prices: check your broker' : ''}`;
     toast(title); document.title = title;
     if (S().alerts) { try { if (window.Notification && Notification.permission === 'granted') new Notification(title, {body, tag: id, requireInteraction: true}); } catch (e) {} beep(); setTimeout(beep, 700); setTimeout(beep, 1400); }
   }
@@ -1237,7 +1292,7 @@ const AR = {up: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="
 function renderHero() {
   const box = $('#heroChart'); if (!box || $('#heroSig').hidden) return;
   const sym = hero.sym, m = market[sym], px = priceOf(sym), sel = $('#heroSym'); if (sel.value !== sym) sel.value = sym;
-  $('#heroLbl').textContent = feedDown || (!lastScan && pricesAt) ? (pricesAt ? 'Last price · ' + tShort(pricesAt) : 'Price feed not answering') : isClosed(sym) ? 'Last price' : 'Live price';
+  $('#heroLbl').textContent = m?.bk ? 'Backup price · PAXG' : feedDown || (!lastScan && pricesAt) ? (pricesAt ? 'Last price · ' + tShort(pricesAt) : 'Price feed not answering') : isClosed(sym) ? 'Last price' : 'Live price';
   if (!m || !m.H1 || !px) { $('#heroPx').textContent = '–'; return; }
   const c = [...m.H1.filter(k => k.done).slice(-71).map(k => ({t: k.t, v: k.c})), {t: Date.now(), v: px}];
   const open = m.ta?.struct?.dl?.at(-1)?.o, ch = open ? px - open : 0;
@@ -1285,7 +1340,7 @@ function renderSignals() {
     }
     cards.push(`<article class="card sig${view.main?.st === 'live' && !view.clash ? ' islive' : ''}">
       <div class="hd"><div class="nm"><h3>${NAME[sym]}</h3><span>${sym}</span></div><span class="px" data-px="${sym}">${pf(sym, priceOf(sym))}</span></div>
-      ${isClosed(sym) ? `<p class="small closedl">${closedNote(sym)}. The price shown is the last one before it closed.</p>` : feedDown && pricesAt ? `<p class="small closedl">The price feed is not answering. Prices and signals are from ${tShort(pricesAt)}; this page keeps trying.</p>` : ''}
+      ${m.bk ? `<p class="small closedl">${esc(bkNote(m))}</p>` : isClosed(sym) ? `<p class="small closedl">${closedNote(sym)}. The price shown is the last one before it closed.</p>` : feedDown && pricesAt ? `<p class="small closedl">The price feed is not answering. Prices and signals are from ${tShort(pricesAt)}; this page keeps trying.</p>` : ''}
       <div class="chips">${chip('Daily', c.d)}${chip('4H', c.h4)}<span class="chip">${c.bias > 0 ? 'Buys only' : c.bias < 0 ? 'Sells only' : 'Stand aside'}</span></div>
       <p class="paline">${esc(paSummary(sym, paFacts(sym)))} <a href="#analysis" data-ana="${sym}">See the price action</a></p>
       ${body}
