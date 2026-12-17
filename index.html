@@ -202,6 +202,7 @@ footer.foot .row{gap:16px 32px}
 details.more>summary{font-size:13px;color:var(--ink2)}
 details.more .morein{display:grid;gap:12px;margin-top:12px}
 details.more .morein p{margin:0}
+.closedl{margin:-8px 0 12px;color:var(--warn)}
 .hzsep{border-top:1px solid var(--line);margin:24px 0}
 .mini{width:100%;height:190px;display:block;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
 details{border-top:1px solid var(--line);padding-top:12px}
@@ -633,10 +634,23 @@ async function resolveSymbols() {
 }
 function derivReqRaw(o) { return new Promise((res, rej) => { const id = rid++; dq.set(id, {res, rej}); dws.send(JSON.stringify({...o, req_id: id})); setTimeout(() => { if (dq.has(id)) { dq.delete(id); rej(new Error('Deriv timed out')); } }, 20000); }); }
 async function derivReq(o) { await derivSocket(); return derivReqRaw(o); }
+// US 500 and US Tech 100 on Deriv close overnight; the feed says when they open. Ask again at that time.
+const closedUntil = {}; let reopenT = null;
+const isClosed = k => closedUntil[k] > Date.now();
 function subscribeTicks() {
   if (!dws || dws.readyState !== 1) return;
-  for (const k of SYMS) if (!subs.has(k)) { subs.add(k); dws.send(JSON.stringify({ticks: INST[k].dv, subscribe: 1, req_id: rid++})); }
+  for (const k of SYMS) if (!subs.has(k) && !isClosed(k)) {
+    subs.add(k); const id = rid++;
+    dq.set(id, {res: () => { if (closedUntil[k]) { delete closedUntil[k]; renderSignals(); } },
+      rej: e => { subs.delete(k); const m = /open at (\d{4}-\d\d-\d\d \d\d:\d\d(?::\d\d)?)/.exec(e.message);
+        closedUntil[k] = m ? Date.parse(m[1].replace(' ', 'T') + 'Z') : Date.now() + 5 * 6e4;
+        const next = Math.min(...SYMS.filter(isClosed).map(x => closedUntil[x])) - Date.now() + 5000;
+        clearTimeout(reopenT); if (next > 0 && next < 2 * 864e5) reopenT = setTimeout(subscribeTicks, next);
+        renderSignals(); }});
+    dws.send(JSON.stringify({ticks: INST[k].dv, subscribe: 1, req_id: id}));
+  }
 }
+const closedNote = k => isClosed(k) ? `Market closed · opens ${tShort(closedUntil[k])}` : '';
 const host = () => S().env === 'live' ? 'https://api-fxtrade.oanda.com' : 'https://api-fxpractice.oanda.com';
 async function candles(sym, gran, count) {
   if (S().provider !== 'oanda') {
@@ -1167,7 +1181,7 @@ function renderHero() {
   const open = m.ta?.struct?.dl?.at(-1)?.o, ch = open ? px - open : 0;
   $('#heroPx').innerHTML = `<span data-px="${sym}">${pf(sym, px)}</span>`;
   $('#heroChg').className = 'chg' + (ch < 0 ? ' dn' : '');
-  $('#heroChg').innerHTML = open ? `${ch >= 0 ? AR.up : AR.dn}${Math.abs(ch / open * 100).toFixed(2)}%<small>vs today's open</small>` : '';
+  $('#heroChg').innerHTML = isClosed(sym) ? `<small style="margin:0">${closedNote(sym)}</small>` : open ? `${ch >= 0 ? AR.up : AR.dn}${Math.abs(ch / open * 100).toFixed(2)}%<small>vs today's open</small>` : '';
   const W = Math.max(260, box.clientWidth || 480), H = W < 420 ? 120 : 150, lo = Math.min(...c.map(k => k.v)), hi = Math.max(...c.map(k => k.v));
   const X = i => 6 + i / (c.length - 1) * (W - 12), Y = v => 10 + (hi - v) / (hi - lo || 1) * (H - 20), P = c.map((k, i) => [X(i), Y(k.v)]);
   let d = `M${P[0][0]} ${P[0][1]}`; for (let i = 1; i < P.length; i++) { const p0 = P[i - 2] || P[i - 1], p1 = P[i - 1], p2 = P[i], p3 = P[i + 1] || p2; d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`; }
@@ -1209,6 +1223,7 @@ function renderSignals() {
     }
     cards.push(`<article class="card sig${view.main?.st === 'live' && !view.clash ? ' islive' : ''}">
       <div class="hd"><div class="nm"><h3>${NAME[sym]}</h3><span>${sym}</span></div><span class="px" data-px="${sym}">${pf(sym, priceOf(sym))}</span></div>
+      ${isClosed(sym) ? `<p class="small closedl">${closedNote(sym)}. The price shown is the last one before it closed.</p>` : ''}
       <div class="chips">${chip('Daily', c.d)}${chip('4H', c.h4)}<span class="chip">${c.bias > 0 ? 'Buys only' : c.bias < 0 ? 'Sells only' : 'Stand aside'}</span></div>
       <p class="paline">${esc(paSummary(sym, paFacts(sym)))} <a href="#analysis" data-ana="${sym}">See the price action</a></p>
       ${body}
