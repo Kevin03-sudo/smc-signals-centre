@@ -20,7 +20,7 @@ Live site: https://kevin03-sudo.github.io/smc-signals-centre/
 - **Settings** (gear icon)
   - Your balance in rand and risk %.
   - The dollar-to-rand rate, automatic or typed in.
-  - Which signals to show (your plan, or intraday + swing), advance orders, and the news pause.
+  - The Daily trend swing, advance orders, chart-pattern mode and the news pause. (Swing and intraday always run together.)
 - **How it works** (question-mark icon): the rules in plain words and the full backtest table.
 
 ## Design (Dec 2026)
@@ -28,6 +28,36 @@ The interface follows [unslop](https://github.com/heydamir/unslop) by Damir Soko
 
 ![Signals](screenshots/v8-signals-desktop.png)
 ![Price action](screenshots/v8-price-action.png)
+
+## Swing and intraday: one strategy, two timeframe stacks (Dec 2026)
+
+The three "Which signals" options were merged into one strategy. Every rule runs unchanged on two stacks:
+
+| | Direction | Counters | Entries | Order lives | Enter-now window |
+| --- | --- | --- | --- | --- | --- |
+| Swing | Daily | 4H | 1H | 120 bars (5 days) | 2 hours |
+| Intraday | 4H | 1H | 15M | 120 bars (30 hours) | 30 minutes |
+
+Both show limit orders and enter-now signals, with alerts. Each signal is labelled Swing or Intraday and names its own
+timeframes. If swing and intraday point the same way, the card shows both in full; if they point opposite ways it says
+stand aside. The original plan (sweep + break of structure) is now a check on each signal: agrees / against / no setup.
+
+Backtest (`node research/tgk_intraday.js`, output in `research/tgk_intraday_output.txt`), average R per trade after spread:
+
+| Test | Swing | Intraday | Intraday, original plan agrees |
+| --- | --- | --- | --- |
+| Gold 2004-14 (tuned on) | −0.062 (1408) | −0.058 (4133) | +0.012 (468) |
+| Gold 2015-25 | −0.052 (1697) | −0.062 (6063) | +0.026 (660) |
+| US 500 2021-26 | +0.020 (788) | −0.068 (3015) | −0.081 (466) |
+| NASDAQ 100 2021-26 | −0.049 (761) | −0.098 (3587) | −0.017 (546) |
+| Deriv gold (about a year) | −0.007 (118) | −0.108 (709) | −0.028 (80) |
+| Deriv US 500 | +0.112 (88) | −0.028 (407) | +0.372 (81) |
+| Deriv NASDAQ 100 | +0.234 (97) | −0.002 (444) | −0.122 (70) |
+
+![A card with a swing and an intraday order](screenshots/v9-swing-and-intraday.png)
+
+Intraday gives about 4x the trades and does about the same per trade as swing on gold, worse on the indices
+(the spread eats more of a small stop). Neither is a proven profit: demo first.
 
 ## TGK strategy: the default signals (Dec 2026)
 

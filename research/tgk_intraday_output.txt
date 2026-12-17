@@ -1,0 +1,99 @@
+Average R per closed trade after spread, trades, win%. Same rules on both stacks.
+
+== Gold 2004-14
+  swing    all                    -0.062 x1408 w31%    -8.3R/yr
+  swing    limit orders            -0.140 x455 w21%    -6.0R/yr
+  swing    market entries          -0.025 x953 w36%    -2.3R/yr
+  swing    plan agrees             -0.131 x115 w30%    -1.4R/yr
+  swing    plan none              -0.056 x1293 w31%    -6.9R/yr
+  swing    plan against                           –           –
+  intraday all                    -0.058 x4133 w33%   -22.7R/yr
+  intraday limit orders           -0.094 x1517 w23%   -13.6R/yr
+  intraday market entries         -0.037 x2616 w39%    -9.1R/yr
+  intraday plan agrees             +0.012 x468 w35%    +0.5R/yr
+  intraday plan none              -0.067 x3659 w33%   -23.1R/yr
+  intraday plan against              -0.210 x6 w33%    -0.1R/yr
+
+== Gold 2015-25
+  swing    all                    -0.052 x1697 w32%    -7.8R/yr
+  swing    limit orders            -0.033 x497 w25%    -1.5R/yr
+  swing    market entries         -0.060 x1200 w35%    -6.4R/yr
+  swing    plan agrees             +0.007 x166 w37%    +0.1R/yr
+  swing    plan none              -0.058 x1531 w31%    -7.9R/yr
+  swing    plan against                           –           –
+  intraday all                    -0.062 x6063 w34%   -33.2R/yr
+  intraday limit orders           -0.055 x1975 w25%    -9.7R/yr
+  intraday market entries         -0.065 x4088 w38%   -23.5R/yr
+  intraday plan agrees             +0.026 x660 w36%    +1.6R/yr
+  intraday plan none              -0.072 x5391 w33%   -34.4R/yr
+  intraday plan against             -0.310 x12 w42%    -0.3R/yr
+
+== US500 2021-26
+  swing    all                     +0.020 x788 w34%    +3.2R/yr
+  swing    limit orders            +0.185 x181 w31%    +6.7R/yr
+  swing    market entries          -0.029 x607 w35%    -3.5R/yr
+  swing    plan agrees              -0.005 x77 w38%    -0.1R/yr
+  swing    plan none               +0.023 x711 w33%    +3.2R/yr
+  swing    plan against                           –           –
+  intraday all                    -0.068 x3015 w32%   -40.8R/yr
+  intraday limit orders            -0.100 x847 w23%   -17.0R/yr
+  intraday market entries         -0.055 x2168 w35%   -23.7R/yr
+  intraday plan agrees             -0.081 x466 w33%    -7.6R/yr
+  intraday plan none              -0.065 x2547 w31%   -33.0R/yr
+  intraday plan against              -0.464 x2 w50%    -0.2R/yr
+
+== NAS100 2021-26
+  swing    all                     -0.049 x761 w30%    -7.5R/yr
+  swing    limit orders            -0.074 x217 w23%    -3.2R/yr
+  swing    market entries          -0.040 x544 w33%    -4.3R/yr
+  swing    plan agrees              +0.249 x85 w42%    +4.2R/yr
+  swing    plan none               -0.085 x675 w29%   -11.5R/yr
+  swing    plan against               -1.104 x1 w0%    -0.2R/yr
+  intraday all                    -0.098 x3587 w31%   -70.4R/yr
+  intraday limit orders            -0.154 x955 w21%   -29.4R/yr
+  intraday market entries         -0.078 x2632 w34%   -40.9R/yr
+  intraday plan agrees             -0.017 x546 w35%    -1.8R/yr
+  intraday plan none              -0.113 x3038 w30%   -68.5R/yr
+  intraday plan against              -0.021 x3 w33%    -0.0R/yr
+
+== Deriv XAUUSD
+  swing    all                     -0.007 x118 w34%    -0.8R/yr
+  swing    limit orders             -0.123 x31 w23%    -3.8R/yr
+  swing    market entries           +0.035 x87 w38%    +3.0R/yr
+  swing    plan agrees               -0.137 x9 w33%    -1.2R/yr
+  swing    plan none               +0.004 x109 w34%    +0.5R/yr
+  swing    plan against                           –           –
+  intraday all                     -0.108 x709 w28%   -76.8R/yr
+  intraday limit orders            -0.169 x151 w17%   -25.5R/yr
+  intraday market entries          -0.092 x558 w32%   -51.3R/yr
+  intraday plan agrees              -0.028 x80 w33%    -2.2R/yr
+  intraday plan none               -0.118 x629 w28%   -74.5R/yr
+  intraday plan against                           –           –
+
+== Deriv US500
+  swing    all                      +0.112 x88 w35%    +9.9R/yr
+  swing    limit orders             +0.144 x19 w32%    +2.7R/yr
+  swing    market entries           +0.103 x69 w36%    +7.1R/yr
+  swing    plan agrees               +0.126 x4 w50%    +0.5R/yr
+  swing    plan none                +0.111 x84 w35%    +9.4R/yr
+  swing    plan against                           –           –
+  intraday all                     -0.028 x407 w32%   -11.3R/yr
+  intraday limit orders             -0.067 x91 w25%    -6.1R/yr
+  intraday market entries          -0.016 x316 w34%    -5.2R/yr
+  intraday plan agrees              +0.372 x81 w46%   +30.2R/yr
+  intraday plan none               -0.119 x319 w29%   -38.1R/yr
+  intraday plan against              -0.482 x7 w14%    -3.4R/yr
+
+== Deriv NAS100
+  swing    all                      +0.234 x97 w38%   +22.7R/yr
+  swing    limit orders             +0.540 x30 w40%   +16.2R/yr
+  swing    market entries           +0.097 x67 w37%    +6.5R/yr
+  swing    plan agrees                -1.017 x1 w0%    -1.0R/yr
+  swing    plan none                +0.247 x96 w39%   +23.8R/yr
+  swing    plan against                           –           –
+  intraday all                     -0.002 x444 w30%    -1.1R/yr
+  intraday limit orders            -0.093 x105 w23%    -9.8R/yr
+  intraday market entries          +0.026 x339 w32%    +8.7R/yr
+  intraday plan agrees              -0.122 x70 w27%    -8.5R/yr
+  intraday plan none               +0.023 x373 w31%    +8.5R/yr
+  intraday plan against               -1.004 x1 w0%    -1.0R/yr

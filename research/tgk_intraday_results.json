@@ -1,0 +1,114 @@
+{
+ "Gold 2004-14": {
+  "swing": {
+   "all": "-0.062 x1408 w31%",
+   "perYear": "-8.3R/yr",
+   "agrees": "-0.131 x115 w30%",
+   "none": "-0.056 x1293 w31%",
+   "against": "–"
+  },
+  "intraday": {
+   "all": "-0.058 x4133 w33%",
+   "perYear": "-22.7R/yr",
+   "agrees": "+0.012 x468 w35%",
+   "none": "-0.067 x3659 w33%",
+   "against": "-0.210 x6 w33%"
+  }
+ },
+ "Gold 2015-25": {
+  "swing": {
+   "all": "-0.052 x1697 w32%",
+   "perYear": "-7.8R/yr",
+   "agrees": "+0.007 x166 w37%",
+   "none": "-0.058 x1531 w31%",
+   "against": "–"
+  },
+  "intraday": {
+   "all": "-0.062 x6063 w34%",
+   "perYear": "-33.2R/yr",
+   "agrees": "+0.026 x660 w36%",
+   "none": "-0.072 x5391 w33%",
+   "against": "-0.310 x12 w42%"
+  }
+ },
+ "US500 2021-26": {
+  "swing": {
+   "all": "+0.020 x788 w34%",
+   "perYear": "+3.2R/yr",
+   "agrees": "-0.005 x77 w38%",
+   "none": "+0.023 x711 w33%",
+   "against": "–"
+  },
+  "intraday": {
+   "all": "-0.068 x3015 w32%",
+   "perYear": "-40.8R/yr",
+   "agrees": "-0.081 x466 w33%",
+   "none": "-0.065 x2547 w31%",
+   "against": "-0.464 x2 w50%"
+  }
+ },
+ "NAS100 2021-26": {
+  "swing": {
+   "all": "-0.049 x761 w30%",
+   "perYear": "-7.5R/yr",
+   "agrees": "+0.249 x85 w42%",
+   "none": "-0.085 x675 w29%",
+   "against": "-1.104 x1 w0%"
+  },
+  "intraday": {
+   "all": "-0.098 x3587 w31%",
+   "perYear": "-70.4R/yr",
+   "agrees": "-0.017 x546 w35%",
+   "none": "-0.113 x3038 w30%",
+   "against": "-0.021 x3 w33%"
+  }
+ },
+ "Deriv XAUUSD": {
+  "swing": {
+   "all": "-0.007 x118 w34%",
+   "perYear": "-0.8R/yr",
+   "agrees": "-0.137 x9 w33%",
+   "none": "+0.004 x109 w34%",
+   "against": "–"
+  },
+  "intraday": {
+   "all": "-0.108 x709 w28%",
+   "perYear": "-76.8R/yr",
+   "agrees": "-0.028 x80 w33%",
+   "none": "-0.118 x629 w28%",
+   "against": "–"
+  }
+ },
+ "Deriv US500": {
+  "swing": {
+   "all": "+0.112 x88 w35%",
+   "perYear": "+9.9R/yr",
+   "agrees": "+0.126 x4 w50%",
+   "none": "+0.111 x84 w35%",
+   "against": "–"
+  },
+  "intraday": {
+   "all": "-0.028 x407 w32%",
+   "perYear": "-11.3R/yr",
+   "agrees": "+0.372 x81 w46%",
+   "none": "-0.119 x319 w29%",
+   "against": "-0.482 x7 w14%"
+  }
+ },
+ "Deriv NAS100": {
+  "swing": {
+   "all": "+0.234 x97 w38%",
+   "perYear": "+22.7R/yr",
+   "agrees": "-1.017 x1 w0%",
+   "none": "+0.247 x96 w39%",
+   "against": "–"
+  },
+  "intraday": {
+   "all": "-0.002 x444 w30%",
+   "perYear": "-1.1R/yr",
+   "agrees": "-0.122 x70 w27%",
+   "none": "+0.023 x373 w31%",
+   "against": "-1.004 x1 w0%"
+  }
+ }
+}

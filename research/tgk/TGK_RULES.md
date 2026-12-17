@@ -185,9 +185,11 @@ The code needs a number for each of these. Each number used is a **measurement c
 - How many failures make option 2 ("fails multiple times"). Choice: the first failure places the order.
 - The exact moment "the medium counter starts" for the small-counter exit (M5). Choice: when price first reaches a POI that would start one.
 - Which timeframe confirms an "H4 reaction" beyond the given example (a sweep of an H4 pullback on the H4 timeframe, M9.4).
+- **Intraday.** The videos use the Daily / 4H / 1H stack and say "every timeframe has its own pro, counter, pro" [P1 0:10] (D2), but they never show trades on a 15M chart. At the user's request (Dec 2026) the SAME rules, all of them unchanged, also run one timeframe down, in proportion: 4H plays the Daily's role, 1H the 4H's, 15M the 1H's (`bar`/`mid`/`top` in `TGKDEF`; `STACK` in `index.html`). Counts in candles (pivots, order life 120 bars, time limit 240 bars, non-standard size) scale with it, so an intraday order lives 30 hours instead of 5 days. The site's "enter now" window is 2 entry candles (2 hours swing, 30 minutes intraday). Results: `research/tgk_intraday_output.txt`.
 
 ## 10. Support layers (lower priority than TGK)
 
 - Chart patterns (`engine.js patterns`) are shown as ✓/⚠ context only. In testing they did not improve results (`research/patterns_layer_output.txt`).
 - The 24h forecast (`research/forecast.js`) is about 52% right on direction. Use it only as a tie-breaker.
+- The original plan (liquidity sweep then break of structure, Daily and 4H agree) no longer makes signals. On each strategy signal it shows whether it found the same setup in the 24 entry candles before (agrees / against / no setup). For intraday, "agrees" did better in 5 of 7 tests, not all, so it is not a filter (`research/tgk_intraday_output.txt`).
 - The Daily trend swing (`research/trend_swing.js`) is the only rule so far with a small, validated historical edge. It stays as a separate signal type.

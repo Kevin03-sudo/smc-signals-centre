@@ -7,6 +7,7 @@ for each. Word-for-word transcripts are in `research/tgk/transcripts/` and chart
 - TGK rules take precedence. Chart patterns, the 24h forecast and the trend-swing research are only support layers.
 - Facts only: when a rule has no number in the videos, say so. Put measurement choices in `TGKDEF` in `tgk.js`,
   marked as choices, and test how sensitive results are to them.
+- One strategy, two stacks (user, Dec 2026): swing (Daily/4H/1H) and intraday (4H/1H/15M) run the SAME rules, all of them, unchanged; only `bar`/`mid`/`top` differ. Never add rules to one stack only. Both must show limit orders and enter-now signals. The original plan (sweep + BOS) is a check shown on signals, not a signal source.
 - Risk and exits come from the user's plan (README) until TGK Part 4 (Market Approach) is supplied.
 - Never show the word "TGK" anywhere on the web interface (user request): call it "your strategy". Internal code names may keep it.
 - Never commit API tokens. Prices are shown in rand (ZAR). Live site: GitHub Pages from `main`.

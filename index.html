@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05121f">
 <title>SMC Signals Centre</title>
 <script src="engine.js?v=13"></script>
-<script src="tgk.js?v=4"></script>
+<script src="tgk.js?v=5"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -203,6 +203,7 @@ footer.foot .row{gap:16px 32px}
 details.more>summary{font-size:13px;color:var(--ink2)}
 details.more .morein{display:grid;gap:12px;margin-top:12px}
 details.more .morein p{margin:0}
+.hzsep{border-top:1px solid var(--line);margin:24px 0}
 .mini{width:100%;height:190px;display:block;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
 details{border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:500;font-size:14px;min-height:32px;display:flex;align-items:center;gap:8px;color:var(--ink2);list-style:none;transition:color 160ms var(--ease)}
@@ -426,7 +427,6 @@ svg.big{display:block}
       </fieldset>
       <fieldset><legend>Signals</legend>
         <div class="f" style="grid-template-columns:minmax(0,1fr)">
-          <div><label for="st-style">Which signals<span class="hint">Your strategy is the main one. The older versions are kept for comparison.</span></label><select id="st-style"><option value="tgk">Your strategy: Daily direction, 4H pro/counter, POI entries</option><option value="plan">Older plan: sweep + BOS, Daily and 4H agree</option><option value="all">Intraday + swing: 4H direction (1H and 15M entries) and Daily direction (1H entries)</option></select></div>
           <div><label for="st-swing">Daily trend swing<span class="hint">The only version that made money on every long test, including years and markets it was not tuned on. Small edge: about +1 to +2R a year per market. A market order each weekday morning when Daily and 4H agree.</span></label><select id="st-swing"><option value="1">On (recommended)</option><option value="0">Off</option></select></div>
           <div><label for="st-adv">Advance orders<span class="hint">Limit orders you can set as soon as structure breaks, before a sweep. Filled more often in testing but were not reliably profitable.</span></label><select id="st-adv"><option value="0">Off</option><option value="1">Show them too</option></select></div>
           <div><label for="st-pat">Chart patterns<span class="hint">Patterns are shown as support. Filtering by them did not improve results in 21 years of tests.</span></label><select id="st-pat"><option value="tag">Show them on each signal</option><option value="confirm">Only show signals a pattern agrees with</option><option value="veto">Hide signals a pattern disagrees with</option></select></div>
@@ -460,8 +460,9 @@ svg.big{display:block}
 <dialog id="helpDlg" aria-labelledby="helpTitle">
   <div class="dh"><h3 id="helpTitle">How the signals work</h3><button type="button" class="ghost icon" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
   <div class="db about">
-    <div><h4>Your strategy (the default)</h4>
+    <div><h4>Your strategy: swing and intraday</h4>
     <p>The signals follow your strategy videos (Parts 1 to 3.3), in their order. Every rule is written down with the video and minute it comes from.</p>
+    <p>The strategy runs twice, with every rule the same. <b>Swing:</b> Daily direction, 4H counters, 1H entries, as in the videos. <b>Intraday:</b> 4H direction, 1H counters, 15M entries: the same rules one timeframe down, in proportion, because every timeframe has its own pro, counter, pro. Each signal says which one it is and names its own timeframes. The list below uses the swing names; for intraday read each one a step down (Daily → 4H, 4H → 1H, 1H → 15M).</p>
     <ol>
       <li><b>Direction:</b> the Daily trend decides buys or sells. The 4H is either with it (pro-trend) or in its counter.</li>
       <li><b>Price first:</b> before any point of interest, the scanner finds where buyers (or sellers) last found value. Points of interest before that price are void.</li>
@@ -477,8 +478,8 @@ svg.big{display:block}
     <div><h4>Price action page</h4>
     <p>Shows what the scanner sees on each market, from the same structure and zones the signals use: the Daily and 4H trend with their last swing high and low (a close past one changes the trend), where price sits in the 4H range, the strategy's current step, today's move against a normal day, whether yesterday's high and low were swept or broken, recent chart patterns, and the untouched zones near price. The chart draws buy zones in green, sell zones in red, and the key levels on the right.</p>
     <p><b>The line under each signal's levels</b> shows the stop on the left, the take profit on the right, the entry as a teal tick, and where price is now (in R: one R is the distance from entry to stop).</p></div>
-    <div><h4>The older plan scanner (Settings → Which signals)</h4>
-    <p>Every minute it reads live prices for gold, US 500 and NASDAQ 100 and applies your plan:</p>
+    <div><h4>Your original plan: a check on each signal</h4>
+    <p>It no longer makes signals of its own, so nothing clashes. On each signal it shows whether your original plan found the same setup in the 24 candles before it (<b>agrees</b>), the other way (<b>against</b>), or nothing (<b>no setup</b>). Its rules:</p>
     <ol>
       <li><b>Direction:</b> the Daily and 4-hour charts must both be making higher highs and higher lows (buys only), or both lower highs and lower lows (sells only). If they disagree there is no signal.</li>
       <li><b>Trap:</b> price runs past a recent high or low (a liquidity sweep or inducement) and closes back inside.</li>
@@ -499,21 +500,20 @@ svg.big{display:block}
     <li><b>Limit order</b>: set it at your broker and it fills by itself if price comes back.</li>
     <li><b>Nothing</b>: the card says what it is waiting for.</li></ul>
     <p class="small">If a market has more than one setup, the others are tucked under "more setups" so they can't clash. If two point opposite ways, the card says stand aside. </p>
-    <p><b>When does a signal expire if I don't take it?</b> At the first of these: (1) price moves <b>0.3R past the entry</b> in the trade's direction (for example, with a 10-point stop, 3 points past the entry); (2) <b>2 hours</b> after price first reached the entry; (3) the stop loss or take profit is hit. Every live signal shows its exact expiry price and time. After that the signal disappears and the card says why. Don't chase it: wait for the next one. A limit order that has not filled is cancelled at its "Valid until" time.</p></div>
+    <p><b>When does a signal expire if I don't take it?</b> At the first of these: (1) price moves <b>0.3R past the entry</b> in the trade's direction (for example, with a 10-point stop, 3 points past the entry); (2) <b>2 entry candles</b> after price first reached the entry (2 hours for swing, 30 minutes for intraday); (3) the stop loss or take profit is hit. Every live signal shows its exact expiry price and time. After that the signal disappears and the card says why. Don't chase it: wait for the next one. A limit order that has not filled is cancelled at its "Valid until" time.</p></div>
     <div><h4>Daily trend swing (on by default)</h4>
     <p>Every weekday morning each market is checked (09:00 South Africa time for gold, 10:00 for US 500 and NASDAQ 100). If the Daily and 4H structure agree and price is on the trend side of the daily 20 EMA, it is an <b>Enter now</b> market signal in that direction. Stop: 1.5 × the daily ATR. Target: 4.5 × the daily ATR (3R). If neither is hit in 10 trading days, close it. One at a time per market.</p>
     <p>It is the only version of your rules that made money on every long test, including the years and markets it was not tuned on: gold 2004–2014 and 2015–2025, US 500 and NASDAQ 100 2021–2026. That held whether entries were at 09:00, 10:00 or 15:00 SA time. The edge is <b>small</b>: about +0.03R to +0.05R per trade, or roughly +1R to +2R a year per market, with drawdowns of 10R to 12R. On the last year of Deriv prices it was positive on gold and NASDAQ and negative on US 500. Its stop is wide, so on a small account even 0.01 lots on gold can be more than 1% risk; the card tells you when that happens.</p></div>
-    <div><h4>Other signal types (Settings → Which signals)</h4>
-    <ul><li><b>Intraday:</b> the 4-hour trend alone decides buys or sells; entries on the 1-hour and 15-minute charts.</li>
-    <li><b>Swing:</b> the Daily trend alone decides; entries on the 1-hour chart.</li>
-    <li><b>Advance orders:</b> as soon as price breaks structure in the trend direction, a limit order is placed at the edge of the order block the move started from, so you can set it and walk away. No order can be "95% sure" to fill: in testing about 4 in 10 of these got filled, and the rest expired or ran away.</li></ul>
-    <p class="small">All types use the same stop-loss and 2R+ take-profit rules, and every signal shows entry, stop loss and take profit.</p></div>
+    <div><h4>Advance orders (Settings, off by default)</h4>
+    <ul><li><b>Advance orders:</b> as soon as price breaks structure in the trend direction, a limit order is placed at the edge of the order block the move started from, so you can set it and walk away. No order can be "95% sure" to fill: in testing about 4 in 10 of these got filled, and the rest expired or ran away.</li></ul>
+    </div>
     <div><h4>Chart patterns and reversal warnings</h4>
     <p>The scanner looks for the classic chart patterns on the 1-hour and 4-hour charts: symmetrical, ascending and descending triangles; rising and falling wedges; rectangles; bull and bear flags and pennants; head and shoulders (and inverse); cup and handle (and inverse); double and triple tops and bottoms. It also finds RSI divergence and changes of character. A pattern counts only once price <b>closes through its breakout line</b>. Each signal lists recent patterns that agree with it and ones pointing the other way.</p>
     <p><b>What testing showed:</b> on 21 years of gold and 5 years of US 500 and NASDAQ 100, trades with an agreeing pattern did not do better than trades without one, and skipping trades with a pattern against them did not help either (results flip from market to market). So patterns are shown as support for your own judgement; they never create, block or change a signal. Details: research/patterns_layer_output.txt.</p></div>
     <div><h4>How well has it done? (honest answer)</h4>
     <div id="btTable"></div>
-    <p>None of the versions has shown a <b>reliable profit</b> across gold, US 500 and NASDAQ 100. Your original plan on the 1-hour chart lost the least; gold 2020–2025 was its only clearly positive test. Loosening the rules (intraday, swing) gave more trades and bigger losses, and the chart-pattern filters did not fix it.</p>
+    <p><b>Swing and intraday (Dec 2026):</b> the same rules on both stacks. Intraday gives about 4 times as many trades. Per trade it did about the same as swing on gold (−0.06R) and worse on US 500 and NASDAQ 100 (−0.07R to −0.10R), because the spread eats more of a small stop. Intraday signals where your original plan agreed did better in 5 of the 7 tests, not all, so it is shown on each signal as a check, not used as a filter. Neither is a proven profit yet: demo first.</p>
+    <p>None of the older versions has shown a <b>reliable profit</b> across gold, US 500 and NASDAQ 100. Your original plan on the 1-hour chart lost the least; gold 2020–2025 was its only clearly positive test. Loosening the rules (intraday, swing) gave more trades and bigger losses, and the chart-pattern filters did not fix it.</p>
     <p><b>Deeper test (Dec 2026):</b> every setup the rules found since 2004 was played out on its own: about 24,000 setups. Then each was compared with random orders of the same size placed at random times. The setups did <b>not</b> beat the random orders: before spread both came out close to zero, and after spread both lost. Trying 192 versions of the open choices (which trend filter, sweep type, session, minimum stop, exit) gave no version that made money on the years it was tuned on (gold 2004–2014), so your rules were kept as they are rather than swapped for a lucky fit. Waiting for a confirmation candle at the 50% level, and running the plan on the Daily chart, did not beat random either. A daily-scale search of 120 versions built from your plan's pieces found the <b>Daily trend swing</b> above: positive on every long test.</p>
     <p>Please trade it on a <b>demo account</b> and log every trade here before risking real money. After 20+ logged trades, your own numbers in My trades will tell you more than any backtest.</p></div>
     <div><h4>The 24-hour forecast</h4>
@@ -534,7 +534,7 @@ const SYMS = ['XAUUSD', 'US500', 'NAS100'];
 const NAME = {XAUUSD: 'Gold', US500: 'US 500', NAS100: 'NASDAQ 100'};
 const INST = {XAUUSD: {o: 'XAU_USD', dv: 'frxXAUUSD', tv: 'OANDA:XAUUSD', d: 2}, US500: {o: 'SPX500_USD', dv: 'OTC_SPC', tv: 'OANDA:SPX500USD', d: 1}, NAS100: {o: 'NAS100_USD', dv: 'OTC_NDX', tv: 'OANDA:NAS100USD', d: 1}};
 const KZ = [{n: 'London', a: 8, b: 12}, {n: 'New York', a: 13, b: 17}]; // London clock
-const DEF = {balance: 90000, riskPct: 1, fxMode: 'auto', usdzar: 18.5, style: 'tgk', advance: false, swing: true, alerts: false, patternMode: 'tag', newsMin: 30,
+const DEF = {balance: 90000, riskPct: 1, fxMode: 'auto', usdzar: 18.5, advance: false, swing: true, alerts: false, patternMode: 'tag', newsMin: 30,
   maxTrades: 5, maxLossRow: 3, maxDayPct: 3, maxWeekPct: 5, provider: 'deriv', env: 'practice', token: '',
   specs: {XAUUSD: {pp: 100, min: 0.01, step: 0.01}, US500: {pp: 1, min: 0.01, step: 0.01}, NAS100: {pp: 1, min: 0.01, step: 0.01}}};
 // ---------- storage (this browser only)
@@ -665,15 +665,21 @@ const merge = (old, add) => { const m = new Map((old || []).map(c => [c.t, c]));
 const H1x = {orderValidBars: 8, sweepToBosBars: 12};
 function configs() {
   const s = S(), c = [];
-  if (s.style === 'tgk') c.push({key: 'tgk', tf: 'H1', tgk: true});
-  else if (s.style === 'all') c.push({key: 'i1', tf: 'H1', opt: {biasMode: 'h4', ...H1x}}, {key: 'i15', tf: 'M15', opt: {biasMode: 'h4'}}, {key: 's1', tf: 'H1', opt: {biasMode: 'd1', ...H1x}});
-  else c.push({key: 'p1', tf: 'H1', opt: {biasMode: 'both', ...H1x}});
+  // your strategy, every rule, on two timeframe stacks: swing (Daily / 4H / 1H) and intraday (4H / 1H / 15M)
+  c.push({key: 'tgk', tf: 'H1', tgk: true, hz: 'swing'}, {key: 'tgkI', tf: 'M15', tgk: true, hz: 'intraday'});
   if (s.swing) c.push({key: 'ts', tf: 'H1', swing: true});
   if (s.advance) c.push({key: 'a1', tf: 'H1', adv: true, opt: {biasMode: 'both', model: 'poi', entryMode: 'edge', exitOnOpposingBos: false, ...H1x}});
   return c;
 }
 const tfs = () => [...new Set(configs().map(c => c.tf))];
-const tfName = tf => tf === 'H1' ? '1H' : tf === 'swing' ? 'Daily swing' : tf === 'tgk' ? 'Strategy' : '15M';
+const tfName = tf => tf === 'H1' ? '1H' : tf === 'swing' ? 'Daily swing' : tf === 'tgk' ? 'Swing' : tf === 'tgkI' ? 'Intraday' : '15M';
+// the two stacks. Rule names (Daily, 4H/H4, 1H/H1) are ROLES; on the intraday stack each is one timeframe down
+const STACK = {swing: {bar: 36e5, mid: 4 * 36e5, top: 864e5}, intraday: {bar: 9e5, mid: 36e5, top: 4 * 36e5}};
+const HZ = {swing: 'Swing', intraday: 'Intraday'}, HZ_TFS = {swing: 'Daily direction, 4H counters, 1H entries', intraday: '4H direction, 1H counters, 15M entries'};
+const ROLE_I = {Daily: '4H', '4H': '1H', H4: '1H', '1H': '15M', H1: '15M'};
+const roleText = (t, hz) => hz === 'intraday' ? String(t).replace(/\b(Daily|4H|H4|1H|H1)\b/g, w => ROLE_I[w]) : t;
+const winOf = key => 2 * (key === 'tgkI' ? STACK.intraday.bar : STACK.swing.bar); // the entry window: 2 entry candles
+const winTxt = key => key === 'tgkI' ? '30-minute' : '2-hour';
 function onTick(dv, q) {
   const sym = SYMS.find(k => INST[k].dv === dv); if (!sym || !isFinite(q)) return;
   const m = market[sym] ||= {res: {}}; const prev = m.live ?? m.price; m.live = q;
@@ -696,7 +702,7 @@ async function scan() {
     for (const sym of SYMS) {
       const m = market[sym] ||= {res: {}};
       const need = ['H1', ...tfs().filter(x => x !== 'H1')];
-      for (const g of need) { const fresh = !m[g] || !m[g].length; m[g] = merge(m[g], await candles(sym, g, fresh ? (g === 'H1' ? 2600 : 1300) : 12)); }
+      for (const g of need) { const fresh = !m[g] || !m[g].length; m[g] = merge(m[g], await candles(sym, g, fresh ? (g === 'H1' || g === 'M15' ? 2600 : 1300) : 12)); }
       m.price = m[need.at(-1)].at(-1)?.c;
       for (const g of need) { const last = m[g].at(-1); m['form' + g] = last && !last.done ? {...last} : null; }
       const h1 = m.H1.filter(c => c.done);
@@ -705,7 +711,10 @@ async function scan() {
       for (const cf of configs()) {
         const entry = m[cf.tf].filter(c => c.done);
         if (cf.swing) { m.res[cf.key] = swingResult(m, entry); continue; }
-        if (cf.tgk) { const r = m.ta || TGK.tgk(h1, {spread: TGK_SPREAD[sym] || 0}); m.res[cf.key] = {signals: r.signals.filter(x => x.status !== 'expired' || x.bosT > Date.now() - 7 * 864e5), ctx: r.ctx, entry: h1, tf: 'H1', tgk: true}; continue; }
+        if (cf.tgk) { const sw = cf.hz === 'swing', r = sw && m.ta ? m.ta : TGK.tgk(entry, {spread: TGK_SPREAD[sym] || 0, ...STACK[cf.hz]});
+          // the original plan (sweep + break of structure) on the same entry chart, as a check on each signal
+          let plan = []; try { plan = SMC.run(entry, {maxTradesDay: 99, maxConsecLossesDay: 99, maxDailyLossR: 99, maxWeeklyLossR: 99, sessionFn: sessFn, patternMode: 'off', biasMode: sw ? 'both' : 'h4', ...H1x}, h1).signals; } catch (e) {}
+          m.res[cf.key] = {signals: r.signals.filter(x => x.status !== 'expired' || x.bosT > Date.now() - 7 * 864e5), ctx: r.ctx, entry, tf: cf.tf, tgk: true, hz: cf.hz, plan}; continue; }
         m.res[cf.key] = SMC.run(entry, {maxTradesDay: 99, maxConsecLossesDay: 99, maxDailyLossR: 99, maxWeeklyLossR: 99, sessionFn: sessFn, patternMode: s.patternMode, newsFn: newsBlock, ...cf.opt}, h1);
         Object.assign(m.res[cf.key], {entry, tf: cf.tf, adv: !!cf.adv});
       }
@@ -726,16 +735,16 @@ function activeOf(sym, key) { const r = market[sym]?.res?.[key]; const s = r?.si
 // all live orders for a market, without duplicates (two scanners can find the same setup)
 function activeAll(sym) {
   const out = [];
-  for (const cf of configs()) { const s = activeOf(sym, cf.key); if (!s) continue; if (out.some(o => o.s.dir === s.dir && Math.abs(o.s.entry - s.entry) < 1e-9)) continue; out.push({key: cf.key, tf: cf.tf, adv: !!cf.adv, swing: !!cf.swing, tgk: !!cf.tgk, s}); }
+  for (const cf of configs()) { const s = activeOf(sym, cf.key); if (!s) continue; if (out.some(o => o.s.dir === s.dir && Math.abs(o.s.entry - s.entry) < 1e-9)) continue; out.push({key: cf.key, tf: cf.tf, adv: !!cf.adv, swing: !!cf.swing, tgk: !!cf.tgk, hz: cf.hz, s}); }
   return out.sort((a, b) => b.s.bosT - a.s.bosT);
 }
 const sigId = (sym, key, s) => `${sym}|${key}|${s.bosT}`;
 // ---------- one thing per market: LIVE (enter now) > ORDER (limit, waiting) > nothing
 // A signal you did not take EXPIRES, for good, at the first of:
 //   1) price moves LIVE_R (0.3R) past the entry in the trade's direction (checked on every tick and on the candles)
-//   2) ENTRY_WINDOW (2 hours) after price first reached the entry
+//   2) 2 entry candles after price first reached the entry (2 hours swing, 30 minutes intraday)
 //   3) the stop loss or take profit is hit
-const touched = new Map(), expired = new Map(), LIVE_R = 0.3, ENTRY_WINDOW = 2 * 36e5;
+const touched = new Map(), expired = new Map(), LIVE_R = 0.3;
 const hhmm = t => new Date(t).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
 const runLevel = s => s.entry + s.dir * LIVE_R * Math.abs(s.entry - s.sl);
 const entryT = (sym, key, s) => s.swing || s.market ? s.bosT : s.status === 'filled' ? s.fillT : touched.get(sigId(sym, key, s));
@@ -756,12 +765,12 @@ function stateOf(sym, key, s) {
   if (s.status === 'pending' && (d > 0 ? px <= s.entry : px >= s.entry) && !touched.has(id)) touched.set(id, Date.now());
   if (s.status === 'pending' && !touched.has(id)) return 'order';
   const t0 = entryT(sym, key, s);
-  if (Date.now() > t0 + ENTRY_WINDOW) return kill(`the 2-hour entry window ended (${tDate(t0 + ENTRY_WINDOW)})`);
+  if (Date.now() > t0 + winOf(key)) return kill(`the ${winTxt(key)} entry window ended (${tDate(t0 + winOf(key))})`);
   if (d * (px - runLevel(s)) >= 0) return kill(`price moved ${LIVE_R}R past the entry (to ${pf(sym, runLevel(s))})`);
   const ht = ranPast(sym, s, t0); if (ht) return kill(`price moved ${LIVE_R}R past the entry (to ${pf(sym, runLevel(s))}) (${tDate(ht)})`);
   return 'live';
 }
-const expiryLine = (sym, key, s) => { const t0 = entryT(sym, key, s); return `Don't enter if price passes ${pf(sym, runLevel(s))}${t0 ? ` or after ${hhmm(t0 + ENTRY_WINDOW)}` : ''}.`; };
+const expiryLine = (sym, key, s) => { const t0 = entryT(sym, key, s); return `Don't enter if price passes ${pf(sym, runLevel(s))}${t0 ? ` or after ${hhmm(t0 + winOf(key))}` : ''}.`; };
 function marketView(sym) {
   const rank = {live: 0, order: 1};
   const all = activeAll(sym).map(o => ({...o, st: stateOf(sym, o.key, o.s)})).filter(o => o.st === 'live' || o.st === 'order');
@@ -821,12 +830,12 @@ function limitsNow() {
 
 // ---------- alerts
 function notifyNew() {
-  for (const sym of SYMS) for (const {key, tf} of activeAll(sym)) {
+  for (const sym of SYMS) for (const {key, tf, hz} of activeAll(sym)) {
     const s = activeOf(sym, key); if (!s || s.status !== 'pending') continue;
     const id = sigId(sym, key, s); if (seen.has(id)) continue;
     seen.add(id); store.seen = [...seen].slice(-300); save();
     if (firstScan) continue; // don't alert for what was already there when the page opened
-    const title = `${s.dir > 0 ? 'Buy' : 'Sell'} ${NAME[sym]} (${tfName(tf)})`, body = `Entry ${pf(sym, s.entry)} · SL ${pf(sym, s.sl)} · TP ${pf(sym, s.tp)}`;
+    const title = `${s.dir > 0 ? 'Buy' : 'Sell'} ${NAME[sym]} (${hz ? HZ[hz] : tfName(tf)})`, body = `Entry ${pf(sym, s.entry)} · SL ${pf(sym, s.sl)} · TP ${pf(sym, s.tp)}`;
     toast('New signal: ' + title);
     if (S().alerts) { try { if (window.Notification && Notification.permission === 'granted') new Notification(title, {body, tag: id}); } catch (e) {} beep(); }
     document.title = title;
@@ -956,10 +965,10 @@ function swingLine(sym) {
   return `Tested on ${NAME[sym]} since ${sym === 'XAUUSD' ? '2004' : '2021'}: ${n} trades, ${Math.round(w / n * 100)}% won, ${R >= 0 ? '+' : ''}${R.toFixed(1)}R in total (about ${(R / n).toFixed(2)}R per trade after spread)${d ? `; last year on Deriv: ${d.n} trades, ${d.R >= 0 ? '+' : ''}${d.R.toFixed(1)}R` : ''}. Small edge, long losing runs are normal.`;
 }
 function trackLine(adv, sym, tf) {
-  const sk = S().style === 'all' ? null : 'plan';
+  const sk = 'plan';
   if (!adv && sigStats && sk) { const v = sigStats[`${sym}|${tfName(tf)}|${sk}`]; if (v) return `What history says about setups like this on ${NAME[sym]} ${tfName(tf)} (${v.setups} of them since ${sym === 'XAUUSD' ? '2004' : '2021'}): about ${Math.round(v.fill * 10)} in 10 got filled, and ${Math.round(v.tp * 100)}% of filled ones reached the take profit (more were stopped out or closed at entry after the half-profit). Average result ${v.avgR > 0 ? '+' : ''}${v.avgR.toFixed(2)}R per filled trade after spread.`; }
   if (!track) return '';
-  const k = adv ? 'Advance orders (Daily+4H, BOS, OB edge)' : S().style === 'all' ? ['Intraday (4H direction, sweep)', 'Swing (Daily direction, sweep)'] : ['Original plan (Daily+4H, sweep)'];
+  const k = adv ? 'Advance orders (Daily+4H, BOS, OB edge)' : ['Original plan (Daily+4H, sweep)'];
   const a = {n: 0, r: 0, o: 0, f: 0, w: 0};
   for (const v of Object.values(track)) for (const key of [].concat(k)) { const s = v[key]; if (!s || !s.orders) continue; a.n += s.n || 0; a.r += s.netR || 0; a.o += s.orders; a.f += s.fill * s.orders; a.w += (s.winRate || 0) * (s.n || 0); }
   if (!a.o) return '';
@@ -995,8 +1004,18 @@ function tgkExit(sym, s) {
   const far = up ? s.poi.bot : s.poi.top, stop = s.floor != null ? `Stop beyond the previous counter ${up ? 'low' : 'high'}, where this idea is proven wrong.` : 'Stop beyond the structure.';
   return `${stop} ${tp} Close early if a ${tfLbl(s.poi.tf)} candle closes ${up ? 'below' : 'above'} ${pf(sym, far)}: the point of interest is broken.`;
 }
-let tgkStats = null;
-function tgkTrack(sym, kind) {
+// the original plan as a check: did it find a sweep + break of structure the same way in the 24 entry candles before?
+function planLine(sym, o) {
+  const r = market[sym]?.res?.[o.key], s = o.s; if (!r || !r.plan) return '';
+  const ms = STACK[o.hz].bar, near = r.plan.filter(p => p.bosT <= s.bosT && p.bosT > s.bosT - 24 * ms);
+  const v = near.some(p => p.dir === s.dir) ? ['ok', 'agrees'] : near.some(p => p.dir !== s.dir) ? ['warnc', 'against'] : ['', 'no setup'];
+  return `<p class="patl">Original plan (sweep + break of structure): <span class="${v[0]}">${v[1]}</span></p>`;
+}
+let tgkStats = null, hzStats = null;
+function tgkTrack(sym, kind, hz) {
+  if (hz === 'intraday') { const sets = sym === 'XAUUSD' ? ['Gold 2004-14', 'Gold 2015-25', 'Deriv XAUUSD'] : [sym + ' 2021-26', 'Deriv ' + sym];
+    const parts = hzStats ? sets.map(k => hzStats[k]?.intraday ? `${k}: ${hzStats[k].intraday.all}` : '').filter(Boolean) : [];
+    return parts.length ? 'Intraday tested (all signal kinds, average R per trade after spread): ' + parts.join(' · ') + '. No long-run edge proven yet: trade the plan, keep risk at 1%.' : ''; }
   if (!tgkStats) return '';
   const sets = sym === 'XAUUSD' ? ['Gold 2004-14', 'Gold 2015-25', 'Deriv XAUUSD'] : [sym + ' 2021-26', 'Deriv ' + sym];
   const parts = sets.map(k => { const g = tgkStats[k]?.[kind]; return g && g.n && g.avg != null ? `${k}: ${g.n} trades, ${g.avg >= 0 ? '+' : ''}${g.avg.toFixed(2)}R each` : ''; }).filter(Boolean);
@@ -1016,7 +1035,7 @@ function orderBlock(sym, o, bias, taken) {
   const tm = o.swing ? ['Close by', s.validUntil] : s.status === 'pending' ? ['Valid until', s.validUntil] : ['Filled', s.fillT];
   const todo = o.st === 'live' ? `<b class="warnc">${esc(expiryLine(sym, o.key, s))}</b>` : `Set a limit order at ${pf(sym, s.entry)}. It fills by itself if price comes back.`;
   return `<div class="sig">
-    <div class="row between"><div class="state ${s.dir > 0 ? 'buy' : 'sell'}">${s.dir > 0 ? 'Buy' : 'Sell'} <span class="kind">${o.st === 'live' ? '<span class="nowtag">Enter now</span>' : 'limit order'}</span></div><span class="chip">${o.swing ? 'Daily trend swing' : o.tgk ? TGK_KIND[s.kind].replace(/^./, c => c.toUpperCase()) : tfName(o.tf) + (o.adv ? ' · advance order' : '')}</span></div>
+    <div class="row between"><div class="state ${s.dir > 0 ? 'buy' : 'sell'}">${s.dir > 0 ? 'Buy' : 'Sell'} <span class="kind">${o.st === 'live' ? '<span class="nowtag">Enter now</span>' : 'limit order'}</span></div><span class="chip">${o.swing ? 'Daily trend swing' : o.tgk ? `${HZ[o.hz]} · ${roleText(TGK_KIND[s.kind], o.hz)}` : tfName(o.tf) + (o.adv ? ' · advance order' : '')}</span></div>
     <div class="levels">
       <div class="e"><span>Entry</span><b>${pf(sym, s.entry)}</b><small>${o.st === 'live' ? 'at market' : 'limit order'}</small></div>
       <div class="s"><span>Stop loss</span><b>${pf(sym, s.sl)}</b><small>${lots ? '−' + rand(moneyAt(sym, lots, risk)) : ''}</small></div>
@@ -1026,13 +1045,13 @@ function orderBlock(sym, o, bias, taken) {
     <div class="facts"><div><span>Lot size</span><b>${lots ? lots.toFixed(2) : 'Too small'}</b></div><div><span>Reward : risk</span><b>${fx(s.rr, 1)} : 1</b></div><div><span>${tm[0]}</span><b>${esc(tShort(tm[1]))}</b></div></div>
     ${lots ? '' : `<p class="warnc why">${esc(minLotNote(sym, s.entry, s.sl))}</p>`}
     <p class="why">${todo}</p>
-    ${o.tgk ? `<p class="small" style="margin:0">${esc(tgkLine(sym, s))} ${esc(tgkExit(sym, s))}</p>` : ''}
+    ${o.tgk ? `<p class="small" style="margin:0">${esc(roleText(tgkLine(sym, s) + ' ' + tgkExit(sym, s), o.hz))}</p>${planLine(sym, o)}` : ''}
     ${patLine(sym, s)}
     ${forecastLine(sym, s)}
     <div class="row">${taken.has(id) ? `<span class="chip">${ICON.check}Logged in My trades</span>` : `<button type="button" class="green" data-take="${sym}|${o.key}">I took this trade</button>`}<button type="button" class="ghost sm" data-copy="${sym}|${o.key}">Copy levels</button></div>
     <details class="more"><summary>More about this signal</summary><div class="morein">
-      <p class="small">${o.swing ? 'Rule: Daily and 4H trends agree and price is on the trend side of the daily 20 EMA. Stop 1.5 × daily ATR, target 4.5 × daily ATR (3R). Close it if neither is hit by the time above. ' : ''}${o.st === 'live' ? `The signal expires once price runs ${LIVE_R}R past the entry or 2 hours after price reached it.` : `Once it fills, it expires for anyone who has not entered after 2 hours or ${LIVE_R}R past the entry.`}</p>
-      <p class="small">${esc(o.swing ? swingLine(sym) : o.tgk ? tgkTrack(sym, s.kind) : trackLine(o.adv, sym, o.tf))}</p>
+      <p class="small">${o.swing ? 'Rule: Daily and 4H trends agree and price is on the trend side of the daily 20 EMA. Stop 1.5 × daily ATR, target 4.5 × daily ATR (3R). Close it if neither is hit by the time above. ' : ''}${o.tgk ? `${HZ[o.hz]}: ${HZ_TFS[o.hz]}. ` : ''}${o.st === 'live' ? `The signal expires once price runs ${LIVE_R}R past the entry or ${o.key === 'tgkI' ? '30 minutes' : '2 hours'} after price reached it.` : `Once it fills, it expires for anyone who has not entered after ${o.key === 'tgkI' ? '30 minutes' : '2 hours'} or ${LIVE_R}R past the entry.`}</p>
+      <p class="small">${esc(o.swing ? swingLine(sym) : o.tgk ? tgkTrack(sym, s.kind, o.hz) : trackLine(o.adv, sym, o.tf))}</p>
       <p class="small">Chart patterns are support, not a reason to trade: across 21 years of gold and 5 of the indices, trades with an agreeing pattern did no better than the others.</p>
       ${forecastBox(sym, s)}
     </div></details>
@@ -1162,7 +1181,7 @@ const PAGE_HERO = {analysis: ['Price action', 'What the scanner sees on each mar
 function renderSignals() {
   renderLimitBanner(); liveAlerts();
   $('#alertsBtn').innerHTML = S().alerts ? ICON.bell + 'Alerts on' : 'Turn on alerts';
-  $('#tfNote').textContent = S().style === 'all' ? 'Showing intraday and swing signals.' : '';
+  $('#tfNote').textContent = '';
   const cards = [], taken = new Set(store.trades.map(t => t.signal).filter(Boolean));
   for (const sym of SYMS) {
     const m = market[sym];
@@ -1172,11 +1191,14 @@ function renderSignals() {
     let body;
     if (act.length) {
       body = orderBlock(sym, view.main, c.bias, taken);
-      if (view.clash) body = `<div class="banner warn" style="margin:0">Two setups on this market point in opposite directions (the 4-hour and daily trends disagree). Stand aside: skip both.</div>` + body;
-      if (view.rest.length) body += `<details class="pat"><summary>${view.rest.length} more setup${view.rest.length > 1 ? 's' : ''} on this market (hidden so they don't clash)</summary>${view.rest.map(o => `<p class="small" style="margin-top:8px">${o.s.dir > 0 ? 'Buy' : 'Sell'} ${{order: 'limit order', live: 'live'}[o.st]} · ${tfName(o.tf)} · entry ${pf(sym, o.s.entry)}, SL ${pf(sym, o.s.sl)}, TP ${pf(sym, o.s.tp)}</p>`).join('')}</details>`;
+      // swing and intraday each get their own full block when they point the same way
+      const other = !view.clash && view.main.hz ? view.rest.find(o => o.hz && o.hz !== view.main.hz) : null;
+      if (other) { body += `<div class="hzsep"></div>` + orderBlock(sym, other, c.bias, taken); view.rest = view.rest.filter(o => o !== other); }
+      if (view.clash) body = `<div class="banner warn" style="margin:0">Two setups on this market point in opposite directions (swing and intraday disagree). Stand aside: skip both.</div>` + body;
+      if (view.rest.length) body += `<details class="pat"><summary>${view.rest.length} more setup${view.rest.length > 1 ? 's' : ''} on this market (hidden so they don't clash)</summary>${view.rest.map(o => `<p class="small" style="margin-top:8px">${o.s.dir > 0 ? 'Buy' : 'Sell'} ${{order: 'limit order', live: 'live'}[o.st]} · ${o.hz ? HZ[o.hz] : tfName(o.tf)} · entry ${pf(sym, o.s.entry)}, SL ${pf(sym, o.s.sl)}, TP ${pf(sym, o.s.tp)}</p>`).join('')}</details>`;
     } else {
       const r = m.res[configs()[0].key], cc = r?.ctx || c;
-      const wait = S().style === 'tgk' ? tgkWait(sym, m.res.tgk?.ctx) : cc.bias === 0 && S().style !== 'all' ? 'Daily and 4-hour trends disagree, so no trades on this market for now.' :
+      const wait = m.res.tgk ? `Swing: ${tgkWait(sym, m.res.tgk.ctx)} Intraday: ${roleText(tgkWait(sym, m.res.tgkI?.ctx), 'intraday')}` : cc.bias === 0 ? 'Daily and 4-hour trends disagree, so no trades on this market for now.' :
         (cc.bias >= 0 && cc.bullSweep ? `Price swept a low at ${tShort(r.entry[cc.bullSweep.i]?.t)}. Waiting for a candle to close above ${pf(sym, cc.bullSweep.bos)} to confirm a buy.` :
          cc.bias <= 0 && cc.bearSweep ? `Price swept a high at ${tShort(r.entry[cc.bearSweep.i]?.t)}. Waiting for a candle to close below ${pf(sym, cc.bearSweep.bos)} to confirm a sell.` :
          c.bias > 0 ? 'Uptrend: waiting for price to dip and sweep a recent low during London or New York hours.' : c.bias < 0 ? 'Downtrend: waiting for price to spike and sweep a recent high during London or New York hours.' : 'Waiting for the trend to become clear.');
@@ -1197,7 +1219,7 @@ function renderSignals() {
   }
   $('#sigCards').innerHTML = cards.join(''); renderAnalysis(); renderHero();
   const hist = [];
-  for (const sym of SYMS) for (const cf of configs()) for (const s of market[sym]?.res?.[cf.key]?.signals || []) if (!hist.some(h => h.sym === sym && h.s.dir === s.dir && Math.abs(h.s.entry - s.entry) < 1e-9)) hist.push({sym, tf: cf.swing ? 'swing' : cf.tgk ? 'tgk' : cf.tf, s});
+  for (const sym of SYMS) for (const cf of configs()) for (const s of market[sym]?.res?.[cf.key]?.signals || []) if (!hist.some(h => h.sym === sym && h.s.dir === s.dir && Math.abs(h.s.entry - s.entry) < 1e-9)) hist.push({sym, tf: cf.swing ? 'swing' : cf.tgk ? cf.key : cf.tf, s});
   hist.sort((a, b) => b.s.bosT - a.s.bosT);
   const lab = s => ({pending: 'Waiting for entry', filled: s.swing ? 'Rule trade still running' : 'Open now', expired: 'Never filled', ranAway: 'Missed (went to TP without filling)', cancelled: 'Skipped (outside session)', closed: s.result === 'TP' ? 'Take profit hit' : s.result === 'SL' ? 'Stop loss hit' : s.result === 'BE' ? 'Half profit, rest at entry' : s.result === 'oppBOS' ? 'Closed early (structure broke)' : s.result === 'time' ? 'Closed at the time limit' : s.result === 'medium counter started' ? 'Closed: medium counter started' : s.result === 'POI liquidated' ? 'Closed: the point of interest was broken' : 'Closed before weekend'}[s.status]);
   $('#sigHist').innerHTML = hist.length ? `<table class="stack"><thead><tr><th>When</th><th>Signal</th><th class="n">Entry</th><th class="n">Stop</th><th class="n">Target</th><th>What happened</th><th class="n">Result</th></tr></thead><tbody>${hist.slice(0, 40).map(({sym, tf, s}) => `<tr><td data-l="When">${esc(tDate(s.bosT))}</td><td data-l="Signal"><b class="${s.dir > 0 ? 'pos' : 'neg'}">${s.dir > 0 ? 'Buy' : 'Sell'}</b> ${NAME[sym]} <span class="small">${tfName(tf)}</span></td><td class="n" data-l="Entry">${pf(sym, s.entry)}</td><td class="n" data-l="Stop">${pf(sym, s.sl)}</td><td class="n" data-l="Target">${pf(sym, s.tp)}</td><td data-l="What happened">${esc(lab(s))}</td><td class="n ${s.r > 0 ? 'pos' : s.r < 0 ? 'neg' : ''}" data-l="Result">${s.status === 'closed' ? (s.r > 0 ? '+' : '') + fx(s.r, 1) + 'R' : ''}</td></tr>`).join('')}</tbody></table><p class="small">R = multiples of your risk. +2R at 1% risk is +2% of your account.</p>` : '<p class="small">No signals in the loaded history yet.</p>';
@@ -1275,7 +1297,7 @@ function openSettings() {
   const s = S();
   $('#st-bal').value = s.balance; $('#st-risk').value = s.riskPct; $('#st-fxmode').value = s.fxMode; $('#st-fx').value = s.fxMode === 'auto' && fxLive ? fxLive.toFixed(2) : s.usdzar;
   $('#st-fx').disabled = s.fxMode === 'auto'; $('#st-fxnote').textContent = fxLive ? `Latest rate: R${fxLive.toFixed(2)} per $1${fxTime ? ', updated ' + ago(fxTime) : ''}` : 'Live rate not loaded: type it in.';
-  $('#st-style').value = s.style; $('#st-adv').value = s.advance ? '1' : '0'; $('#st-swing').value = s.swing ? '1' : '0'; $('#st-pat').value = s.patternMode; $('#st-news').value = String(s.newsMin);
+  $('#st-adv').value = s.advance ? '1' : '0'; $('#st-swing').value = s.swing ? '1' : '0'; $('#st-pat').value = s.patternMode; $('#st-news').value = String(s.newsMin);
   $('#st-maxt').value = s.maxTrades; $('#st-maxl').value = s.maxLossRow; $('#st-maxd').value = s.maxDayPct; $('#st-maxw').value = s.maxWeekPct;
   $('#st-prov').value = s.provider; $('#st-env').value = s.env; $('#st-token').value = '';
   $('#specRows').innerHTML = SYMS.map(k => `<div><label for="sp-${k}">${NAME[k]}: $ per point, 1 lot</label><input id="sp-${k}" inputmode="decimal" value="${esc(s.specs[k].pp)}"></div>`).join('');
@@ -1286,13 +1308,13 @@ $('#st-prov').addEventListener('change', provVis);
 $('#st-fxmode').addEventListener('change', () => { $('#st-fx').disabled = $('#st-fxmode').value === 'auto'; });
 $('#setForm').addEventListener('submit', () => {
   const s = S(), num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : d; };
-  const prov = $('#st-prov').value, tok = $('#st-token').value.trim(), tfOld = s.style + s.advance + s.swing, provOld = s.provider;
+  const prov = $('#st-prov').value, tok = $('#st-token').value.trim(), tfOld = '' + s.advance + s.swing, provOld = s.provider;
   store.set = {...store.set, balance: num('#st-bal', s.balance), riskPct: Math.min(10, num('#st-risk', s.riskPct)), fxMode: $('#st-fxmode').value, usdzar: $('#st-fxmode').value === 'manual' ? num('#st-fx', s.usdzar) : s.usdzar,
-    style: $('#st-style').value, advance: $('#st-adv').value === '1', swing: $('#st-swing').value === '1', patternMode: $('#st-pat').value, newsMin: +$('#st-news').value, maxTrades: num('#st-maxt', s.maxTrades), maxLossRow: num('#st-maxl', s.maxLossRow), maxDayPct: num('#st-maxd', s.maxDayPct), maxWeekPct: num('#st-maxw', s.maxWeekPct),
+    advance: $('#st-adv').value === '1', swing: $('#st-swing').value === '1', patternMode: $('#st-pat').value, newsMin: +$('#st-news').value, maxTrades: num('#st-maxt', s.maxTrades), maxLossRow: num('#st-maxl', s.maxLossRow), maxDayPct: num('#st-maxd', s.maxDayPct), maxWeekPct: num('#st-maxw', s.maxWeekPct),
     provider: prov, env: $('#st-env').value, specs: Object.fromEntries(SYMS.map(k => [k, {...s.specs[k], pp: num('#sp-' + k, s.specs[k].pp)}]))};
   if (tok) store.set.token = tok;
   save(); toast('Settings saved');
-  if (prov !== provOld || store.set.style + store.set.advance + store.set.swing !== tfOld) { try { dws && dws.close(); } catch (e) {} for (const k in market) delete market[k]; firstScan = true; }
+  if (prov !== provOld || '' + store.set.advance + store.set.swing !== tfOld) { try { dws && dws.close(); } catch (e) {} for (const k in market) delete market[k]; firstScan = true; }
   renderAll(); scan();
 });
 $('#backupBtn').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({set: {...store.set, token: undefined}, trades: store.trades}, null, 1)], {type: 'application/json'})); a.download = `signals-centre-backup-${dayK(Date.now())}.json`; a.click(); });
@@ -1308,16 +1330,21 @@ $('#csvBtn').addEventListener('click', () => {
 });
 
 fetch('research/forecast_model.json?v=8').then(r => r.ok ? r.json() : null).then(j => { if (j) { fcModel = j; for (const sym of SYMS) if (market[sym]?.H1) market[sym].fc = forecastNow(market[sym]); renderSignals(); } }).catch(() => {});
+fetch('research/tgk_intraday_results.json?v=1').then(r => r.ok ? r.json() : null).then(j => { if (j) { hzStats = j; renderSignals(); renderBt(); } }).catch(() => {});
+// swing and intraday, same rules: average R per trade after spread, trades, win rate (research/tgk_intraday_output.txt)
+function renderBt() {
+  if (!hzStats) return;
+  const cell = (v, n) => { if (!v || v === '–') return `<td class="n small" data-l="${n}">–</td>`; const [a, x, w] = v.split(' '), r = parseFloat(a); return `<td class="n ${r > 0 ? 'pos' : r < 0 ? 'neg' : ''}" data-l="${n}">${a}R<br><span class="small">${x.slice(1)} trades · ${w.slice(1)} won</span></td>`; };
+  const rows = Object.entries(hzStats).map(([k, v]) => `<tr><td data-l="Test">${esc(k)}</td>${cell(v.swing?.all, 'Swing')}${cell(v.intraday?.all, 'Intraday')}${cell(v.intraday?.agrees, 'Intraday, plan agrees')}</tr>`).join('');
+  $('#btTable').innerHTML = `<div style="overflow-x:auto"><table class="stack"><thead><tr><th>Market, period</th><th class="n">Swing</th><th class="n">Intraday</th><th class="n">Intraday, original plan agrees</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small">Average R per closed trade after spread (R = the risk per trade). Gold 2004-14 is where the open choices were set; the rest are tests it was not tuned on. Deriv = about the last year of Deriv prices.</p>`;
+}
 fetch('research/tgk_results.json?v=3').then(r => r.ok ? r.json() : null).then(j => { if (j) { tgkStats = j; renderSignals(); } }).catch(() => {});
 fetch('research/trend_swing_results.json?v=9').then(r => r.ok ? r.json() : null).then(j => { if (j) { swingStats = j; renderSignals(); } }).catch(() => {});
 fetch('research/signal_stats.json?v=7').then(r => r.ok ? r.json() : null).then(j => { if (j) { sigStats = j; renderSignals(); } }).catch(() => {});
 // ---------- backtest table in "How it works"
 fetch('research/full_backtest_results.json?v=7').then(r => r.ok ? r.json() : null).then(j => {
   if (!j) return; track = j; renderSignals();
-  const cols = [['Original plan (Daily+4H, sweep)', 'Your plan'], ['Intraday (4H direction, sweep)', 'Intraday'], ['Swing (Daily direction, sweep)', 'Swing'], ['Advance orders (Daily+4H, BOS, OB edge)', 'Advance orders']];
-  const cell = s => !s ? '<td class="n small">–</td>' : `<td class="n ${s.netR > 0 ? 'pos' : s.netR < 0 ? 'neg' : ''}">${s.n ? (s.netR > 0 ? '+' : '') + s.netR.toFixed(1) + 'R' : '0'}<br><span class="small">${s.n} trades · ${s.n ? Math.round(s.winRate * 100) : 0}% won</span></td>`;
-  const rows = Object.entries(j).map(([k, v]) => `<tr><td data-l="Test">${esc(k)}<br><span class="small">${esc(v.span)}</span></td>${cols.map(([c, n]) => cell(v[c]).replace('<td', `<td data-l="${n}"`)).join('')}</tr>`).join('');
-  $('#btTable').innerHTML = `<div style="overflow-x:auto"><table class="stack"><thead><tr><th>Market, chart, period</th>${cols.map(c => `<th class="n">${c[1]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="small">R = multiples of the risk per trade. At 1% risk, −10R is about −10% of the account. Spreads are included. The advance-order settings were picked using these same 1-hour tests; on years and charts they were not picked on (gold 2010–2019 and all 15-minute data) they lost money on 7 of 10 tests.</p>`;
+  renderBt();
 }).catch(() => {});
 
 // ---------- events + routing
