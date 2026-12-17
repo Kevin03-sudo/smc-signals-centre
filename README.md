@@ -210,6 +210,27 @@ compares the groups (output: `patterns_layer_output.txt`):
 - `research/`: backtests (`full_backtest.js`, `holdout.js`, `tweak_grid.js`, `pattern_study.js`). Data files are not in the repo; `research/data.js` says where they go.
 - `tradingview/SMC_Signals_Centre.pine`: a TradingView version of the original rules with alerts.
 
+## MetaTrader 5 EA (Dec 2026)
+
+`mt5/` holds an Expert Advisor that runs the same strategy inside MetaTrader 5 and trades it. It covers the swing and intraday stacks and the Daily trend swing, and it acts on each signal the way the site shows it:
+
+- waiting order, enter now, or expired;
+- stand aside when the stacks disagree;
+- 1% lots;
+- your plan's limits.
+
+It sends push alerts to the MT5 phone app. Install guide, settings, tests and results: `mt5/README.md`.
+
+`mt5/SMC_Core.mqh` is checked against `tgk.js` and `trendSwing` signal by signal (`research/mt5_check/compare.js`): identical on 29 data sets. `research/mt5_check/sim.cpp` runs the EA itself on past 15M candles with a simulated broker.
+
+Search for better measurement choices, round 3 (`research/tgk_round3.js`, `tgk_round3_oat.txt`, `tgk_round3_check.txt`):
+
+- 47 single changes, chosen on gold 2004-14, then 8 combinations checked on the 6 other histories;
+- every combination that helped gold 2004-14 made gold 2015-25 worse;
+- the defaults stay.
+
+`tgk.js` fix in the same change: the entry candles carry no `end`, so a POI's start time now uses one entry candle (`o.bar`). Before, it used the gap between the first two candles, which is wrong when the history starts across a weekend. Results on the 7 swing test sets are unchanged (`tgk_test_output.txt`).
+
 ## Volatility indices test (Dec 2026)
 
 Your strategy, every rule unchanged, on three Deriv volatility indices with low margin and low volatility:

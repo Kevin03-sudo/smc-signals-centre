@@ -79,7 +79,7 @@ function sweptAt(c, k, lvl, d) {
 // ---------- POI formations [POI table]. dir +1 = buy POI (at a low), -1 = sell POI (at a high).
 function findPOIs(c, tf, o) {
   const A = E.atr(c), out = [], n = c.length, piv = E.pivots(c, o.poiPiv);
-  const end = i => c[i].end || (c[i].t + (c[1].t - c[0].t));
+  const end = i => c[i].end || (c[i].t + o.bar); // the entry candles carry no end: one entry bar after the open
   const avgW = (i, f) => { let s = 0, k = 0; for (let j = Math.max(0, i - 20); j < i; j++) { s += f(c[j]); k++; } return k ? s / k : 0; };
   const add = (p) => { if (p.top > p.bot && p.i < n) out.push({ tf, ...p }); };
   // shadow block / hidden POI / liquidity grab on 2-bar swings

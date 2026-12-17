@@ -1,0 +1,73 @@
+avg R/trade after spread, trades, R/yr, max drawdown, profit factor. Gold 2004-14 = development set (chosen on); the other 6 were never used for choosing.
+
+== as now (with the candle-end fix): {}
+  Gold 2004-14     -0.062 x1408 -8.3R/yr dd136 pf0.89
+  Gold 2015-25     -0.052 x1697 -7.8R/yr dd166 pf0.91
+  US500 2021-26    +0.020 x788 +3.2R/yr dd35 pf1.03
+  NAS100 2021-26   -0.049 x761 -7.5R/yr dd83 pf0.92
+  Deriv XAUUSD     -0.007 x118 -0.8R/yr dd23 pf0.99
+  Deriv US500      +0.112 x88 +9.9R/yr dd20 pf1.18
+  Deriv NAS100     +0.234 x97 +22.7R/yr dd14 pf1.42
+
+== A swing 4: {"h1Piv":4}
+  Gold 2004-14     -0.012 x1160 -1.3R/yr dd104 pf0.98
+  Gold 2015-25     -0.072 x1384 -8.8R/yr dd158 pf0.88
+  US500 2021-26    -0.008 x672 -1.0R/yr dd47 pf0.99
+  NAS100 2021-26   +0.001 x634 +0.2R/yr dd44 pf1.00
+  Deriv XAUUSD     -0.110 x103 -11.3R/yr dd22 pf0.83
+  Deriv US500      +0.105 x76 +8.0R/yr dd10 pf1.17
+  Deriv NAS100     +0.439 x77 +33.8R/yr dd12 pf1.93
+
+== B A + range 1.5: {"h1Piv":4,"robAtr":1.5}
+  Gold 2004-14     +0.017 x1180 +1.9R/yr dd114 pf1.03
+  Gold 2015-25     -0.090 x1431 -11.5R/yr dd179 pf0.85
+  US500 2021-26    +0.010 x673 +1.4R/yr dd41 pf1.02
+  NAS100 2021-26   -0.005 x646 -0.7R/yr dd49 pf0.99
+  Deriv XAUUSD     -0.162 x112 -18.2R/yr dd23 pf0.75
+  Deriv US500      -0.097 x86 -8.4R/yr dd25 pf0.85
+  Deriv NAS100     +0.433 x82 +35.6R/yr dd12 pf1.94
+
+== C B + orders 48: {"h1Piv":4,"robAtr":1.5,"orderBars":48}
+  Gold 2004-14     +0.048 x1092 +4.9R/yr dd100 pf1.09
+  Gold 2015-25     -0.083 x1310 -9.6R/yr dd168 pf0.86
+  US500 2021-26    +0.013 x651 +1.7R/yr dd40 pf1.02
+  NAS100 2021-26   -0.024 x604 -2.9R/yr dd43 pf0.96
+  Deriv XAUUSD     -0.213 x106 -22.6R/yr dd27 pf0.68
+  Deriv US500      -0.060 x79 -4.7R/yr dd21 pf0.91
+  Deriv NAS100     +0.459 x78 +35.9R/yr dd10 pf2.01
+
+== D C + 12-21 UTC: {"h1Piv":4,"robAtr":1.5,"orderBars":48,"sessions":[[12,21]]}
+  Gold 2004-14     +0.076 x829 +5.9R/yr dd62 pf1.15
+  Gold 2015-25     -0.096 x963 -8.2R/yr dd125 pf0.83
+  US500 2021-26    +0.024 x498 +2.4R/yr dd31 pf1.04
+  NAS100 2021-26   -0.003 x471 -0.2R/yr dd32 pf1.00
+  Deriv XAUUSD     -0.093 x68 -6.3R/yr dd15 pf0.85
+  Deriv US500      -0.038 x71 -2.7R/yr dd17 pf0.94
+  Deriv NAS100     +0.470 x65 +30.6R/yr dd9 pf2.05
+
+== E D + trade life 120: {"h1Piv":4,"robAtr":1.5,"orderBars":48,"sessions":[[12,21]],"maxBars":120}
+  Gold 2004-14     +0.054 x828 +4.3R/yr dd63 pf1.11
+  Gold 2015-25     -0.101 x956 -8.5R/yr dd133 pf0.82
+  US500 2021-26    +0.042 x496 +4.1R/yr dd23 pf1.07
+  NAS100 2021-26   -0.004 x470 -0.4R/yr dd33 pf0.99
+  Deriv XAUUSD     -0.044 x68 -3.0R/yr dd13 pf0.93
+  Deriv US500      -0.073 x71 -5.2R/yr dd17 pf0.88
+  Deriv NAS100     +0.478 x65 +31.1R/yr dd7 pf2.10
+
+== F E + wick 2: {"h1Piv":4,"robAtr":1.5,"orderBars":48,"sessions":[[12,21]],"maxBars":120,"wickRatio":2}
+  Gold 2004-14     +0.061 x827 +4.8R/yr dd59 pf1.12
+  Gold 2015-25     -0.106 x931 -8.8R/yr dd142 pf0.81
+  US500 2021-26    +0.012 x482 +1.2R/yr dd32 pf1.02
+  NAS100 2021-26   -0.026 x460 -2.4R/yr dd41 pf0.96
+  Deriv XAUUSD     -0.020 x68 -1.4R/yr dd13 pf0.97
+  Deriv US500      -0.073 x71 -5.2R/yr dd17 pf0.88
+  Deriv NAS100     +0.522 x62 +32.4R/yr dd7 pf2.19
+
+== G swing 5 + D: {"h1Piv":5,"robAtr":1.5,"orderBars":48,"sessions":[[12,21]]}
+  Gold 2004-14     +0.058 x715 +4.0R/yr dd53 pf1.11
+  Gold 2015-25     -0.072 x883 -5.6R/yr dd97 pf0.87
+  US500 2021-26    +0.002 x371 +0.2R/yr dd27 pf1.00
+  NAS100 2021-26   -0.045 x384 -3.4R/yr dd46 pf0.92
+  Deriv XAUUSD     -0.318 x62 -19.8R/yr dd20 pf0.56
+  Deriv US500      +0.308 x63 +19.4R/yr dd9 pf1.58
+  Deriv NAS100     +0.395 x66 +26.1R/yr dd8 pf1.89

@@ -1,3 +1,4 @@
 node_modules/
 *.jsonl
 research/data/
+research/mt5_check/ea_gen.cpp
