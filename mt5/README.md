@@ -39,7 +39,7 @@ Follow [INSTALL.md](INSTALL.md). In short:
 
 ## On the chart
 
-The chart is set to black, with green candles going up and red candles going down. All the EA's colours are chosen to read on black. To keep your own colours, set "Black chart, green candles..." to false.
+The chart is set to black, with green candles going up and red candles going down. The lines and zones on the chart use bright colours that read on black. The panel is white with dark text, and it grows with Windows display scaling (125%, 150%...), so the box always covers every word. To keep your own colours, set "Black chart, green candles..." to false.
 
 To keep the chart clear, the panel shows one page at a time, and **Hide** folds it away. Its pages hold everything on the site's Analysis page:
 

@@ -41,7 +41,7 @@ static string JStr(const string &s) { string o = "\""; for (char c : s) { if (c 
 // everything on the chart, for draw_chart.py
 static void ChartJson(const char *path) {
   FILE *f = fopen(path, "w"); if (!f) return;
-  fprintf(f, "{\"W\":%d,\"H\":%d,\"n\":%d,\"hi\":%.6f,\"lo\":%.6f,\"bid\":%.6f,\"bars\":[", CH().W, CH().H, CH().nBars, ChartGetDouble(0, CHART_PRICE_MAX), ChartGetDouble(0, CHART_PRICE_MIN), B.bid);
+  fprintf(f, "{\"dpi\":%ld,\"W\":%d,\"H\":%d,\"n\":%d,\"hi\":%.6f,\"lo\":%.6f,\"bid\":%.6f,\"bars\":[", SimDpi(), CH().W, CH().H, CH().nBars, ChartGetDouble(0, CHART_PRICE_MAX), ChartGetDouble(0, CHART_PRICE_MIN), B.bid);
   int f1 = B.f1; bool first = true;
   for (int k = std::max(0, f1 - CH().nBars + 1); k <= f1; k++) { const MqlRates &r = k == f1 ? B.p1 : B.h1[k]; int x, y; ChartTimePriceToXY(0, 0, r.time, r.close, x, y);
     fprintf(f, "%s[%d,%.6f,%.6f,%.6f,%.6f]", first ? "" : ",", x, r.open, r.high, r.low, r.close); first = false; }

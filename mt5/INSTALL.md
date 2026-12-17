@@ -196,3 +196,4 @@ Neither one closes open trades or deletes orders. Do that in the Toolbox, **Trad
 | "not taking it: even the smallest lot risks more than 1%" | The stop is too far for your balance at 1% risk. The trade is skipped on purpose |
 | "this is a netting account: one trade per market" | Normal on netting accounts. A hedging account allows one trade per stack |
 | The EA says a market isn't gold, US 500 or NASDAQ 100 | Send me the symbol's exact name |
+| Panel text runs outside the white box | Remove the EA and attach it again from the newest files. If it still happens, send me a screenshot and your Windows display scale (Settings > Display > Scale) |

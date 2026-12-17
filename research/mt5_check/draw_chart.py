@@ -7,7 +7,8 @@ W, H, SC = d['W'], d['H'], 2
 PRICE_W = 70                                   # MetaTrader's price scale on the right
 img = Image.new('RGB', ((W + PRICE_W) * SC, H * SC), (0, 0, 0)); g = ImageDraw.Draw(img)
 FN = '/usr/share/fonts/opentype/inter/Inter-Regular.otf'; FB = '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'
-def font(sz, bold=False): return ImageFont.truetype(FB if bold else FN, int(sz * 1.33 * SC))
+DPI = d.get('dpi', 96)                         # Windows display scaling: text is drawn at size x dpi / 72 pixels
+def font(sz, bold=False): return ImageFont.truetype(FB if bold else FN, int(sz * DPI / 72 * SC))
 def col(c): return (c & 255, (c >> 8) & 255, (c >> 16) & 255)
 hi, lo = d['hi'], d['lo']
 Y = lambda v: (hi - v) / (hi - lo) * H
@@ -45,7 +46,7 @@ def draw(o):
                 f = font(fs); tw = g.textlength(text, font=f)
                 g.text(((x + w / 2) * SC - tw / 2, (y + h / 2) * SC), text, font=f, fill=c, anchor='lm')
             return
-        f = font(fs, bold); tw = g.textlength(text, font=f) / SC; th = fs * 1.33
+        f = font(fs, bold); tw = g.textlength(text, font=f) / SC; th = fs * DPI / 72
         a = o.get('i8', 0)
         if a in (4, 5, 6): x -= tw
         if a in (2, 3, 4): y -= th + 2

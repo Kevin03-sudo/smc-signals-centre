@@ -68,7 +68,7 @@ enum PROP { POSITION_SYMBOL, POSITION_MAGIC, POSITION_COMMENT, POSITION_IDENTIFI
   DEAL_MAGIC, DEAL_ENTRY, DEAL_TIME, DEAL_POSITION_ID, DEAL_PROFIT, DEAL_SWAP, DEAL_COMMISSION, DEAL_FEE, DEAL_PRICE, DEAL_REASON, DEAL_ORDER,
   SYMBOL_BID, SYMBOL_ASK, SYMBOL_POINT, SYMBOL_DIGITS, SYMBOL_TRADE_TICK_SIZE, SYMBOL_TRADE_TICK_VALUE, SYMBOL_VOLUME_MIN, SYMBOL_VOLUME_MAX, SYMBOL_VOLUME_STEP, SYMBOL_TRADE_STOPS_LEVEL, SYMBOL_EXPIRATION_MODE,
   ACCOUNT_BALANCE, ACCOUNT_MARGIN_FREE, ACCOUNT_CURRENCY, ACCOUNT_COMPANY, ACCOUNT_MARGIN_MODE,
-  TERMINAL_NOTIFICATIONS_ENABLED, TERMINAL_TRADE_ALLOWED, MQL_TESTER, MQL_TRADE_ALLOWED };
+  TERMINAL_NOTIFICATIONS_ENABLED, TERMINAL_TRADE_ALLOWED, TERMINAL_SCREEN_DPI, MQL_TESTER, MQL_TRADE_ALLOWED };
 #define SYMBOL_EXPIRATION_SPECIFIED 4
 #define ACCOUNT_MARGIN_MODE_RETAIL_HEDGING 2
 #define TRADE_RETCODE_DONE 10009u
@@ -111,7 +111,32 @@ inline long SymbolInfoInteger(const string &, int p) { switch (p) { case SYMBOL_
 inline double AccountInfoDouble(int p) { if (p == ACCOUNT_BALANCE) return B.balance; if (p == ACCOUNT_MARGIN_FREE) { double m = 0; for (auto &x : B.pos) m += x.vol * x.price * B.contract / B.leverage; return B.balance - m; } return 0; }
 inline string AccountInfoString(int p) { return p == ACCOUNT_CURRENCY ? "ZAR" : "Sim broker"; }
 inline long AccountInfoInteger(int p) { return p == ACCOUNT_MARGIN_MODE ? (B.hedging ? ACCOUNT_MARGIN_MODE_RETAIL_HEDGING : 0) : 0; }
-inline long TerminalInfoInteger(int p) { return p == TERMINAL_TRADE_ALLOWED ? 1 : 1; }
+// SIM_DPI: the screen's dpi (96 = no Windows display scaling, 144 = 150%)
+inline long SimDpi() { const char *e = getenv("SIM_DPI"); return e ? atol(e) : 96; }
+inline long TerminalInfoInteger(int p) { return p == TERMINAL_SCREEN_DPI ? SimDpi() : 1; }
+#include "textwidths.h"
+struct MFont { bool bold = false; double px = 12; };
+inline MFont &CurFont() { static MFont f; return f; }
+inline bool TextSetFont(const string &name, int size) {
+  CurFont().bold = name.find("Semibold") != string::npos;
+  CurFont().px = size < 0 ? (-size / 10.0) * SimDpi() / 72.0 : size;
+  return true;
+}
+inline bool TextGetSize(const string &t, uint &w, uint &h) {
+  long sum = 0; int b = CurFont().bold ? 1 : 0;
+  for (size_t i = 0; i < t.size();) {
+    unsigned char c = t[i]; uint cp; int n;
+    if (c < 0x80) { cp = c; n = 1; } else if ((c >> 5) == 6) { cp = c & 31; n = 2; } else if ((c >> 4) == 14) { cp = c & 15; n = 3; } else { cp = c & 7; n = 4; }
+    for (int k = 1; k < n && i + k < t.size(); k++) cp = (cp << 6) | (t[i + k] & 63);
+    i += n;
+    int a = 600;
+    if (cp >= 32 && cp < 127) a = TW_ASC[b][cp - 32];
+    else for (int k = 0; k < (int)(sizeof(TW_CP) / sizeof(int)); k++) if ((uint)TW_CP[k] == cp) a = TW_EX[b][k];
+    sum += a;
+  }
+  w = (uint)std::ceil(sum * CurFont().px / 1000.0); h = (uint)std::ceil(CurFont().px * 1.21);
+  return true;
+}
 inline long MQLInfoInteger(int p) { return p == MQL_TESTER ? (B.tester ? 1 : 0) : 1; }
 inline datetime TimeTradeServer() { return B.now; }
 inline datetime TimeCurrent() { return B.now; }
