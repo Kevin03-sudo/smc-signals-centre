@@ -2,7 +2,7 @@
 
 Run these from this folder; set `S` to any scratch folder first.
 
-1. Check the engine (`mt5/SMC_Core.mqh`) against `tgk.js` and `trendSwing`, signal by signal, on all 29 test sets:
+1. Check the engine (`mt5/SMC_Core.mqh`) against `tgk.js` and `trendSwing`, signal by signal, on all 29 test sets. The same run checks the chart patterns (`mt5/SMC_Patterns.mqh`) against `engine.js`, pattern by pattern, on 14 sets:
 
    ```bash
    g++ -O2 -std=c++17 -o $S/harness harness.cpp
@@ -21,6 +21,15 @@ Run these from this folder; set `S` to any scratch folder first.
 
    The input file is `n`, then `n` lines of `t o h l c`, with `t` in UTC milliseconds. The last argument is the broker clock: 0 for GMT+0, 2 for GMT+2/+3.
 
-   The run prints every alert, the trade list, each trade next to the engine's signal, and the chart panel.
+   The run prints every alert, the trade list, each trade next to the engine's signal, and each page of the chart panel.
+
+3. Draw a picture of the chart as the EA leaves it: candles, zones, levels and the panel.
+
+   ```bash
+   SIM_PAGE=0 SIM_CHART_JSON=$S/chart.json $S/sim <m15.txt> <months> 0 quiet
+   python3 draw_chart.py $S/chart.json $S/chart.png
+   ```
+
+   `SIM_PAGE` picks the panel page: 0 price action, 1 today, 2 zones, 3 signals. The fonts are not MetaTrader's, so text widths are close, not exact.
 
 `shim.h` and `mt5mock.h` let the MQL5 code compile as C++. They check the logic, not MQL5 syntax: compile the EA in MetaEditor too.

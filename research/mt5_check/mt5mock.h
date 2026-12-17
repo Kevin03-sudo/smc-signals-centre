@@ -50,8 +50,6 @@ struct MqlDateTime { int year, mon, day, hour, min, sec, day_of_week, day_of_yea
 template <class T> void ZeroMemory(T &x) { memset(&x, 0, sizeof x); }
 inline bool TimeToStruct(datetime t, MqlDateTime &d) { time_t tt = t; struct tm g; gmtime_r(&tt, &g); d.year = g.tm_year + 1900; d.mon = g.tm_mon + 1; d.day = g.tm_mday; d.hour = g.tm_hour; d.min = g.tm_min; d.sec = g.tm_sec; d.day_of_week = g.tm_wday; d.day_of_year = g.tm_yday; return true; }
 inline datetime StructToTime(MqlDateTime &d) { struct tm g; memset(&g, 0, sizeof g); g.tm_year = d.year - 1900; g.tm_mon = d.mon - 1; g.tm_mday = d.day; g.tm_hour = d.hour; g.tm_min = d.min; g.tm_sec = d.sec; return timegm(&g); }
-inline double MathRound(double x) { return std::round(x); }
-inline double MathFloor(double x) { return std::floor(x); }
 inline double MathCeil(double x) { return std::ceil(x); }
 inline double MathLog10(double x) { return std::log10(x); }
 inline double NormalizeDouble(double x, int dg) { double m = std::pow(10.0, dg); return std::round(x * m) / m; }
@@ -201,3 +199,56 @@ class CTrade {
   bool PositionModify(ulong t, double sl, double tp) { for (auto &p : B.pos) if (p.ticket == t) { p.sl = sl; p.tp = tp; return Ok(t, 0); } return Fail(10013); }
   bool OrderDelete(ulong t) { for (int k = 0; k < (int)B.ord.size(); k++) if (B.ord[k].ticket == t) { B.ord.erase(B.ord.begin() + k); return Ok(t, 0); } return Fail(10013); }
 };
+
+// ---------- chart and objects: stored so sim.cpp can print the panel and draw a picture of the chart
+typedef unsigned int color;
+#define clrBlack ((color)0)
+#define clrWhite ((color)0xFFFFFF)
+#define clrNONE ((color)0xFFFFFFFF)
+enum { OBJ_HLINE = 1, OBJ_RECTANGLE = 16, OBJ_TEXT = 101, OBJ_LABEL = 102, OBJ_BUTTON = 103, OBJ_RECTANGLE_LABEL = 110 };
+enum { OBJPROP_COLOR, OBJPROP_STYLE, OBJPROP_WIDTH, OBJPROP_BACK, OBJPROP_FILL, OBJPROP_SELECTABLE, OBJPROP_HIDDEN, OBJPROP_CORNER, OBJPROP_ANCHOR,
+  OBJPROP_XDISTANCE, OBJPROP_YDISTANCE, OBJPROP_XSIZE, OBJPROP_YSIZE, OBJPROP_FONTSIZE, OBJPROP_BGCOLOR, OBJPROP_BORDER_TYPE, OBJPROP_BORDER_COLOR, OBJPROP_STATE,
+  OBJPROP_TEXT, OBJPROP_FONT, OBJPROP_TOOLTIP };
+enum { CORNER_LEFT_UPPER, CORNER_LEFT_LOWER, CORNER_RIGHT_LOWER, CORNER_RIGHT_UPPER };
+enum { ANCHOR_LEFT_UPPER, ANCHOR_LEFT, ANCHOR_LEFT_LOWER, ANCHOR_LOWER, ANCHOR_RIGHT_LOWER, ANCHOR_RIGHT, ANCHOR_RIGHT_UPPER, ANCHOR_UPPER, ANCHOR_CENTER };
+enum { STYLE_SOLID, STYLE_DASH, STYLE_DOT, STYLE_DASHDOT, STYLE_DASHDOTDOT };
+enum { BORDER_FLAT };
+enum { CHART_MODE, CHART_COLOR_BACKGROUND, CHART_COLOR_FOREGROUND, CHART_COLOR_GRID, CHART_SHOW_GRID, CHART_COLOR_CHART_UP, CHART_COLOR_CANDLE_BULL, CHART_COLOR_CHART_DOWN,
+  CHART_COLOR_CANDLE_BEAR, CHART_COLOR_CHART_LINE, CHART_COLOR_VOLUME, CHART_COLOR_BID, CHART_COLOR_ASK, CHART_COLOR_LAST, CHART_COLOR_STOP_LEVEL, CHART_SHOW_BID_LINE,
+  CHART_SHOW_ASK_LINE, CHART_SHOW_VOLUMES, CHART_SHOW_PERIOD_SEP, CHART_SHOW_OBJECT_DESCR, CHART_SHOW_TRADE_LEVELS, CHART_FOREGROUND, CHART_SHIFT, CHART_SHIFT_SIZE,
+  CHART_PRICE_MAX, CHART_PRICE_MIN };
+enum { CHART_CANDLES = 1 };
+enum { CHART_VOLUME_HIDE = 0 };
+enum { CHARTEVENT_OBJECT_CLICK = 1, CHARTEVENT_CHART_CHANGE = 9 };
+#define _Period PERIOD_H1
+inline int PeriodSeconds(int tf) { return tf * 60; }
+inline string IntegerToString(long v) { return std::to_string(v); }
+inline int StringReplace(string &s, const string &a, const string &b) { int n = 0; size_t p = 0; while ((p = s.find(a, p)) != string::npos) { s.replace(p, a.size(), b); p += b.size(); n++; } return n; }
+struct MObj { int type; datetime t1, t2; double p1, p2; std::map<int, long> in; std::map<int, string> st; int seq; };
+struct MChart { std::map<int, long> in; std::map<int, double> db; std::map<string, MObj> obj; int seq = 0; int W = 1400, H = 720, nBars = 110; };
+inline MChart &CH() { static MChart c; return c; }
+inline bool ChartSetInteger(long, int p, long v) { CH().in[p] = v; return true; }
+inline bool ChartSetDouble(long, int p, double v) { CH().db[p] = v; return true; }
+inline void ChartRedraw(long = 0) {}
+// the visible chart: the last nBars 1H candles, 22% empty space on the right, 6% padding above and below
+inline double ChartGetDouble(long, int p) {
+  double hi = -1e18, lo = 1e18; int f = B.f1;
+  for (int k = std::max(0, f - CH().nBars + 1); k <= f; k++) { const MqlRates &r = k == f ? B.p1 : B.h1[k]; hi = std::max(hi, r.high); lo = std::min(lo, r.low); }
+  double pad = (hi - lo) * 0.06; return p == CHART_PRICE_MAX ? hi + pad : lo - pad;
+}
+inline bool ChartTimePriceToXY(long, int, datetime t, double v, int &x, int &y) {
+  double hi = ChartGetDouble(0, CHART_PRICE_MAX), lo = ChartGetDouble(0, CHART_PRICE_MIN); int W = CH().W, H = CH().H;
+  y = (int)std::lround((hi - v) / (hi - lo) * H);
+  // MetaTrader spaces candles by number, not by time (no gaps for nights and weekends)
+  double bw = W * 0.78 / CH().nBars; int f = B.f1; datetime last = B.h1[f].time; double bars;
+  if (t >= last) bars = (double)(t - last) / 3600.0;
+  else { int k = f; while (k > 0 && B.h1[k].time > t) k--; bars = -(double)(f - k); }
+  x = (int)std::lround(W * 0.78 - bw / 2 + bars * bw); return true;
+}
+inline int ObjectFind(long, const string &n) { return CH().obj.count(n) ? 0 : -1; }
+inline bool ObjectCreate(long, const string &n, int type, int, datetime t1, double p1, datetime t2 = 0, double p2 = 0) {
+  if (CH().obj.count(n)) return false; MObj o; o.type = type; o.t1 = t1; o.p1 = p1; o.t2 = t2; o.p2 = p2; o.seq = CH().seq++; CH().obj[n] = o; return true; }
+inline bool ObjectDelete(long, const string &n) { return CH().obj.erase(n) > 0; }
+inline int ObjectsDeleteAll(long, const string &pre) { int c = 0; for (auto it = CH().obj.begin(); it != CH().obj.end();) { if (it->first.compare(0, pre.size(), pre) == 0) { it = CH().obj.erase(it); c++; } else ++it; } return c; }
+inline bool ObjectSetInteger(long, const string &n, int p, long v) { auto it = CH().obj.find(n); if (it == CH().obj.end()) return false; it->second.in[p] = v; return true; }
+inline bool ObjectSetString(long, const string &n, int p, const string &v) { auto it = CH().obj.find(n); if (it == CH().obj.end()) return false; it->second.st[p] = v; return true; }

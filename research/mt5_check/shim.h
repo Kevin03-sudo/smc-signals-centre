@@ -15,3 +15,5 @@ template <class T> int ArraySize(const std::vector<T> &a) { return (int)a.size()
 inline double MathMax(double a, double b) { return a > b ? a : b; }
 inline double MathMin(double a, double b) { return a < b ? a : b; }
 inline double MathAbs(double a) { return std::fabs(a); }
+inline double MathRound(double x) { return std::round(x); }
+inline double MathFloor(double x) { return std::floor(x); }

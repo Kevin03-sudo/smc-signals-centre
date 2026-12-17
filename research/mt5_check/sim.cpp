@@ -28,6 +28,33 @@ static void BrokerTick() {
     else { if (p.sl > 0 && B.ask >= p.sl) ClosePos(k, p.sl, DEAL_REASON_SL); else if (p.tp > 0 && B.ask <= p.tp) ClosePos(k, p.tp, DEAL_REASON_TP); }
   }
 }
+
+// the panel's text, page by page (labels in reading order)
+static string PanelText() {
+  std::vector<std::pair<std::pair<long, long>, string>> L;
+  for (auto &kv : CH().obj) if (kv.second.type == OBJ_LABEL && kv.first.compare(0, 7, "SMC.pt.") == 0) L.push_back({{kv.second.in[OBJPROP_YDISTANCE], kv.second.in[OBJPROP_XDISTANCE]}, kv.second.st[OBJPROP_TEXT]});
+  std::sort(L.begin(), L.end()); string out; long y = -1;
+  for (auto &l : L) { if (l.first.first != y) { if (y >= 0) out += "\n"; y = l.first.first; } else out += "  |  "; out += l.second; }
+  return out + "\n";
+}
+static string JStr(const string &s) { string o = "\""; for (char c : s) { if (c == '"' || c == '\\') o += '\\'; o += c; } return o + "\""; }
+// everything on the chart, for draw_chart.py
+static void ChartJson(const char *path) {
+  FILE *f = fopen(path, "w"); if (!f) return;
+  fprintf(f, "{\"W\":%d,\"H\":%d,\"n\":%d,\"hi\":%.6f,\"lo\":%.6f,\"bid\":%.6f,\"bars\":[", CH().W, CH().H, CH().nBars, ChartGetDouble(0, CHART_PRICE_MAX), ChartGetDouble(0, CHART_PRICE_MIN), B.bid);
+  int f1 = B.f1; bool first = true;
+  for (int k = std::max(0, f1 - CH().nBars + 1); k <= f1; k++) { const MqlRates &r = k == f1 ? B.p1 : B.h1[k]; int x, y; ChartTimePriceToXY(0, 0, r.time, r.close, x, y);
+    fprintf(f, "%s[%d,%.6f,%.6f,%.6f,%.6f]", first ? "" : ",", x, r.open, r.high, r.low, r.close); first = false; }
+  fprintf(f, "],\"objs\":[");
+  std::vector<std::pair<int, string>> ord; for (auto &kv : CH().obj) ord.push_back({kv.second.seq, kv.first}); std::sort(ord.begin(), ord.end());
+  first = true;
+  for (auto &q : ord) { MObj &o = CH().obj[q.second]; int x1 = 0, y1 = 0, x2 = 0, y2 = 0; ChartTimePriceToXY(0, 0, o.t1, o.p1, x1, y1); ChartTimePriceToXY(0, 0, o.t2, o.p2, x2, y2);
+    fprintf(f, "%s{\"name\":%s,\"type\":%d,\"x1\":%d,\"y1\":%d,\"x2\":%d,\"y2\":%d", first ? "" : ",", JStr(q.second).c_str(), o.type, x1, y1, x2, y2); first = false;
+    for (auto &kv : o.in) fprintf(f, ",\"i%d\":%ld", kv.first, kv.second);
+    for (auto &kv : o.st) fprintf(f, ",\"s%d\":%s", kv.first, JStr(kv.second).c_str());
+    fprintf(f, "}"); }
+  fprintf(f, "]}\n"); fclose(f);
+}
 int main(int argc, char **argv) {
   FILE *f = fopen(argv[1], "r"); int n; if (!f || fscanf(f, "%d", &n) != 1) return 2;
   double months = atof(argv[2]); B.offsetMode = atoi(argv[3]); gMockQuiet = argc > 4;
@@ -59,7 +86,12 @@ int main(int argc, char **argv) {
     }
     if (k % 2000 == 0) fprintf(stderr, "%s\n", TimeToString(B.now).c_str());
   }
-  string panel = B.comment; OnDeinit(0); B.comment = panel;
+  string panel;
+  { const char *pages[] = {"Price action", "Today", "Zones", "Signals"}; long now = NowUtcMs();
+    for (int pg = 0; pg < 4; pg++) { gPage = pg; gHide = false; DrawPanel(now); panel += string("--- page: ") + pages[pg] + "\n" + PanelText(); }
+    gPage = getenv("SIM_PAGE") ? atoi(getenv("SIM_PAGE")) : 0; Draw(now);
+    if (getenv("SIM_CHART_JSON")) ChartJson(getenv("SIM_CHART_JSON")); }
+  OnDeinit(0);
   // summary: every closed trade, by the comment of its opening
   std::map<ulong, std::pair<MDeal, std::vector<MDeal>>> P;
   for (auto &d : B.deals) { if (d.entry == DEAL_ENTRY_IN) P[d.pos].first = d; else P[d.pos].second.push_back(d); }
@@ -92,6 +124,6 @@ int main(int argc, char **argv) {
   }
   printf("%d of the EA's swing/intraday trades found in the engine's run; %d end within 0.15R of it. Sum: EA %+.2fR, engine %+.2fR\n", matched, same, rEA, rEng);
   printf("\n%d closed trades, %d wins, net %+.2f, balance %.2f, open orders %d, open trades %d\n", nTr, wins, net, B.balance, (int)B.ord.size(), (int)B.pos.size());
-  printf("\npanel at the end:\n%s\n", B.comment.c_str());
+  printf("\npanel at the end:\n%s\n", panel.c_str());
   return 0;
 }

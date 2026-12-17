@@ -5,7 +5,9 @@ The site's strategy, running inside MetaTrader 5 and placing the trades itself. 
 - your strategy on its two stacks: swing (Daily direction, 4H counters, 1H entries) and intraday (4H direction, 1H counters, 15M entries);
 - the Daily trend swing.
 
-It sends alerts to the MetaTrader 5 app on your phone.
+It also shows the site's price-action analysis on each chart, which is black with green candles going up and red candles going down. It sends alerts to the MetaTrader 5 app on your phone.
+
+**Installing: [INSTALL.md](INSTALL.md) walks through every step**, from opening a Deriv demo account to alerts on your iPhone.
 
 **Start on a demo account.** The test results at the end of this page show that the swing and intraday stacks have lost money on past prices. Read them before you put real money on it.
 
@@ -13,8 +15,10 @@ It sends alerts to the MetaTrader 5 app on your phone.
 
 | File | What it is |
 |---|---|
-| `SMC_Signals_EA.mq5` | The EA: reads prices, runs the strategy, places and manages trades, sends alerts, draws the panel |
+| `SMC_Signals_EA.mq5` | The EA: reads prices, runs the strategy, places and manages trades, sends alerts, draws the analysis and the panel |
 | `SMC_Core.mqh` | The strategy engine: the site's `tgk.js` and the Daily trend swing, rewritten in MQL5 |
+| `SMC_Patterns.mqh` | The site's chart patterns (`engine.js`), rewritten in MQL5. Shown as support only, never used to trade |
+| `INSTALL.md` | Step-by-step install and connection guide |
 
 ## What you need
 
@@ -25,37 +29,42 @@ It sends alerts to the MetaTrader 5 app on your phone.
 
 ## Install
 
-1. In MetaTrader 5: **File > Open Data Folder**, then open `MQL5`, then `Experts`.
-2. Make a folder called `SMC` there and copy both files into it.
-3. Open MetaEditor (**F4** in MT5), open `Experts/SMC/SMC_Signals_EA.mq5` and press **Compile** (F7).
-   - It should say "0 errors". I could not compile MQL5 where I built this: see "How it was tested".
-   - If MetaEditor shows any error, send me the error lines and I'll fix them.
-4. Back in MT5, right-click **Expert Advisors** in Navigator and choose **Refresh**.
-5. Open one chart for each market: gold, US 500, NASDAQ 100. Any timeframe works, because the EA loads 15M and 1H itself.
-6. Drag **SMC_Signals_EA** onto each chart.
-   - On the **Common** tab, tick **Allow Algo Trading**.
-   - On the **Inputs** tab, check the settings below, then press OK.
-7. Press **Algo Trading** in the toolbar so it turns green.
-   - The panel at the top left of each chart says "auto trading on".
-   - The **Experts** tab at the bottom shows one line per market starting with "SMC:". It names the broker clock it found.
+Follow [INSTALL.md](INSTALL.md). In short:
 
-### Phone alerts
+1. Copy the three files into `MQL5/Experts/SMC`.
+2. Compile `SMC_Signals_EA.mq5` in MetaEditor.
+3. Drag it onto one chart each of gold, US 500 and NASDAQ 100, with **Allow Algo Trading** ticked.
+4. Press **Algo Trading** on the toolbar.
+5. For phone alerts, enter your MetaQuotes ID under **Tools > Options > Notifications**.
 
-1. In the MT5 app on your iPhone: **Settings > Messages**. Copy your **MetaQuotes ID**.
-2. In MT5 on the computer: **Tools > Options > Notifications**.
-   - Tick **Enable Push Notifications** and paste the ID.
-   - Press **Test**.
+## On the chart
 
-The EA then pushes:
+The chart is set to black, with green candles going up and red candles going down. All the EA's colours are chosen to read on black. To keep your own colours, set "Black chart, green candles..." to false.
 
-- orders placed and filled;
-- trades opened at market;
-- trades closed (stop loss, take profit, or the strategy's own exits);
-- orders it deleted, and why;
-- plan limits reached;
-- "stand aside" when the stacks disagree.
+To keep the chart clear, the panel shows one page at a time, and **Hide** folds it away. Its pages hold everything on the site's Analysis page:
 
-For a stack set to **Alerts only**, it pushes the site's "Order" and "Enter now" messages so you can trade by hand.
+| Page | What it shows |
+|---|---|
+| Price action | The summary ("Buyers lead on the Daily, and the 4H is ..."). The Daily and 4H trend, each with its swing high and low and the close that would turn it. Where price is in the 4H range, with a bar and the premium or discount reading. The strategy step: the live signal or waiting order, or what the strategy is waiting for. A colour legend |
+| Today | The move from today's open, and today's range against the 14-day average. Yesterday's high and low: swept, broken by a 1H close, or not reached, with the distance. The chart patterns of the last 2 days, each marked up or down |
+| Zones | Every untouched zone near price, as on the site: up to 3 sell zones above, the zones price is inside, and up to 3 buy zones below. Each row shows timeframe, type, buy or sell, price range, distance from price, when it formed (your time) and how often it was swept |
+| Signals | Each stack's state, the signal to act on with its pattern check, your plan's limits, and the EA's last action |
+
+On the chart itself:
+
+- the nearest zone price is in, the nearest sell zone above and the nearest buy zone below, each as a dark fill with a thin edge and its name. A zone that sits mostly inside one already drawn on the same side is left off. "Zones drawn on each side" sets how many; the site's chart draws 2.
+- the Daily swing high and low (blue, dashed), the 4H swing high and low (violet, dotted), and yesterday's high and low (grey);
+- the main signal's entry, stop and target (gold, red, green) until the EA has an order for it.
+
+Every line is named at the right edge. Levels at the same price share one name. Hover over a zone or line for its details.
+
+What it looks like, drawn by the checking simulator from real gold data (MT5's own fonts differ a little):
+
+![Price action page on a gold H1 chart](preview.png)
+
+![The Today, Zones and Signals pages](preview_pages.png)
+
+With **Algo Trading off**, the EA only draws. It places no trades and sends no alerts. So you can keep watching the analysis in your own MT5 while a virtual server trades.
 
 ## What it does, step by step
 
@@ -123,6 +132,10 @@ The site shows signals; it does not know which trades you hold. The EA does, so 
 | Broker server time | find automatically | GMT+0 (Deriv) or GMT+2/+3 (most brokers). The Strategy Tester can't measure it, so it assumes GMT+0 on Deriv and GMT+2/+3 elsewhere. Set it if your broker differs |
 | Typical spread | as the site (gold 0.30, US 500 0.5, NASDAQ 1.5) | trades whose stop is under 6 spreads are skipped, as on the site |
 | Measurement choices | the site's values | the numbers the videos don't give. Leave them unless you are testing |
+| Show the panel | true | the price-action panel at the top left |
+| Black chart, green candles going up, red candles going down | true | false keeps your chart colours |
+| Draw zones / Draw levels | true | the zones and lines on the chart |
+| Zones drawn on each side of price | 1 | the site's chart draws 2. The Zones page always lists all of them |
 
 ## Differences from the site you should know about
 
@@ -131,9 +144,10 @@ The site shows signals; it does not know which trades you hold. The EA does, so 
 - **Some site parts are not in the EA**, because none of them makes signals:
   - the optional advance-order scanner (off by default on the site);
   - the original-plan check shown on signals;
-  - the chart-pattern layer;
   - the 24-hour forecast;
   - news.
+- **The chart patterns are shown, as on the site,** on the Today and Signals pages. As on the site, they are support only and never decide a trade.
+- **The analysis follows your chart's timeframe.** The site lets you switch between 1H and 4H candles. In MT5 you switch the chart's timeframe; the zones and levels stay where they are.
 
 ## How it was tested
 
@@ -144,6 +158,10 @@ The site shows signals; it does not know which trades you hold. The EA does, so 
 - with and without spread.
 
 All 29 gave the same signals, over 30,000 in all, with the same entries, stops, targets, exits and results. A second run with array bounds checking found no errors.
+
+**The chart patterns match the site exactly.** `SMC_Patterns.mqh` was run next to `engine.js` on the 1H and 4H candles of the same 7 histories: 14 sets, about 25,000 patterns, all identical.
+
+**The price-action view was checked in the simulator.** The simulator printed every panel page, and `research/mt5_check/draw_chart.py` drew pictures of the chart from the EA's objects. That is how the layout was tuned to stay readable. MetaTrader's own fonts (Segoe UI on Windows) are slightly different from those pictures.
 
 **The EA was run with a simulated broker.** I converted the EA to C++ and ran it on 15M candles. The simulated broker fills limit orders and stops and checks the account history. The runs:
 

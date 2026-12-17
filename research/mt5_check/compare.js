@@ -31,6 +31,12 @@ function runTS(name, h, spread) {
   const cpp = execFileSync(BIN, [f, 'swing', String(spread), 'ts']).toString().trim().split('\n'); cpp.push('end');
   cmp(`${name} (daily trend swing)`, js, cpp);
 }
+function runPat(name, h, dur) {
+  const f = path.join(TMP, 'mt5chk.txt'); fs.writeFileSync(f, bars(h));
+  const js = E.patterns(h, { dur }).map(e => `${e.name} ${e.dir} ${e.kind === 'reversal' ? 0 : 1} ${e.i} ${e.avail} ${g(e.level)} ${g(e.target)}`); js.push('end');
+  const cpp = execFileSync(BIN, [f, 'swing', '0', 'pat', String(dur)], { maxBuffer: 1 << 28 }).toString().trim().split('\n').filter(x => x); cpp.push('end');
+  cmp(`${name} (chart patterns ${dur / 36e5}H)`, js, cpp);
+}
 const M = markets();
 for (const m of M) run(m.name, m.h, 'swing', SP[m.sym]);
 for (const m of M) run(m.name + ' no spread', m.h, 'swing', 0);
@@ -40,5 +46,6 @@ run('Gold 15M 2023-25', g15.filter(x => x.t >= Date.UTC(2023, 0, 1)), 'intraday'
 for (const n of ['US500', 'NAS100']) run(`${n} 15M`, D.weekdays(D.idx15(n)), 'intraday', SP[n]);
 for (const [n, ds] of [['XAUUSD', 'frxXAUUSD'], ['US500', 'OTC_SPC'], ['NAS100', 'OTC_NDX']]) { try { run(`Deriv ${n} 15M`, D.weekdays(D.deriv(ds, 900)), 'intraday', SP[n]); } catch (e) { console.log(`Deriv ${n} 15M: no data (${e.message.slice(0, 60)})`); } }
 for (const m of M) runTS(m.name, m.h, SP[m.sym]);
+for (const m of M) { runPat(m.name, m.h, 36e5); runPat(m.name, E.resample(m.h, 4 * 36e5), 4 * 36e5); }
 console.log(bad ? `${bad} set(s) differ` : 'ALL SETS IDENTICAL');
 process.exit(bad ? 1 : 0);

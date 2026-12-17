@@ -219,9 +219,9 @@ compares the groups (output: `patterns_layer_output.txt`):
 - 1% lots;
 - your plan's limits.
 
-It sends push alerts to the MT5 phone app. Install guide, settings, tests and results: `mt5/README.md`.
+It also draws the site's price-action analysis on each chart (black chart, green up candles, red down candles): the summary, trends, zones, key levels, today's facts and chart patterns, in a panel with one page at a time. It sends push alerts to the MT5 phone app. Step-by-step install: `mt5/INSTALL.md`. Settings, tests and results: `mt5/README.md`.
 
-`mt5/SMC_Core.mqh` is checked against `tgk.js` and `trendSwing` signal by signal (`research/mt5_check/compare.js`): identical on 29 data sets. `research/mt5_check/sim.cpp` runs the EA itself on past 15M candles with a simulated broker.
+`mt5/SMC_Core.mqh` is checked against `tgk.js` and `trendSwing` signal by signal (`research/mt5_check/compare.js`): identical on 29 data sets. `mt5/SMC_Patterns.mqh` is checked against `engine.js` patterns: identical on 14 sets. `research/mt5_check/sim.cpp` runs the EA itself on past 15M candles with a simulated broker.
 
 Search for better measurement choices, round 3 (`research/tgk_round3.js`, `tgk_round3_oat.txt`, `tgk_round3_check.txt`):
 

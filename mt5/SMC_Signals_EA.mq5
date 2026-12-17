@@ -17,6 +17,7 @@
 
 #include <Trade/Trade.mqh>
 #include "SMC_Core.mqh"
+#include "SMC_Patterns.mqh"
 
 //--- choices
 enum ENUM_STACK_MODE { STACK_TRADE = 0,   // Trade it
@@ -61,7 +62,13 @@ input double EngineSpread = -1;         // Typical spread in price points (-1: a
 input group "Alerts"
 input bool   PushAlerts = true;         // Push to the MetaTrader 5 app on your phone
 input bool   PopupAlerts = false;       // Pop-up and sound in MetaTrader 5
-input bool   ShowPanel = true;          // Show the status panel on the chart
+input bool   ShowPanel = true;          // Show the panel: price action, today, zones, signals
+
+input group "Chart and price action (as the site's Analysis page)"
+input bool   ChartColors = true;        // Black chart, green candles going up, red candles going down
+input bool   ShowZones = true;          // Draw the nearest buy and sell zones on the chart
+input int    ZonesOnChart = 1;          // Zones drawn on each side of price (the site draws 2; the Zones page lists all)
+input bool   ShowLevels = true;         // Draw the Daily and 4H swings, yesterday's high and low, and the signal's levels
 
 input group "Measurement choices (the videos give no numbers; defaults = the site)"
 input int    InpH1Piv = 3;              // Swing point: candles each side (entry timeframe)
@@ -237,6 +244,38 @@ int LoadBars(ENUM_TIMEFRAMES tf, int count, Bar &out[]) {
 bool IsWeekday(long ms) { int w = UtcWeekday(ms); return w >= 1 && w <= 5; }
 
 //+------------------------------------------------------------------+
+//| price action: the site's Analysis page, from the swing run        |
+//| (Daily / 4H structure, Daily, 4H and 1H zones, closed 1H candles) |
+//+------------------------------------------------------------------+
+Bar   gPaH1[];
+Bar   gPaH4[];
+Bar   gPaDl[];
+Struc gPaS4[];
+Struc gPaSD[];
+POI   gPaZ[];                 // zones in the site's order: Daily, then 4H, then 1H
+int   gPaDir = 0, gPaPhase = 0;
+double gPaLastMedLow = NA, gPaMedHigh = NA, gPaMedValue = NA;
+bool  gPaMedOn = false, gPaMedReached = false, gPaReady = false;
+void AddZone(const POI &p) { int n = ArraySize(gPaZ); ArrayResize(gPaZ, n + 1, 1024); gPaZ[n] = p; }
+void SnapshotPA(const Bar &h1[], int n1) {
+  ArrayResize(gPaH1, n1); for (int k = 0; k < n1; k++) gPaH1[k] = h1[k];
+  int n4 = ArraySize(gM), nd = ArraySize(gT);
+  ArrayResize(gPaH4, n4); ArrayResize(gPaS4, n4); for (int k = 0; k < n4; k++) { gPaH4[k] = gM[k]; gPaS4[k] = gS4[k]; }
+  ArrayResize(gPaDl, nd); ArrayResize(gPaSD, nd); for (int k = 0; k < nd; k++) { gPaDl[k] = gT[k]; gPaSD[k] = gSD[k]; }
+  int np = ArraySize(gPOI); ArrayResize(gPaZ, 0, np);
+  for (int k = gN1 + gN4; k < np; k++) AddZone(gPOI[k]);
+  for (int k = gN1; k < gN1 + gN4; k++) AddZone(gPOI[k]);
+  for (int k = 0; k < gN1; k++) AddZone(gPOI[k]);
+  gPaDir = gCtxDir; gPaPhase = gCtxPhase; gPaLastMedLow = gCtxLastMedLow;
+  gPaMedOn = gCtxMedOn; gPaMedReached = gCtxMedReached; gPaMedHigh = gCtxMedHigh; gPaMedValue = gCtxMedValue;
+  // chart patterns on 1H and 4H, as the site's pattern watch
+  ArrayResize(gPat, 0);
+  PatternsRun(h1, n1, 3600000, 60);
+  PatternsRun(gPaH4, n4, 4 * 3600000, 240);
+  gPaReady = true;
+}
+
+//+------------------------------------------------------------------+
 //| the engines                                                       |
 //+------------------------------------------------------------------+
 void BaseOpt(TGKOpt &o) {
@@ -273,7 +312,9 @@ bool RunEngines() {
   Bar h1[]; int n1 = LoadBars(PERIOD_H1, BarsEntry, h1);
   if (n1 < 300) { gDataNote = StringFormat("Waiting for 1H history (%d candles)", n1); return false; }
   TGKOpt o;
-  if (SwingMode != STACK_OFF) { BaseOpt(o); RunTGK(h1, n1, o); StoreTGK(0); } else ClearStack(0);
+  // the swing run also feeds the price-action view (the site always reads it), so it runs even when the swing stack is off
+  BaseOpt(o); RunTGK(h1, n1, o); SnapshotPA(h1, n1);
+  if (SwingMode != STACK_OFF) StoreTGK(0); else ClearStack(0);
   if (IntradayMode != STACK_OFF) {
     Bar m15[]; int n15 = LoadBars(PERIOD_M15, BarsEntry, m15);
     if (n15 < 300) { gDataNote = StringFormat("Waiting for 15M history (%d candles)", n15); return false; }
@@ -628,18 +669,528 @@ string StackLine(int stk, long now) {
   return head + StringFormat(" · %s %s at %s, %s · %s%s", r.dir > 0 ? "buy" : "sell", r.ts ? "trend swing" : KindName(r.kind), Px(r.entry), Levels(r),
     r.status == ST_PENDING ? "limit order waiting" : "running in the strategy", OurCount(-1, stk, 0) > 0 ? " · the EA has a trade or order" : "");
 }
-void Panel(long now) {
-  if (!ShowPanel) return;
-  string s = StringFormat("SMC Signals · %s · broker clock %s · %s\n", gName, ClockText(), TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) && MQLInfoInteger(MQL_TRADE_ALLOWED) ? "auto trading on" : "AUTO TRADING OFF (press Algo Trading)");
-  if (StringLen(gDataNote) > 0) s += gDataNote + "\n";
-  for (int stk = 0; stk < 3; stk++) s += StackLine(stk, now) + "\n";
-  string now1 = "Nothing to do now";
-  if (gClash) now1 = "Stand aside: swing and intraday point opposite ways";
-  else if (ArraySize(gV) > 0) { SigRec r = gR[gV[0].rec]; now1 = StringFormat("%s: %s %s · %s · don't enter past %s", gV[0].st == V_LIVE ? "Enter now" : "Order waiting", r.dir > 0 ? "buy" : "sell", gV[0].st == V_LIVE ? "at market" : "limit " + Px(r.entry), Levels(r), Px(RunLevel(r))); }
-  s += now1 + "\n" + PlanText + "\n";
-  if (StringLen(gPlanStop) > 0) s += "PLAN LIMIT: " + gPlanStop + "\n";
-  if (StringLen(gLastAction) > 0) s += "Last: " + gLastAction + "\n";
-  Comment(s);
+//+------------------------------------------------------------------+
+//| price action: what the site's Analysis page shows                 |
+//+------------------------------------------------------------------+
+// colours picked to read on a black chart
+#define C_TEXT   C'236,236,236'
+#define C_DETAIL C'196,196,202'
+#define C_MUTED  C'150,150,158'
+#define C_UP     C'0,230,118'
+#define C_DOWN   C'255,82,82'
+#define C_GOLD   C'255,196,0'
+#define C_DSW    C'64,196,255'
+#define C_HSW    C'196,128,255'
+#define C_YDAY   C'205,205,205'
+#define C_BUYZ   C'0,40,24'
+#define C_SELLZ  C'56,15,21'
+#define C_BUYZL  C'0,140,80'
+#define C_SELLZL C'160,50,60'
+#define C_PANEL  C'16,16,18'
+#define C_EDGE   C'64,64,70'
+#define C_BTN    C'38,38,42'
+#define C_BTNON  C'0,112,100'
+#define C_TRACK  C'70,70,76'
+#define FONT     "Segoe UI"
+#define FONTB    "Segoe UI Semibold"
+
+// the facts (the site's paFacts)
+bool   gFOk = false;
+double gFpx = 0, gFDayHi = 0, gFDayLo = 0, gFAtrD = NA, gFRng = NA;
+Struc  gFD, gFF;
+Bar    gFToday, gFYest;
+bool   gFHasY = false;
+int    gFPdh = 0, gFPdl = 0;     // yesterday's high / low today: 0 not reached, 1 swept, 2 broken
+int    gIn[];
+int    gAb[];
+int    gBe[];
+
+int LastDoneIdx(const Bar &arr[], int n, long tEnd) { int k = n - 1; while (k > 0 && arr[k].end > tEnd) k--; return k; }
+int TfRank(int tf) { return tf == TF_TOP ? 0 : tf == TF_MID ? 1 : 2; }
+// stable sort of indexes by key, smallest first
+void SortByKey(int &ix[], double &key[]) {
+  int n = ArraySize(ix);
+  for (int x = 1; x < n; x++) {
+    int a = ix[x]; double ka = key[x]; int y = x - 1;
+    while (y >= 0 && key[y] > ka) { ix[y + 1] = ix[y]; key[y + 1] = key[y]; y--; }
+    ix[y + 1] = a; key[y + 1] = ka;
+  }
+}
+void PushIK(int &ix[], double &key[], int i, double k) { int n = ArraySize(ix); ArrayResize(ix, n + 1); ArrayResize(key, n + 1); ix[n] = i; key[n] = k; }
+int LiqState(double lvl, int d) {
+  int n1 = ArraySize(gPaH1), st = 0;
+  for (int k = 0; k < n1; k++) {
+    if (gPaH1[k].t < gFToday.t) continue;
+    if (SweptAt(gPaH1, n1, k, lvl, d) != SW_NONE) st = 1; else if (d * (gPaH1[k].c - lvl) < 0) st = 2;
+  }
+  return st;
+}
+bool PaFacts(long now, double px) {
+  gFOk = false; ArrayResize(gIn, 0); ArrayResize(gAb, 0); ArrayResize(gBe, 0);
+  int n1 = ArraySize(gPaH1), n4 = ArraySize(gPaH4), nd = ArraySize(gPaDl);
+  if (!gPaReady || n1 < 2 || n4 < 1 || nd < 1 || !(px > 0)) return false;
+  gFpx = px;
+  long tEnd = gPaH1[n1 - 1].t + 3600000;
+  gFD = gPaSD[LastDoneIdx(gPaDl, nd, tEnd)]; gFF = gPaS4[LastDoneIdx(gPaH4, n4, tEnd)];
+  // zones live now, newest first; the same zone found twice: keep the newer
+  int zs[]; double ky[]; int nz = ArraySize(gPaZ);
+  for (int k = 0; k < nz; k++) if (gPaZ[k].avail <= now && now < gPaZ[k].dead) PushIK(zs, ky, k, -(double)gPaZ[k].t);
+  SortByKey(zs, ky);
+  int uz[]; int u = 0, m = ArraySize(zs);
+  for (int x = 0; x < m; x++) {
+    int k = zs[x]; bool dup = false;
+    for (int y = 0; y < u; y++) { int q = uz[y]; if (gPaZ[q].tf == gPaZ[k].tf && gPaZ[q].type == gPaZ[k].type && gPaZ[q].top == gPaZ[k].top) dup = true; }
+    if (!dup) { u++; ArrayResize(uz, u); uz[u - 1] = k; }
+  }
+  double kIn[]; double kAb[]; double kBe[];
+  for (int x = 0; x < u; x++) {
+    int k = uz[x];
+    if (gPaZ[k].bot <= px && px <= gPaZ[k].top) PushIK(gIn, kIn, k, TfRank(gPaZ[k].tf));
+    if (gPaZ[k].dir < 0 && gPaZ[k].bot > px) PushIK(gAb, kAb, k, gPaZ[k].bot);
+    if (gPaZ[k].dir > 0 && gPaZ[k].top < px) PushIK(gBe, kBe, k, -gPaZ[k].top);
+  }
+  SortByKey(gIn, kIn); SortByKey(gAb, kAb); SortByKey(gBe, kBe);
+  if (ArraySize(gAb) > 3) ArrayResize(gAb, 3);
+  if (ArraySize(gBe) > 3) ArrayResize(gBe, 3);
+  gFToday = gPaDl[nd - 1]; gFHasY = nd >= 2; if (gFHasY) gFYest = gPaDl[nd - 2];
+  gFPdh = gFHasY ? LiqState(gFYest.h, -1) : 0; gFPdl = gFHasY ? LiqState(gFYest.l, 1) : 0;
+  gFAtrD = NA; if (nd - 1 > 14) { double aa[]; Atr(gPaDl, nd - 1, 14, aa); gFAtrD = aa[nd - 2]; }
+  gFDayHi = MathMax(gFToday.h, px); gFDayLo = MathMin(gFToday.l, px);
+  gFRng = !IsNA(gFF.hi) && !IsNA(gFF.lo) && gFF.hi > gFF.lo ? (px - gFF.lo) / (gFF.hi - gFF.lo) : NA;
+  gFOk = true;
+  return true;
+}
+
+//--- words, as on the site
+string TfLbl(int tf) { return tf == TF_TOP ? "Daily" : tf == TF_MID ? "4H" : "1H"; }
+string PoiName(int t) {
+  return t == T_RANGEOB ? "range order block" : t == T_SHADOW ? "shadow block" : t == T_HIDDEN ? "hidden POI" : t == T_LIQGRAB ? "liquidity grab"
+       : t == T_BREAKER ? "breaker block" : t == T_FVG ? "fair value gap" : "order block";
+}
+string ZoneShort(int t) {
+  return t == T_RANGEOB ? "range OB" : t == T_SHADOW ? "shadow block" : t == T_HIDDEN ? "hidden POI" : t == T_LIQGRAB ? "liquidity grab"
+       : t == T_BREAKER ? "breaker" : t == T_FVG ? "FVG" : "OB";
+}
+string PxN(double v) { return IsNA(v) ? "–" : Px(v); }
+string PctOf(double v, double base) { return (v >= 0 ? "+" : "−") + DoubleToString(MathAbs(v / base * 100), 2) + "%"; }
+string TShort(long utcMs) {
+  MqlDateTime d; TimeToStruct((datetime)(utcMs / 1000 + PlanUtcOffset * 3600), d);
+  string W[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+  return W[d.day_of_week] + StringFormat(" %02d:%02d", d.hour, d.min);
+}
+string UpWord(int t) { return t > 0 ? "Up" : t < 0 ? "Down" : "Unclear"; }
+color  UpCol(int t) { return t > 0 ? C_UP : t < 0 ? C_DOWN : C_TEXT; }
+string PaSummary() {
+  if (!gFOk) return "Reading the market…";
+  int d = gFD.trend, h = gFF.trend;
+  string lead = d > 0 ? "Buyers lead on the Daily" : d < 0 ? "Sellers lead on the Daily" : "The Daily has no clear direction";
+  string hw = h > 0 ? "up" : h < 0 ? "down" : "unclear";
+  string h4 = d == 0 ? "the 4H is " + hw : h == d ? "the 4H is moving with it" : "the 4H is pulling back against it";
+  string z = "";
+  if (ArraySize(gIn) > 0) z = "Price is inside a " + TfLbl(gPaZ[gIn[0]].tf) + " " + PoiName(gPaZ[gIn[0]].type);
+  else if (!IsNA(gFRng)) { string part = gFRng > 1 ? "area above" : gFRng < 0 ? "area below" : gFRng >= 0.5 ? "upper half" : "lower half"; z = "Price is in the " + part + " of the 4H range"; }
+  return lead + ", and " + h4 + "." + (z != "" ? " " + z + "." : "");
+}
+string Flip(const Struc &s, string name) {
+  if (s.trend > 0 && !IsNA(s.lo)) return "A " + name + " close below " + Px(s.lo) + " turns it down";
+  if (s.trend < 0 && !IsNA(s.hi)) return "A " + name + " close above " + Px(s.hi) + " turns it up";
+  if (!IsNA(s.hi)) return "It turns up on a close above " + Px(s.hi) + ", down below " + PxN(s.lo);
+  return "";
+}
+string WhereText() {
+  double r = gFRng;
+  if (r >= 0.5 && r <= 1) return "Upper half (premium): buyers usually wait for a dip";
+  if (r < 0.5 && r >= 0) return "Lower half (discount): sellers usually wait for a rise";
+  if (r > 1) return gFF.trend > 0 ? "Past the last confirmed 4H swing high (" + PxN(gFF.hi) + "): the move up is extending"
+                                  : "Past the last 4H swing high (" + PxN(gFF.hi) + "): a 4H close above it turns the 4H up";
+  return gFF.trend < 0 ? "Past the last confirmed 4H swing low (" + PxN(gFF.lo) + "): the move down is extending"
+                       : "Past the last 4H swing low (" + PxN(gFF.lo) + "): a 4H close below it turns the 4H down";
+}
+// the site's wait text (what the strategy waits for), from the swing run
+string TgkWait() {
+  if (gPaDir == 0) return "No clear Daily direction: no trades on this market for now.";
+  bool up = gPaDir > 0; string side = up ? "buys" : "sells", who = up ? "buyers" : "sellers", beyond = up ? "above" : "below", ud = up ? "up" : "down";
+  if (gPaPhase == -1) return !IsNA(gPaLastMedLow)
+    ? "Daily " + ud + ", 4H counter running. No " + side + " " + beyond + " " + Px(gPaLastMedLow) + " (the medium counter " + (up ? "low" : "high") + ", where " + who + " found value). Waiting for price to get there and react at a 4H POI."
+    : "Daily " + ud + ", 4H counter running. Waiting for it to end at a 4H POI.";
+  if (gPaMedOn && gPaMedReached) return "Daily and 4H " + ud + ". The medium counter reached where " + who + " found value; the minor pro-trend is running. Next: flag sweeps, or an order if price fails before " + Px(gPaMedHigh) + " or sweeps it.";
+  if (gPaMedOn && !IsNA(gPaMedValue)) return "Daily and 4H " + ud + ". Medium counter running from " + Px(gPaMedHigh) + ": " + side + " only " + (up ? "at or below" : "at or above") + " " + Px(gPaMedValue) + ", where " + who + " found value.";
+  return "Daily and 4H " + ud + " (pro-trend). Waiting for a medium counter (a reaction at a previous 4H/Daily POI) or a flag sweep.";
+}
+string LiqText(int st, double v) {
+  return st == 1 ? "Swept today: price went past it and closed back" : st == 2 ? "Broken today: a 1H candle closed past it" : "Not reached today (" + PctOf(v - gFpx, gFpx) + " away)";
+}
+// chart patterns of the last 2 days, newest first (changes of character left out, as on the site)
+int RecentPats(long now, int &ix[]) {
+  double ky[]; ArrayResize(ix, 0); int n = ArraySize(gPat);
+  for (int k = 0; k < n; k++) if (gPat[k].avail > now - 48 * 3600000L && !PatIsChoch(gPat[k].type)) PushIK(ix, ky, k, -(double)gPat[k].avail);
+  SortByKey(ix, ky);
+  return ArraySize(ix);
+}
+string PatLbl(int k) { return PatName(gPat[k].type) + " (" + (gPat[k].tf == 240 ? "4H" : "1H") + ")"; }
+// the signal card's pattern line: patterns that agree with the signal, and those that point the other way
+string PatLine(int dir, long now) {
+  int ix[]; int n = RecentPats(now, ix); string f = "", a = ""; int nf = 0, na = 0;
+  for (int j = 0; j < n; j++) {
+    string l = PatLbl(ix[j]);
+    if (gPat[ix[j]].dir == dir) { if (nf < 2 && StringFind(f, l) < 0) { f += (nf ? " · " : "") + l + " agrees"; nf++; } }
+    else if (na < 2 && StringFind(a, l) < 0) { a += (na ? " · " : "") + l + " against"; na++; }
+  }
+  if (nf == 0 && na == 0) return "Chart patterns: none in the last 2 days";
+  return "Chart patterns: " + f + (nf && na ? " · " : "") + a;
+}
+
+//+------------------------------------------------------------------+
+//| chart: black, green up candles, red down candles                  |
+//+------------------------------------------------------------------+
+void ApplyChartColors() {
+  if (!ChartColors) return;
+  ChartSetInteger(0, CHART_MODE, CHART_CANDLES);
+  ChartSetInteger(0, CHART_COLOR_BACKGROUND, clrBlack);
+  ChartSetInteger(0, CHART_COLOR_FOREGROUND, C_TEXT);
+  ChartSetInteger(0, CHART_COLOR_GRID, C'36,36,40');
+  ChartSetInteger(0, CHART_SHOW_GRID, false);
+  ChartSetInteger(0, CHART_COLOR_CHART_UP, C_UP);       // up candle outline and wick
+  ChartSetInteger(0, CHART_COLOR_CANDLE_BULL, C_UP);    // up candle body
+  ChartSetInteger(0, CHART_COLOR_CHART_DOWN, C_DOWN);   // down candle outline and wick
+  ChartSetInteger(0, CHART_COLOR_CANDLE_BEAR, C_DOWN);  // down candle body
+  ChartSetInteger(0, CHART_COLOR_CHART_LINE, C_TEXT);
+  ChartSetInteger(0, CHART_COLOR_VOLUME, C'90,90,96');
+  ChartSetInteger(0, CHART_COLOR_BID, C_GOLD);
+  ChartSetInteger(0, CHART_COLOR_ASK, C'120,120,126');
+  ChartSetInteger(0, CHART_COLOR_LAST, C_GOLD);
+  ChartSetInteger(0, CHART_COLOR_STOP_LEVEL, C_DOWN);
+  ChartSetInteger(0, CHART_SHOW_BID_LINE, true);
+  ChartSetInteger(0, CHART_SHOW_ASK_LINE, false);
+  ChartSetInteger(0, CHART_SHOW_VOLUMES, CHART_VOLUME_HIDE);
+  ChartSetInteger(0, CHART_SHOW_PERIOD_SEP, false);
+  ChartSetInteger(0, CHART_SHOW_OBJECT_DESCR, false);
+  ChartSetInteger(0, CHART_SHOW_TRADE_LEVELS, true);
+  ChartSetInteger(0, CHART_FOREGROUND, false);
+  ChartSetInteger(0, CHART_SHIFT, true);                // room on the right for the level names
+  ChartSetDouble(0, CHART_SHIFT_SIZE, 22);
+}
+
+// zones and levels on the chart (redrawn each second and when the chart moves)
+string CName(string kind, int n) { return "SMC.c." + kind + "." + (string)n; }
+void CHide(string nm) { ObjectSetInteger(0, nm, OBJPROP_SELECTABLE, false); ObjectSetInteger(0, nm, OBJPROP_HIDDEN, true); }
+int PriceY(double v) { int x = 0, y = 0; ChartTimePriceToXY(0, 0, TimeCurrent(), v, x, y); return y; }
+void DrawChart() {
+  ObjectsDeleteAll(0, "SMC.c.");
+  if (!gFOk) return;
+  double vmax = ChartGetDouble(0, CHART_PRICE_MAX), vmin = ChartGetDouble(0, CHART_PRICE_MIN), vr = vmax - vmin;
+  int ps = PeriodSeconds(_Period); datetime tLast = iTime(_Symbol, _Period, 0); if (tLast == 0) tLast = TimeCurrent();
+  datetime tRight = tLast + 200 * ps;
+  if (ShowZones) {
+    // the nearest live zones around price, drawn from where they formed: inside, then above, then below.
+    // A zone mostly inside one of the same side already drawn is left off, so the candles stay easy to read.
+    int nz = MathMax(0, ZonesOnChart);
+    int zl[]; int nzl = 0;
+    for (int j = 0; j < ArraySize(gIn) && j < nz; j++) { nzl++; ArrayResize(zl, nzl); zl[nzl - 1] = gIn[j]; }
+    for (int j = 0; j < ArraySize(gAb) && j < nz; j++) { nzl++; ArrayResize(zl, nzl); zl[nzl - 1] = gAb[j]; }
+    for (int j = 0; j < ArraySize(gBe) && j < nz; j++) { nzl++; ArrayResize(zl, nzl); zl[nzl - 1] = gBe[j]; }
+    int used[]; int nu = 0; int drawn[]; int nd = 0;
+    for (int j = 0; j < nzl; j++) {
+      int k = zl[j]; double top = gPaZ[k].top, bot = gPaZ[k].bot; int d = gPaZ[k].dir;
+      if (vr > 0 && (top < vmin || bot > vmax)) continue;
+      bool covered = false;
+      for (int q = 0; q < nd; q++) {
+        int o = drawn[q]; if (gPaZ[o].dir != d) continue;
+        double ov = MathMin(top, gPaZ[o].top) - MathMax(bot, gPaZ[o].bot);
+        if (top > bot && ov > 0.5 * (top - bot)) covered = true;
+      }
+      if (covered) continue;
+      nd++; ArrayResize(drawn, nd); drawn[nd - 1] = k;
+      // a dark fill behind the candles, with a thin edge; a wide zone (often Daily) gets the edge only
+      bool tall = vr > 0 && (MathMin(top, vmax) - MathMax(bot, vmin)) / vr > 0.3;
+      string tip = TfLbl(gPaZ[k].tf) + " " + PoiName(gPaZ[k].type) + " (" + (d > 0 ? "buy" : "sell") + ") " + Px(bot) + "–" + Px(top);
+      if (!tall) {
+        string nf = CName("zf", j);
+        ObjectCreate(0, nf, OBJ_RECTANGLE, 0, ToServer(gPaZ[k].t), top, tRight, bot); CHide(nf);
+        ObjectSetInteger(0, nf, OBJPROP_COLOR, d > 0 ? C_BUYZ : C_SELLZ); ObjectSetInteger(0, nf, OBJPROP_FILL, true); ObjectSetInteger(0, nf, OBJPROP_BACK, true);
+        ObjectSetString(0, nf, OBJPROP_TOOLTIP, tip);
+      }
+      string nm = CName("z", j);
+      ObjectCreate(0, nm, OBJ_RECTANGLE, 0, ToServer(gPaZ[k].t), top, tRight, bot); CHide(nm);
+      ObjectSetInteger(0, nm, OBJPROP_COLOR, d > 0 ? C_BUYZL : C_SELLZL);
+      ObjectSetInteger(0, nm, OBJPROP_FILL, false);
+      ObjectSetInteger(0, nm, OBJPROP_BACK, true);
+      ObjectSetInteger(0, nm, OBJPROP_STYLE, STYLE_SOLID);
+      ObjectSetInteger(0, nm, OBJPROP_WIDTH, 1);
+      ObjectSetString(0, nm, OBJPROP_TOOLTIP, tip);
+      // its name, just right of the last candle; skipped if it would sit on another name
+      double ly = d > 0 ? bot : top; if (vr > 0) ly = d > 0 ? MathMax(ly, vmin + vr * 0.01) : MathMin(ly, vmax - vr * 0.01); // keep the name on screen
+      int py = PriceY(ly); bool clash = false;
+      for (int q = 0; q < nu; q++) if (MathAbs(used[q] - py) < 14) clash = true;
+      if (clash) continue;
+      nu++; ArrayResize(used, nu); used[nu - 1] = py;
+      string tn = CName("zt", j);
+      ObjectCreate(0, tn, OBJ_TEXT, 0, tLast + 2 * ps, ly); CHide(tn);
+      ObjectSetString(0, tn, OBJPROP_TEXT, TfLbl(gPaZ[k].tf) + " " + ZoneShort(gPaZ[k].type));
+      ObjectSetString(0, tn, OBJPROP_FONT, FONT);
+      ObjectSetInteger(0, tn, OBJPROP_FONTSIZE, 8);
+      ObjectSetInteger(0, tn, OBJPROP_COLOR, d > 0 ? C_UP : C_DOWN);
+      ObjectSetInteger(0, tn, OBJPROP_ANCHOR, d > 0 ? ANCHOR_LEFT_LOWER : ANCHOR_LEFT_UPPER);
+    }
+  }
+  if (ShowLevels) {
+    // the site's key levels: Daily and 4H swings, yesterday's high and low, and the main signal's entry, stop and target
+    double lv[]; string ln[]; color lc[]; int ls[]; int n = 0;
+    double v0[9]; string n0[9]; color c0[9]; int s0[9]; int m = 0;
+    v0[m] = gFD.hi; n0[m] = "Daily swing high"; c0[m] = C_DSW; s0[m] = STYLE_DASH; m++;
+    v0[m] = gFD.lo; n0[m] = "Daily swing low"; c0[m] = C_DSW; s0[m] = STYLE_DASH; m++;
+    v0[m] = gFF.hi; n0[m] = "4H swing high"; c0[m] = C_HSW; s0[m] = STYLE_DOT; m++;
+    v0[m] = gFF.lo; n0[m] = "4H swing low"; c0[m] = C_HSW; s0[m] = STYLE_DOT; m++;
+    v0[m] = gFHasY ? gFYest.h : NA; n0[m] = "Yesterday high"; c0[m] = C_YDAY; s0[m] = STYLE_DASHDOTDOT; m++;
+    v0[m] = gFHasY ? gFYest.l : NA; n0[m] = "Yesterday low"; c0[m] = C_YDAY; s0[m] = STYLE_DASHDOTDOT; m++;
+    // the main signal (the EA's own orders and trades already show their levels in MetaTrader)
+    if (ArraySize(gV) > 0 && OurCount(-1, gR[gV[0].rec].stk, gR[gV[0].rec].dir) == 0) {
+      SigRec r = gR[gV[0].rec];
+      v0[m] = r.entry; n0[m] = "Entry"; c0[m] = C_GOLD; s0[m] = STYLE_DASH; m++;
+      v0[m] = r.sl; n0[m] = "Stop"; c0[m] = C_DOWN; s0[m] = STYLE_DASH; m++;
+      v0[m] = r.tp; n0[m] = "Target"; c0[m] = C_UP; s0[m] = STYLE_DASH; m++;
+    }
+    for (int k = 0; k < m; k++) {
+      if (IsNA(v0[k]) || (vr > 0 && (v0[k] < vmin || v0[k] > vmax))) continue;
+      n++; ArrayResize(lv, n); ArrayResize(ln, n); ArrayResize(lc, n); ArrayResize(ls, n);
+      lv[n - 1] = v0[k]; ln[n - 1] = n0[k]; lc[n - 1] = c0[k]; ls[n - 1] = s0[k];
+    }
+    // highest first; levels at the same price share one line and one name
+    for (int x = 1; x < n; x++) {
+      double a = lv[x]; string b = ln[x]; color c = lc[x]; int s = ls[x]; int y = x - 1;
+      while (y >= 0 && lv[y] < a) { lv[y + 1] = lv[y]; ln[y + 1] = ln[y]; lc[y + 1] = lc[y]; ls[y + 1] = ls[y]; y--; }
+      lv[y + 1] = a; ln[y + 1] = b; lc[y + 1] = c; ls[y + 1] = s;
+    }
+    int w = 0;
+    for (int k = 0; k < n; k++) {
+      if (w > 0 && MathAbs(lv[w - 1] - lv[k]) <= MathAbs(lv[k]) * 2e-5) { string t = ln[k]; StringReplace(t, "Yesterday ", "yday "); ln[w - 1] += " · " + t; continue; }
+      lv[w] = lv[k]; ln[w] = ln[k]; lc[w] = lc[k]; ls[w] = ls[k]; w++;
+    }
+    int lastY = -100;
+    for (int k = 0; k < w; k++) {
+      string nm = CName("l", k);
+      ObjectCreate(0, nm, OBJ_HLINE, 0, 0, lv[k]); CHide(nm);
+      ObjectSetInteger(0, nm, OBJPROP_COLOR, lc[k]); ObjectSetInteger(0, nm, OBJPROP_STYLE, ls[k]); ObjectSetInteger(0, nm, OBJPROP_WIDTH, 1);
+      ObjectSetInteger(0, nm, OBJPROP_BACK, true);
+      ObjectSetString(0, nm, OBJPROP_TOOLTIP, ln[k] + " " + Px(lv[k]));
+      // the name sits on its line at the right edge, pushed down when two would touch
+      int y = (int)MathMax(PriceY(lv[k]), lastY + 14); lastY = y;
+      string tn = CName("lt", k);
+      ObjectCreate(0, tn, OBJ_LABEL, 0, 0, 0); CHide(tn);
+      ObjectSetInteger(0, tn, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
+      ObjectSetInteger(0, tn, OBJPROP_ANCHOR, ANCHOR_RIGHT_LOWER);
+      ObjectSetInteger(0, tn, OBJPROP_XDISTANCE, 8);
+      ObjectSetInteger(0, tn, OBJPROP_YDISTANCE, y);
+      ObjectSetString(0, tn, OBJPROP_TEXT, ln[k] + "  " + Px(lv[k]));
+      ObjectSetString(0, tn, OBJPROP_FONT, FONT);
+      ObjectSetInteger(0, tn, OBJPROP_FONTSIZE, 8);
+      ObjectSetInteger(0, tn, OBJPROP_COLOR, lc[k]);
+    }
+  }
+}
+
+//+------------------------------------------------------------------+
+//| panel: one page at a time, so the chart stays clear               |
+//+------------------------------------------------------------------+
+#define PG_PA 0
+#define PG_TODAY 1
+#define PG_ZONES 2
+#define PG_SIGNALS 3
+#define PX0 8
+#define PY0 28
+#define PW 540
+int  gPage = PG_PA;
+bool gHide = false;
+int  gPt = 0, gPtPrev = 0, gPb = 0, gPbPrev = 0;
+string PageKey() { return "SMC.ui." + _Symbol + ".page"; }
+void PText(int x, int y, string text, color c, int fs = 9, bool bold = false, int anchor = ANCHOR_LEFT_UPPER) {
+  string nm = "SMC.pt." + (string)gPt; gPt++;
+  if (ObjectFind(0, nm) < 0) { ObjectCreate(0, nm, OBJ_LABEL, 0, 0, 0); CHide(nm); }
+  ObjectSetInteger(0, nm, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+  ObjectSetInteger(0, nm, OBJPROP_ANCHOR, anchor);
+  ObjectSetInteger(0, nm, OBJPROP_XDISTANCE, x);
+  ObjectSetInteger(0, nm, OBJPROP_YDISTANCE, y);
+  ObjectSetString(0, nm, OBJPROP_TEXT, text);
+  ObjectSetString(0, nm, OBJPROP_FONT, bold ? FONTB : FONT);
+  ObjectSetInteger(0, nm, OBJPROP_FONTSIZE, fs);
+  ObjectSetInteger(0, nm, OBJPROP_COLOR, c);
+}
+void PBox(int x, int y, int w, int h, color c) {
+  string nm = "SMC.pb." + (string)gPb; gPb++;
+  if (ObjectFind(0, nm) < 0) { ObjectCreate(0, nm, OBJ_RECTANGLE_LABEL, 0, 0, 0); CHide(nm); }
+  ObjectSetInteger(0, nm, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+  ObjectSetInteger(0, nm, OBJPROP_XDISTANCE, x); ObjectSetInteger(0, nm, OBJPROP_YDISTANCE, y);
+  ObjectSetInteger(0, nm, OBJPROP_XSIZE, w); ObjectSetInteger(0, nm, OBJPROP_YSIZE, h);
+  ObjectSetInteger(0, nm, OBJPROP_BGCOLOR, c); ObjectSetInteger(0, nm, OBJPROP_BORDER_TYPE, BORDER_FLAT); ObjectSetInteger(0, nm, OBJPROP_COLOR, c);
+}
+int Wrap(string s, int width, string &out[]) {
+  string words[]; int nw = StringSplit(s, ' ', words); ArrayResize(out, 0); string cur = ""; int n = 0;
+  for (int k = 0; k < nw; k++) {
+    string w = words[k]; if (w == "") continue;
+    if (cur == "") cur = w;
+    else if (StringLen(cur) + 1 + StringLen(w) <= width) cur += " " + w;
+    else { n++; ArrayResize(out, n); out[n - 1] = cur; cur = w; }
+  }
+  if (cur != "") { n++; ArrayResize(out, n); out[n - 1] = cur; }
+  return n;
+}
+int PPara(int x, int y, string s, int width, color c, int lh = 16) {
+  string l[]; int n = Wrap(s, width, l);
+  for (int k = 0; k < n; k++) { PText(x, y, l[k], c); y += lh; }
+  return y;
+}
+// one fact: name on the left, the value (coloured), an optional note after it, then the explanation underneath
+int PRow(int y, string key, string val, color vc, string note, string detail) {
+  PText(PX0 + 12, y, key, C_MUTED);
+  PText(PX0 + 140, y, val, vc, 9, true);
+  if (note != "") PText(PX0 + 140 + 8 + 7 * StringLen(val), y, note, C_MUTED);
+  y += 17;
+  if (detail != "") y = PPara(PX0 + 140, y, detail, 60, C_DETAIL, 15);
+  return y + 7;
+}
+void PButton(int k, string text, bool on) {
+  string nm = "SMC.p.b" + (string)k;
+  if (ObjectFind(0, nm) < 0) { ObjectCreate(0, nm, OBJ_BUTTON, 0, 0, 0); CHide(nm); }
+  ObjectSetInteger(0, nm, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+  ObjectSetInteger(0, nm, OBJPROP_XDISTANCE, PX0 + 8 + k * 105); ObjectSetInteger(0, nm, OBJPROP_YDISTANCE, PY0 + 8);
+  ObjectSetInteger(0, nm, OBJPROP_XSIZE, 101); ObjectSetInteger(0, nm, OBJPROP_YSIZE, 24);
+  ObjectSetString(0, nm, OBJPROP_TEXT, text); ObjectSetString(0, nm, OBJPROP_FONT, FONT); ObjectSetInteger(0, nm, OBJPROP_FONTSIZE, 9);
+  ObjectSetInteger(0, nm, OBJPROP_COLOR, on ? clrWhite : C_DETAIL);
+  ObjectSetInteger(0, nm, OBJPROP_BGCOLOR, on ? C_BTNON : C_BTN);
+  ObjectSetInteger(0, nm, OBJPROP_BORDER_COLOR, on ? C_BTNON : C_EDGE);
+  ObjectSetInteger(0, nm, OBJPROP_STATE, false);
+}
+int PTitle(int y) {
+  PText(PX0 + 12, y, gName, C_TEXT, 11, true);
+  PText(PX0 + 12 + 9 * StringLen(gName) + 10, y + 3, _Symbol, C_MUTED);
+  if (gFOk) PText(PX0 + PW - 12, y, Px(gFpx), C_GOLD, 11, true, ANCHOR_RIGHT_UPPER);
+  return y + 26;
+}
+int PagePA(int y, long now) {
+  y = PTitle(y);
+  y = PPara(PX0 + 12, y, PaSummary(), 80, C_TEXT, 17) + 8;
+  if (!gFOk) return y;
+  int dT = gFD.trend, hT = gFF.trend;
+  y = PRow(y, "Daily trend", UpWord(dT), UpCol(dT), "", "Swing high " + PxN(gFD.hi) + ", swing low " + PxN(gFD.lo) + ". " + Flip(gFD, "Daily"));
+  y = PRow(y, "4H trend", UpWord(hT), UpCol(hT), dT != 0 ? (hT == dT ? "with the Daily" : "against the Daily") : "", "Swing high " + PxN(gFF.hi) + ", swing low " + PxN(gFF.lo) + ". " + Flip(gFF, "4H"));
+  if (!IsNA(gFRng)) {
+    string v = gFRng > 1 ? "Above the 4H range" : gFRng < 0 ? "Below the 4H range" : IntegerToString((int)MathRound(gFRng * 100)) + "% up the 4H range";
+    PText(PX0 + 12, y, "Where price is", C_MUTED); PText(PX0 + 140, y, v, C_TEXT, 9, true); y += 19;
+    // the range bar: the 4H swing low on the left, the swing high on the right
+    PBox(PX0 + 140, y + 3, 200, 4, C_TRACK);
+    PBox(PX0 + 140 + (int)MathRound(MathMax(0, MathMin(1, gFRng)) * 196), y - 1, 4, 12, C_GOLD);
+    PText(PX0 + 140 + 206, y - 3, "low → high", C_MUTED, 8);
+    y += 15; y = PPara(PX0 + 140, y, WhereText(), 60, C_DETAIL, 15) + 7;
+  }
+  if (ArraySize(gV) > 0) {
+    SigRec r = gR[gV[0].rec];
+    string side = r.dir > 0 ? "Buy " : "Sell ";
+    y = PRow(y, "Strategy step", side + (gV[0].st == V_LIVE ? "signal live now" : "limit order out"), r.dir > 0 ? C_UP : C_DOWN, "",
+             "Entry " + Px(r.entry) + ", stop " + Px(r.sl) + ", take profit " + Px(r.tp) + "." + (gClash ? " Swing and intraday point opposite ways: standing aside." : ""));
+  } else y = PRow(y, "Strategy step", "Waiting", C_TEXT, "", TgkWait());
+  // what the colours on the chart mean
+  y += 2;
+  PText(PX0 + 12, y, "■ Buy zone", C_UP, 8); PText(PX0 + 98, y, "■ Sell zone", C_DOWN, 8); PText(PX0 + 186, y, "— Daily swing", C_DSW, 8);
+  PText(PX0 + 286, y, "··· 4H swing", C_HSW, 8); PText(PX0 + 374, y, "-·- Yesterday", C_YDAY, 8); PText(PX0 + 466, y, "— Signal", C_GOLD, 8);
+  return y + 18;
+}
+int PageToday(int y, long now) {
+  y = PTitle(y);
+  if (!gFOk) return PPara(PX0 + 12, y, "Reading the market…", 80, C_TEXT, 17);
+  double mv = gFpx - gFToday.o, dr = gFDayHi - gFDayLo;
+  y = PRow(y, "Today", PctOf(mv, gFToday.o), mv >= 0 ? C_UP : C_DOWN, "from the open",
+           "Range " + Px(dr) + (!IsNA(gFAtrD) && gFAtrD > 0 ? ", " + IntegerToString((int)MathRound(dr / gFAtrD * 100)) + "% of a normal day (14-day average " + Px(gFAtrD) + ")" : ""));
+  if (gFHasY) {
+    y = PRow(y, "Yesterday's high", Px(gFYest.h), C_YDAY, "", LiqText(gFPdh, gFYest.h));
+    y = PRow(y, "Yesterday's low", Px(gFYest.l), C_YDAY, "", LiqText(gFPdl, gFYest.l));
+  }
+  int ix[]; int n = RecentPats(now, ix); if (n > 4) n = 4;
+  PText(PX0 + 12, y, "Chart patterns", C_MUTED); PText(PX0 + 12, y + 15, "last 2 days", C_MUTED, 8);
+  if (n == 0) { PText(PX0 + 140, y, "None", C_TEXT, 9, true); y += 34; }
+  for (int j = 0; j < n; j++) {
+    int k = ix[j];
+    PText(PX0 + 140, y, PatLbl(k), C_TEXT); PText(PX0 + PW - 12, y, gPat[k].dir > 0 ? "up" : "down", gPat[k].dir > 0 ? C_UP : C_DOWN, 9, true, ANCHOR_RIGHT_UPPER);
+    y += 17;
+  }
+  if (n > 0) y = PPara(PX0 + 140, y + 2, "Patterns are support, not a reason to trade.", 60, C_MUTED, 15);
+  return y + 6;
+}
+void ZoneRow(int y, int k, string away) {
+  int d = gPaZ[k].dir;
+  PText(PX0 + 12, y, "■", d > 0 ? C_UP : C_DOWN, 8);
+  PText(PX0 + 26, y, TfLbl(gPaZ[k].tf) + " " + PoiName(gPaZ[k].type), C_TEXT);
+  PText(PX0 + 206, y, d > 0 ? "buy" : "sell", d > 0 ? C_UP : C_DOWN);
+  PText(PX0 + 240, y, Px(gPaZ[k].bot) + "–" + Px(gPaZ[k].top), C_TEXT);
+  PText(PX0 + 380, y, away, away == "inside" ? C_GOLD : C_DETAIL);
+  PText(PX0 + 446, y, TShort(gPaZ[k].t), C_DETAIL);
+  PText(PX0 + PW - 12, y, gPaZ[k].swn > 0 ? IntegerToString(gPaZ[k].swn) + "×" : "–", C_DETAIL, 9, false, ANCHOR_RIGHT_UPPER);
+}
+int PageZones(int y, long now) {
+  y = PTitle(y);
+  if (!gFOk) return PPara(PX0 + 12, y, "Reading the market…", 80, C_TEXT, 17);
+  int na = ArraySize(gAb), ni = ArraySize(gIn), nb = ArraySize(gBe);
+  if (na + ni + nb == 0) return PPara(PX0 + 12, y, "No untouched zones near price right now.", 80, C_TEXT, 17) + 4;
+  PText(PX0 + 12, y, "Zone", C_MUTED, 8); PText(PX0 + 240, y, "Price", C_MUTED, 8); PText(PX0 + 380, y, "Away", C_MUTED, 8);
+  PText(PX0 + 446, y, "Formed", C_MUTED, 8); PText(PX0 + PW - 12, y, "Swept", C_MUTED, 8, false, ANCHOR_RIGHT_UPPER);
+  y += 18;
+  // sell zones above price (farthest first), zones price is inside, then buy zones below
+  for (int j = na - 1; j >= 0; j--) { ZoneRow(y, gAb[j], PctOf(gPaZ[gAb[j]].bot - gFpx, gFpx)); y += 18; }
+  // where price is now, between the zones above and below
+  PText(PX0 + 26, y + 1, "price now " + Px(gFpx), C_GOLD, 8); PBox(PX0 + 150, y + 8, PW - 162, 1, C_EDGE); y += 20;
+  for (int j = 0; j < ni; j++) { ZoneRow(y, gIn[j], "inside"); y += 18; }
+  for (int j = 0; j < nb; j++) { ZoneRow(y, gBe[j], PctOf(gPaZ[gBe[j]].top - gFpx, gFpx)); y += 18; }
+  y = PPara(PX0 + 12, y + 4, "Formed is your time. Swept: how often price ran through the zone's far edge and closed back.", 80, C_MUTED, 15);
+  return y + 4;
+}
+int PageSignals(int y, long now) {
+  bool algo = TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) && MQLInfoInteger(MQL_TRADE_ALLOWED);
+  PText(PX0 + 12, y, "Signals", C_TEXT, 11, true);
+  PText(PX0 + PW - 12, y + 2, algo ? "auto trading on" : "ALGO TRADING OFF: drawing only, no trades or alerts", algo ? C_UP : C_DOWN, 9, true, ANCHOR_RIGHT_UPPER);
+  y += 24;
+  PText(PX0 + 12, y, "Broker clock " + ClockText(), C_MUTED, 8); y += 18;
+  if (StringLen(gDataNote) > 0) y = PPara(PX0 + 12, y, gDataNote, 80, C_GOLD, 16) + 4;
+  for (int stk = 0; stk < 3; stk++) y = PPara(PX0 + 12, y, StackLine(stk, now), 80, StackOn(stk) ? C_TEXT : C_MUTED, 16) + 4;
+  y += 4;
+  if (gClash) y = PPara(PX0 + 12, y, "Stand aside: swing and intraday point opposite ways", 80, C_GOLD, 16);
+  else if (ArraySize(gV) > 0) {
+    SigRec r = gR[gV[0].rec];
+    string t = StringFormat("%s: %s %s · %s · don't enter past %s", gV[0].st == V_LIVE ? "Enter now" : "Order waiting", r.dir > 0 ? "buy" : "sell", gV[0].st == V_LIVE ? "at market" : "limit " + Px(r.entry), Levels(r), Px(RunLevel(r)));
+    y = PPara(PX0 + 12, y, t, 80, r.dir > 0 ? C_UP : C_DOWN, 16);
+    y = PPara(PX0 + 12, y, PatLine(r.dir, now), 80, C_DETAIL, 15);
+  } else y = PPara(PX0 + 12, y, "Nothing to do now", 80, C_TEXT, 16);
+  y += 6;
+  y = PPara(PX0 + 12, y, PlanText, 80, C_DETAIL, 15);
+  if (StringLen(gPlanStop) > 0) y = PPara(PX0 + 12, y, "PLAN LIMIT: " + gPlanStop, 80, C_DOWN, 16);
+  if (StringLen(gLastAction) > 0) y = PPara(PX0 + 12, y + 4, "Last: " + gLastAction, 80, C_MUTED, 15);
+  return y + 6;
+}
+void DrawPanel(long now) {
+  if (!ShowPanel) { ObjectsDeleteAll(0, "SMC.p"); return; }
+  string bg = "SMC.p.bg";
+  if (ObjectFind(0, bg) < 0) { ObjectCreate(0, bg, OBJ_RECTANGLE_LABEL, 0, 0, 0); CHide(bg); } // made first, so it stays under the text
+  ObjectSetInteger(0, bg, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+  ObjectSetInteger(0, bg, OBJPROP_XDISTANCE, PX0); ObjectSetInteger(0, bg, OBJPROP_YDISTANCE, PY0);
+  ObjectSetInteger(0, bg, OBJPROP_XSIZE, PW);
+  ObjectSetInteger(0, bg, OBJPROP_BGCOLOR, C_PANEL); ObjectSetInteger(0, bg, OBJPROP_BORDER_TYPE, BORDER_FLAT); ObjectSetInteger(0, bg, OBJPROP_COLOR, C_EDGE);
+  PButton(0, "Price action", !gHide && gPage == PG_PA);
+  PButton(1, "Today", !gHide && gPage == PG_TODAY);
+  PButton(2, "Zones", !gHide && gPage == PG_ZONES);
+  PButton(3, "Signals", !gHide && gPage == PG_SIGNALS);
+  PButton(4, gHide ? "Show" : "Hide", false);
+  gPt = 0; gPb = 0;
+  int y = PY0 + 44;
+  if (!gHide) y = gPage == PG_TODAY ? PageToday(y, now) : gPage == PG_ZONES ? PageZones(y, now) : gPage == PG_SIGNALS ? PageSignals(y, now) : PagePA(y, now);
+  ObjectSetInteger(0, bg, OBJPROP_YSIZE, gHide ? 40 : y - PY0 + 4);
+  for (int k = gPt; k < gPtPrev; k++) ObjectDelete(0, "SMC.pt." + (string)k);
+  for (int k = gPb; k < gPbPrev; k++) ObjectDelete(0, "SMC.pb." + (string)k);
+  gPtPrev = gPt; gPbPrev = gPb;
+}
+void Draw(long now) {
+  double px = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+  PaFacts(now, px);
+  DrawChart();
+  DrawPanel(now);
+  ChartRedraw();
 }
 
 //+------------------------------------------------------------------+
@@ -652,15 +1203,19 @@ void Process(bool force) {
   gLastProc = TimeTradeServer();
   long now = NowUtcMs();
   if (newBar || !gReady) { if (RunEngines()) { gReady = true; gLastM15 = m15; } }
-  if (!gReady) { Panel(now); return; }
+  if (!gReady) { Draw(now); return; }
   double px = SymbolInfoDouble(_Symbol, SYMBOL_BID);
   BuildView(now, px);
   CheckPlan(now);
-  ManagePositions(now);
-  ManageOrders(now, TradeRec());
-  if (StringLen(gPlanStop) > 0) NotifyOnce("planstop" + gPlanStop, "plan limit reached: " + gPlanStop + ". No new trades.");
-  NewEntries(now, px);
-  Panel(now);
+  // Algo Trading off (the toolbar button or the EA's own tick box): the EA only draws, it neither trades nor alerts.
+  // This also keeps a second copy (e.g. your own MT5 next to a virtual server) from sending every alert twice.
+  if (TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) && MQLInfoInteger(MQL_TRADE_ALLOWED)) {
+    ManagePositions(now);
+    ManageOrders(now, TradeRec());
+    if (StringLen(gPlanStop) > 0) NotifyOnce("planstop" + gPlanStop, "plan limit reached: " + gPlanStop + ". No new trades.");
+    NewEntries(now, px);
+  }
+  Draw(now);
 }
 int OnInit() {
   DetectClock();
@@ -674,6 +1229,9 @@ int OnInit() {
   trade.SetDeviationInPoints(50);
   trade.LogLevel(LOG_LEVEL_ERRORS);
   CleanMemory();
+  Comment("");
+  ApplyChartColors();
+  if (GlobalVariableCheck(PageKey())) { int pg = (int)GlobalVariableGet(PageKey()); gHide = pg >= 10; gPage = pg % 10; }
   gStkDir[0] = 0; gStkDir[1] = 0; gStkPhase[0] = 0; gStkPhase[1] = 0;
   Print("SMC: ", gName, " (", _Symbol, ") · broker clock ", ClockText(), " · engine spread ", DoubleToString(gSpread, 2), " · risk ", DoubleToString(RiskPercent, 2), "%");
   if (!MQLInfoInteger(MQL_TESTER) && PushAlerts && !TerminalInfoInteger(TERMINAL_NOTIFICATIONS_ENABLED))
@@ -682,12 +1240,23 @@ int OnInit() {
   Process(true);
   return INIT_SUCCEEDED;
 }
-void OnDeinit(const int reason) { EventKillTimer(); Comment(""); }
+void OnDeinit(const int reason) { EventKillTimer(); Comment(""); ObjectsDeleteAll(0, "SMC.p"); ObjectsDeleteAll(0, "SMC.c."); ChartRedraw(); }
+// panel buttons, and redraw the zones and level names when the chart is scrolled or zoomed
+void OnChartEvent(const int id, const long &lparam, const double &dparam, const string &sparam) {
+  if (id == CHARTEVENT_OBJECT_CLICK && StringFind(sparam, "SMC.p.b") == 0) {
+    int b = (int)StringToInteger(StringSubstr(sparam, 7));
+    if (b == 4) gHide = !gHide; else { gPage = b; gHide = false; }
+    GlobalVariableSet(PageKey(), gPage + (gHide ? 10 : 0));
+    DrawPanel(NowUtcMs()); ChartRedraw();
+  }
+  if (id == CHARTEVENT_CHART_CHANGE && gFOk) { DrawChart(); ChartRedraw(); }
+}
 void OnTick() { Process(false); }
 void OnTimer() { Process(false); }
 // stop loss / take profit hits at the broker
 void OnTradeTransaction(const MqlTradeTransaction &tr, const MqlTradeRequest &req, const MqlTradeResult &res) {
   if (tr.type != TRADE_TRANSACTION_DEAL_ADD || tr.symbol != _Symbol) return;
+  if (!TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) || !MQLInfoInteger(MQL_TRADE_ALLOWED)) return; // drawing only: no alerts
   if (!HistoryDealSelect(tr.deal)) return;
   if (!OurMagic(HistoryDealGetInteger(tr.deal, DEAL_MAGIC))) return;
   long en = HistoryDealGetInteger(tr.deal, DEAL_ENTRY);

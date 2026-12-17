@@ -192,6 +192,7 @@ ARR(Piv, gPh); ARR(Piv, gPl); ARR(Piv, gV4h); ARR(Piv, gV4l);
 ARR(Signal, gSig); ARR(int, gAct);
 long gH4Start = 0;
 int gCtxDir = 0, gCtxPhase = 0; double gCtxLastMedLow = NA, gCtxPrevMedLow = NA, gCtxPrevH4cLow = NA; long gCtxT = 0;
+bool gCtxMedOn = false, gCtxMedReached = false; double gCtxMedHigh = NA, gCtxMedValue = NA; // the medium counter at the last candle, for the wait text
 int gNE = 0;
 
 void PushPOI(int tf, int type, int dir, int i, long t, long avail, double top, double bot, int n) {
@@ -416,7 +417,7 @@ void RunTGK(CAREF(Bar, h1), int n, const TGKOpt &opt) {
   gO = opt; gNE = n;
   ArrayResize(gE, n); for (int k = 0; k < n; k++) { gE[k] = h1[k]; gE[k].end = 0; }
   ArrayResize(gPOI, 0, 4096); ArrayResize(gSw, 0, 8192); ArrayResize(gSig, 0, 1024); ArrayResize(gAct, 0, 256);
-  gCtxDir = 0; gCtxPhase = 0; gCtxLastMedLow = NA; gCtxPrevMedLow = NA; gCtxPrevH4cLow = NA; gCtxT = 0; gH4Start = 0;
+  gCtxDir = 0; gCtxPhase = 0; gCtxLastMedLow = NA; gCtxPrevMedLow = NA; gCtxPrevH4cLow = NA; gCtxT = 0; gCtxMedOn = false; gCtxMedReached = false; gCtxMedHigh = NA; gCtxMedValue = NA; gH4Start = 0;
   if (n < 2) return;
   Resample(gE, n, gO.mid, gM); Resample(gE, n, gO.top, gT);
   int n4 = ArraySize(gM), nD = ArraySize(gT);
@@ -673,6 +674,7 @@ void RunTGK(CAREF(Bar, h1), int n, const TGKOpt &opt) {
       }
     }
     gCtxDir = dir; gCtxPhase = phase; gCtxLastMedLow = lastMedLow; gCtxPrevMedLow = prevMedLow; gCtxPrevH4cLow = prevH4cLow; gCtxT = t;
+    gCtxMedOn = med.on; gCtxMedReached = med.reached; gCtxMedHigh = med.high; gCtxMedValue = med.value;
     dirPrev = dir; phasePrev = phase;
   }
 }
