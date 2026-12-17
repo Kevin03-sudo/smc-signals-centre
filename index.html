@@ -323,7 +323,7 @@ svg.big{display:block}
     <div class="row cta"><button type="button" class="mint" id="alertsBtn">Turn on alerts</button><button type="button" class="line" id="refreshBtn">Refresh now</button></div>
   </div>
   <div class="glass" aria-label="Live market">
-    <div class="gc-hd"><div><span class="gl">Live price</span><div class="gc-px" id="heroPx">–</div><span class="chg" id="heroChg"></span></div>
+    <div class="gc-hd"><div><span class="gl" id="heroLbl">Live price</span><div class="gc-px" id="heroPx">–</div><span class="chg" id="heroChg"></span></div>
       <select class="pill" id="heroSym" aria-label="Market"><option value="XAUUSD">Gold</option><option value="US500">US 500</option><option value="NAS100">NASDAQ 100</option></select></div>
     <div id="heroChart"></div>
     <div class="tiles" id="heroTiles"></div>
@@ -803,7 +803,7 @@ async function scan() {
     scan.t = setTimeout(scan, 20000);
   }
   showDiag(s.provider !== 'oanda' ? dLog.slice(-12) : down ? [down.message] : []);
-  scanning = false; renderSignals();
+  scanning = false; renderSignals(); renderHero();
 }
 function activeOf(sym, key) { const r = market[sym]?.res?.[key]; const s = r?.signals.at(-1); return s && (s.status === 'pending' || s.status === 'filled') ? s : null; }
 // all live orders for a market, without duplicates (two scanners can find the same setup)
@@ -1237,6 +1237,7 @@ const AR = {up: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="
 function renderHero() {
   const box = $('#heroChart'); if (!box || $('#heroSig').hidden) return;
   const sym = hero.sym, m = market[sym], px = priceOf(sym), sel = $('#heroSym'); if (sel.value !== sym) sel.value = sym;
+  $('#heroLbl').textContent = feedDown || (!lastScan && pricesAt) ? (pricesAt ? 'Last price · ' + tShort(pricesAt) : 'Price feed not answering') : isClosed(sym) ? 'Last price' : 'Live price';
   if (!m || !m.H1 || !px) { $('#heroPx').textContent = '–'; return; }
   const c = [...m.H1.filter(k => k.done).slice(-71).map(k => ({t: k.t, v: k.c})), {t: Date.now(), v: px}];
   const open = m.ta?.struct?.dl?.at(-1)?.o, ch = open ? px - open : 0;
