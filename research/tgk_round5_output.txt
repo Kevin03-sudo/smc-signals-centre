@@ -1,0 +1,61 @@
+Development: Gold 2004-14, US500 1st half, NAS100 1st half. Score = mean avg R per trade.
+as now                             score -0.0414  -0.062 x1408 -8.3R/yr dd136 pf0.89 | +0.015 x405 +2.4R/yr dd25 pf1.03 | -0.077 x406 -12.5R/yr dd79 pf0.87
+h1Piv=2                            score -0.1030 (-0.0616)
+h1Piv=4                            score -0.0218 (+0.0196)
+h1Piv=5                            score -0.0855 (-0.0441)
+poiPiv=1                           score -0.0383 (+0.0031)
+poiPiv=3                           score -0.0425 (-0.0012)
+wickRatio=1.25                     score -0.0494 (-0.0080)
+wickRatio=2                        score -0.0564 (-0.0150)
+wickRatio=3                        score -0.0362 (+0.0052)
+lgWickX=2                          score -0.0414 (+0.0000)
+lgWickX=3                          score -0.0414 (+0.0000)
+robAtr=0.75                        score -0.0516 (-0.0102)
+robAtr=1.5                         score -0.0359 (+0.0055)
+robMax=5                           score -0.0414 (+0.0000)
+robMax=12                          score -0.0414 (+0.0000)
+moveAtr=0.3                        score -0.0376 (+0.0038)
+moveAtr=1                          score -0.0456 (-0.0042)
+brkRun=3                           score -0.0483 (-0.0069)
+obBigAtr=1                         score -0.0403 (+0.0010)
+obBigAtr=2                         score -0.0425 (-0.0011)
+obSeries=2                         score -0.0484 (-0.0070)
+obSeries=4                         score -0.0373 (+0.0041)
+nsAtr=6                            score -0.0329 (+0.0085)
+nsAtr=10                           score -0.0458 (-0.0044)
+nsCandleAtr=2                      score -0.0628 (-0.0214)
+nsCandleAtr=4                      score -0.0373 (+0.0041)
+slBufAtr=0                         score -0.0397 (+0.0017)
+slBufAtr=0.25                      score -0.0416 (-0.0002)
+slBufAtr=0.5                       score -0.0604 (-0.0190)
+slBufAtr=1                         score -0.0479 (-0.0066)
+entryPct=0.25                      score -0.0464 (-0.0050)
+entryPct=0.75                      score -0.0424 (-0.0010)
+minRR=2.5                          score -0.0325 (+0.0088)
+minRR=3                            score -0.0613 (-0.0199)
+minRR=4                            score -0.0202 (+0.0212)
+orderBars=24                       score -0.0243 (+0.0171)
+orderBars=48                       score -0.0257 (+0.0157)
+orderBars=72                       score -0.0346 (+0.0067)
+maxBars=48                         score -0.0580 (-0.0166)
+maxBars=120                        score -0.0297 (+0.0117)
+h4Piv=2                            score -0.0413 (+0.0001)
+h4Piv=5                            score -0.0323 (+0.0091)
+h4Slight=0                         score -0.0299 (+0.0114)
+h4Slight=0.5                       score -0.0463 (-0.0050)
+sessions=[[7,17]]                  score -0.0358 (+0.0056)
+sessions=[[0,21]]                  score -0.0462 (-0.0048)
+sessions=[[12,21]]                 score -0.0445 (-0.0031)
+tpZones="htf"                      score -0.0548 (-0.0134)
+  kept minRR=4 -> score -0.0202
+  kept orderBars=24 -> score 0.0054
+  kept obBigAtr=1 -> score 0.0209
+
+Chosen on development: {"minRR":4,"orderBars":24,"obBigAtr":1} (score -0.0414 -> 0.0209)
+
+Unseen sets: defaults vs chosen
+  Gold 2015-25     defaults -0.052 x1697 -7.8R/yr dd166 pf0.91   chosen -0.057 x1377 -6.9R/yr dd178 pf0.91
+  US500 2nd half   defaults +0.078 x452 +11.8R/yr dd35 pf1.13   chosen +0.097 x350 +11.3R/yr dd40 pf1.14
+  NAS100 2nd half  defaults +0.011 x408 +1.4R/yr dd39 pf1.02   chosen +0.064 x306 +6.5R/yr dd57 pf1.09
+
+VERDICT: FAIL (rule: better than the defaults and above zero on all three unseen sets)

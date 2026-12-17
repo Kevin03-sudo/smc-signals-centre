@@ -252,6 +252,24 @@ better than trading every signal on gold 2004-14, and above zero on gold 2015-25
 - The strategy's trades by direction, session, volatility, stop size and Daily trend: no group is better than the rest on every set. The groups picked on gold 2004-14 by a rule fixed in advance (swing: buys in New York hours; intraday: calm markets) did not hold on gold 2015-25 or NASDAQ 100.
 - Earlier, `research/tgk_claims.js` found that price reaches the strategy's value levels about as often as it does on random walks.
 
+## Zone study: trading every zone (Dec 2026)
+
+`node research/zone_trades.js` (output `research/zone_trades_output.txt`). Every zone the strategy finds (order block, breaker,
+range order block, shadow block, hidden POI, liquidity grab, fair value gap; on H1, H4 and Daily) traded once: the strategy's entry for
+that zone type, stop 0.1 ATR beyond the far edge, target 2R, spread paid. Rule fixed before running: add a zone group only if it makes money
+on gold 2004-14 and on gold 2015-25, US 500 and NASDAQ 100.
+
+- The strategy trades about 2% of the zones it finds; price comes back to 45-88% of them.
+- Trading every zone: −0.15R to −0.29R per trade on every set (21,000-28,000 trades on gold). The strategy's own picks lose about −0.05R.
+- No zone type on any timeframe passed. Fair value gaps traded inside the gap were the worst (−0.40R to −0.69R), as the videos warn
+  ("the retracement comes back to just above the gap, not into it"). Daily order blocks and breakers were above zero on some sets, but on too few trades
+  and not on all of them.
+- So the extra zone trades are not added: they would add trades and losses.
+
+Round 5 of the settings search (`research/tgk_round5.js`, `tgk_round5_output.txt`): the measurement choices picked on the first half of all
+three markets together (gold 2004-14, US 500 and NASDAQ 100 2021-23) instead of gold alone. Picked: target at least 4R, orders live 24 candles,
+"big candle" 1 ATR. Unseen halves: US 500 +0.078 → +0.097, NASDAQ 100 +0.011 → +0.064, but gold 2015-25 −0.052 → −0.057. Fails the rule; not applied.
+
 ## Volatility indices test (Dec 2026)
 
 Your strategy, every rule unchanged, on three Deriv volatility indices with low margin and low volatility:
