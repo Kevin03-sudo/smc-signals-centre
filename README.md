@@ -191,6 +191,10 @@ compares the groups (output: `patterns_layer_output.txt`):
 
 ## Data sources
 - **Prices:** Deriv's public WebSocket feed (`wss://api.derivws.com/trading/v1/options/ws/public`). No account or key needed, with live ticks. OANDA is optional (Settings → Advanced).
+- **When Deriv does not answer** (an outage on their side, like 17 Dec 2026 when every request came back as Deriv's own "RequestTimeout"):
+  the page retries each request (3 tries), replaces a connection that has gone quiet (a ping every 30 s, a new connection after 75 s with no reply),
+  asks for live prices again when they stop, and tries the whole load again every 20 s. It keeps the last prices that loaded in this browser
+  (up to 14 days old), so a reload still shows prices and signals, with a note saying when they are from. It never shows old prices as live.
 - **News:** `news.json`, refreshed every 4 hours by `.github/workflows/news.yml` from Forex Factory's weekly calendar. It keeps high-impact USD events only.
 - **USD/ZAR:** open.er-api.com (Rates By Exchange Rate API), updated daily, or typed in by hand.
 - **Your trades:** stored only in your browser. Use Settings → *Back up my trades* to move them.

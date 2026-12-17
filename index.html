@@ -87,7 +87,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .chip svg.i{width:16px;height:16px}
 .live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
 .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mute)}
-.live.on::before{background:var(--green)}.live.err::before{background:var(--red)}
+.live.on::before{background:var(--green)}.live.err::before{background:var(--red)}.live.warn::before{background:var(--warn)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--raised2);color:var(--ink);border:1px solid var(--line2);padding:12px 20px;border-radius:12px;font-weight:500;font-size:14px;display:none;z-index:20;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .banner{border-radius:12px;padding:12px 16px;margin-bottom:16px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--ink2)}
 .banner.stop{border-color:color-mix(in srgb,var(--red) 35%,transparent);background:color-mix(in srgb,var(--red) 7%,var(--card))}
@@ -345,7 +345,7 @@ svg.big{display:block}
     <p class="small" style="margin:8px 0 12px">Every signal the scanner found in the loaded history, and how it would have ended if you followed it exactly.</p>
     <div id="sigHist"></div>
   </details>
-  <details class="card" id="scanDiag" style="margin-top:12px" hidden><summary>Connection details · version 5</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;margin:12px 0 0"></pre></details>
+  <details class="card" id="scanDiag" style="margin-top:12px" hidden><summary>Connection details · version 6</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:12px;margin:12px 0 0"></pre></details>
 </section>
 
 <!-- ===================== PRICE ACTION ===================== -->
@@ -601,13 +601,30 @@ function openOne(url) {
       if (m.error && m.msg_type !== 'ping') { rej(new Error(m.error.message || 'refused')); try { w.close(); } catch (e) {} return; }
       w.onmessage = onDerivMsg; res(w); };
     w.onerror = () => { if (!opened) { clearTimeout(t); rej(new Error('could not connect')); } };
-    w.onclose = ev => { if (!opened) { clearTimeout(t); rej(new Error('closed (' + ev.code + ')')); } else { if (dws === w) dws = null; subs = new Set(); for (const [, p] of dq) p.rej(new Error('Deriv connection closed')); dq.clear(); } };
+    w.onclose = ev => { if (!opened) { clearTimeout(t); rej(new Error('closed (' + ev.code + ')')); } else if (dws === w) dropSocket('closed (' + ev.code + ')'); };
   });
 }
 function onDerivMsg(ev) {
   let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-  if (m.msg_type === 'tick' && m.tick) onTick(m.tick.symbol, +m.tick.quote);
-  const p = dq.get(m.req_id); if (!p) return; dq.delete(m.req_id); m.error ? p.rej(new Error('Deriv: ' + m.error.message)) : p.res(m);
+  lastMsg = Date.now();
+  if (m.msg_type === 'tick' && m.tick) { lastTick[m.tick.symbol] = Date.now(); onTick(m.tick.symbol, +m.tick.quote); }
+  const p = dq.get(m.req_id); if (!p) return; dq.delete(m.req_id);
+  if (m.error) { const e = new Error('Deriv: ' + m.error.message); e.code = m.error.code; p.rej(e); } else p.res(m);
+}
+// A connection can go quiet without closing (phone asleep, network change, a problem at Deriv). Drop it and open a new one.
+let lastMsg = 0; const lastTick = {};
+function dropSocket(why) {
+  const w = dws; dws = null; subs = new Set(); dLog.push('connection dropped: ' + why);
+  if (w) { w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch (e) {} }
+  for (const [, p] of dq) { const e = new Error('Deriv connection closed'); e.code = 'Closed'; p.rej(e); } dq.clear();
+}
+function checkFeed() {
+  if (S().provider === 'oanda' || !dws) return;
+  if (dws.readyState !== 1 || Date.now() - lastMsg > 75000) { dropSocket('no reply for over a minute'); derivSocket().then(subscribeTicks).catch(() => {}); return; }
+  try { dws.send(JSON.stringify({ping: 1})); } catch (e) {}
+  // a market whose live prices stopped (and that is not closed): ask for them again
+  const stale = [...subs].filter(k => !isClosed(k) && Date.now() - (lastTick[INST[k].dv] || subT[k] || 0) > 180000);
+  if (stale.length) { dLog.push('live prices stopped: ' + stale.join(', ')); try { dws.send(JSON.stringify({forget_all: 'ticks'})); } catch (e) {} subs = new Set(); subscribeTicks(); }
 }
 async function derivSocket() {
   if (dws && dws.readyState === 1) return;
@@ -615,7 +632,7 @@ async function derivSocket() {
   dwsOpen = (async () => {
     dLog = []; const urls = [...new Set([dwsUrl, ...DERIV_URLS()].filter(Boolean))];
     for (const u of urls) {
-      try { dws = await openOne(u); dwsUrl = u; dLog.push(u.replace('wss://', '') + ': OK'); await resolveSymbols(); return; }
+      try { dws = await openOne(u); dwsUrl = u; lastMsg = Date.now(); dLog.push(u.replace('wss://', '') + ': OK'); await resolveSymbols(); return; }
       catch (e) { dLog.push(u.replace('wss://', '') + ': ' + e.message); }
     }
     dwsUrl = null; throw new Error('Could not reach the price feed.');
@@ -632,17 +649,29 @@ async function resolveSymbols() {
     dLog.push('Symbols: ' + SYMS.map(k => k + '=' + INST[k].dv).join(', '));
   } catch (e) { dLog.push('symbol list: ' + e.message); }
 }
-function derivReqRaw(o) { return new Promise((res, rej) => { const id = rid++; dq.set(id, {res, rej}); dws.send(JSON.stringify({...o, req_id: id})); setTimeout(() => { if (dq.has(id)) { dq.delete(id); rej(new Error('Deriv timed out')); } }, 20000); }); }
-async function derivReq(o) { await derivSocket(); return derivReqRaw(o); }
+function derivReqRaw(o) { return new Promise((res, rej) => { const id = rid++; dq.set(id, {res, rej}); dws.send(JSON.stringify({...o, req_id: id})); setTimeout(() => { if (dq.has(id)) { dq.delete(id); const e = new Error('Deriv did not reply'); e.code = 'NoReply'; rej(e); } }, 15000); }); }
+// Deriv's own errors that mean "try again" (its server was slow or failed). Anything else (bad symbol, market closed) is final.
+const RETRY = new Set(['RequestTimeout', 'InternalServerError', 'RateLimit', 'ServiceUnavailable', 'NoReply', 'Closed']);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function derivReq(o) {
+  let last;
+  for (let k = 0; k < 3; k++) {
+    try { await derivSocket(); return await derivReqRaw(o); }
+    catch (e) { last = e; if (e.code && !RETRY.has(e.code)) throw e; if (e.code === 'NoReply') dropSocket('no reply to a request'); await sleep([1500, 4000, 0][k]); }
+  }
+  dLog.push('request failed: ' + last.message); throw last;
+}
 // US 500 and US Tech 100 on Deriv close overnight; the feed says when they open. Ask again at that time.
-const closedUntil = {}; let reopenT = null;
+const closedUntil = {}, subT = {}; let reopenT = null, tickRetryT = null;
 const isClosed = k => closedUntil[k] > Date.now();
 function subscribeTicks() {
   if (!dws || dws.readyState !== 1) return;
   for (const k of SYMS) if (!subs.has(k) && !isClosed(k)) {
-    subs.add(k); const id = rid++;
+    subs.add(k); subT[k] = Date.now(); const id = rid++;
     dq.set(id, {res: () => { if (closedUntil[k]) { delete closedUntil[k]; renderSignals(); } },
-      rej: e => { subs.delete(k); const m = /open at (\d{4}-\d\d-\d\d \d\d:\d\d(?::\d\d)?)/.exec(e.message);
+      rej: e => { subs.delete(k);
+        if (e.code !== 'MarketIsClosed') { dLog.push('live prices ' + k + ': ' + e.message); clearTimeout(tickRetryT); tickRetryT = setTimeout(subscribeTicks, 30000); return; }
+        const m = /open at (\d{4}-\d\d-\d\d \d\d:\d\d(?::\d\d)?)/.exec(e.message);
         closedUntil[k] = m ? Date.parse(m[1].replace(' ', 'T') + 'Z') : Date.now() + 5 * 6e4;
         const next = Math.min(...SYMS.filter(isClosed).map(x => closedUntil[x])) - Date.now() + 5000;
         clearTimeout(reopenT); if (next > 0 && next < 2 * 864e5) reopenT = setTimeout(subscribeTicks, next);
@@ -651,6 +680,23 @@ function subscribeTicks() {
   }
 }
 const closedNote = k => isClosed(k) ? `Market closed · opens ${tShort(closedUntil[k])}` : '';
+// the last prices that loaded, kept in this browser, so the page still shows something when Deriv is not answering
+const CACHE_KEY = 'smcsc.prices', GSEC = {H1: 3600, M15: 900, D: 86400};
+let feedDown = null, pricesAt = 0, cacheSaved = 0;
+function saveCache() {
+  if (Date.now() - cacheSaved < 10 * 6e4) return; cacheSaved = Date.now();
+  const d = {}; for (const k of SYMS) { const m = market[k]; if (!m?.H1) continue; d[k] = {}; for (const g of ['H1', 'M15', 'D']) if (m[g]) d[k][g] = m[g].map(c => [c.t / 1000, c.o, c.h, c.l, c.c]); }
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({v: 1, prov: S().provider, tfs: tfs().join(), at: pricesAt, d})); } catch (e) { try { localStorage.removeItem(CACHE_KEY); } catch (e2) {} }
+}
+function loadCache() {
+  let j; try { j = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return; }
+  if (!j || j.v !== 1 || j.prov !== S().provider || j.tfs !== tfs().join() || Date.now() - j.at > 14 * 864e5) return;
+  const now = Date.now() / 1000;
+  for (const k of SYMS) { const c = j.d[k]; if (!c?.H1) continue; const m = market[k] ||= {res: {}};
+    for (const g in c) m[g] = c[g].map(([t, o, h, l, cl]) => ({t: t * 1000, o, h, l, c: cl, done: t + GSEC[g] <= now}));
+    if (c.D) m.Dt = j.at; m.price = m.H1.at(-1)?.c; }
+  pricesAt = j.at;
+}
 const host = () => S().env === 'live' ? 'https://api-fxtrade.oanda.com' : 'https://api-fxpractice.oanda.com';
 async function candles(sym, gran, count) {
   if (S().provider !== 'oanda') {
@@ -707,41 +753,56 @@ function onTick(dv, q) {
 }
 const priceOf = sym => market[sym]?.live ?? market[sym]?.price;
 
+async function fetchSym(sym, m) {
+  const need = ['H1', ...tfs().filter(x => x !== 'H1')];
+  // first load: the full history; after that, enough candles to close any gap since the last load (saved prices can be days old)
+  for (const g of need) { const last = m[g]?.at(-1), full = g === 'H1' || g === 'M15' ? 2600 : 1300;
+    m[g] = merge(m[g], await candles(sym, g, !last ? full : Math.min(full, Math.ceil((Date.now() - last.t) / (GSEC[g] * 1000)) + 12))); }
+  m.price = m[need.at(-1)].at(-1)?.c;
+  for (const g of need) { const last = m[g].at(-1); m['form' + g] = last && !last.done ? {...last} : null; }
+  try { if (!m.D || Date.now() - (m.Dt || 0) > 36e5) { m.D = merge(m.D, await candles(sym, 'D', 300)); m.Dt = Date.now(); } } catch (e) {}
+}
+function analyse(sym, m, s) {
+  const h1 = m.H1.filter(c => c.done);
+  m.res = {}; try { m.ta = TGK.tgk(h1, {spread: TGK_SPREAD[sym] || 0}); } catch (e) { m.ta = null; }
+  for (const cf of configs()) {
+    const entry = m[cf.tf].filter(c => c.done);
+    if (cf.swing) { m.res[cf.key] = swingResult(m, entry); continue; }
+    if (cf.tgk) { const sw = cf.hz === 'swing', r = sw && m.ta ? m.ta : TGK.tgk(entry, {spread: TGK_SPREAD[sym] || 0, ...STACK[cf.hz]});
+      // the original plan (sweep + break of structure) on the same entry chart, as a check on each signal
+      let plan = []; try { plan = SMC.run(entry, {maxTradesDay: 99, maxConsecLossesDay: 99, maxDailyLossR: 99, maxWeeklyLossR: 99, sessionFn: sessFn, patternMode: 'off', biasMode: sw ? 'both' : 'h4', ...H1x}, h1).signals; } catch (e) {}
+      m.res[cf.key] = {signals: r.signals.filter(x => x.status !== 'expired' || x.bosT > Date.now() - 7 * 864e5), ctx: r.ctx, entry, tf: cf.tf, tgk: true, hz: cf.hz, plan}; continue; }
+    m.res[cf.key] = SMC.run(entry, {maxTradesDay: 99, maxConsecLossesDay: 99, maxDailyLossR: 99, maxWeeklyLossR: 99, sessionFn: sessFn, patternMode: s.patternMode, newsFn: newsBlock, ...cf.opt}, h1);
+    Object.assign(m.res[cf.key], {entry, tf: cf.tf, adv: !!cf.adv});
+  }
+  m.ctx = SMC.run(h1, {sessionFn: sessFn, patternMode: 'off', ...H1x}, h1).ctx;
+  // pattern watch: 1H and 4H, including changes of character
+  const h4 = SMC.resample(h1, 4 * 36e5);
+  try { m.fc = forecastNow(m); } catch (e) { m.fc = null; }
+  m.pats = [...SMC.patterns(h1, {dur: 36e5}).map(e => ({...e, tf: '1H'})), ...SMC.patterns(h4, {dur: 4 * 36e5}).map(e => ({...e, tf: '4H'}))].sort((a, b) => b.avail - a.avail);
+}
 async function scan() {
   if (scanning) return;
   const s = S(); if (s.provider === 'oanda' && !s.token) { setScan('Add your OANDA token in Settings', 'err'); return; }
-  scanning = true; if (firstScan) setScan('Loading prices…', 'on');
-  try {
-    for (const sym of SYMS) {
-      const m = market[sym] ||= {res: {}};
-      const need = ['H1', ...tfs().filter(x => x !== 'H1')];
-      for (const g of need) { const fresh = !m[g] || !m[g].length; m[g] = merge(m[g], await candles(sym, g, fresh ? (g === 'H1' || g === 'M15' ? 2600 : 1300) : 12)); }
-      m.price = m[need.at(-1)].at(-1)?.c;
-      for (const g of need) { const last = m[g].at(-1); m['form' + g] = last && !last.done ? {...last} : null; }
-      const h1 = m.H1.filter(c => c.done);
-      try { if (!m.D || Date.now() - (m.Dt || 0) > 36e5) { m.D = await candles(sym, 'D', 300); m.Dt = Date.now(); } } catch (e) {}
-      m.res = {}; try { m.ta = TGK.tgk(h1, {spread: TGK_SPREAD[sym] || 0}); } catch (e) { m.ta = null; }
-      for (const cf of configs()) {
-        const entry = m[cf.tf].filter(c => c.done);
-        if (cf.swing) { m.res[cf.key] = swingResult(m, entry); continue; }
-        if (cf.tgk) { const sw = cf.hz === 'swing', r = sw && m.ta ? m.ta : TGK.tgk(entry, {spread: TGK_SPREAD[sym] || 0, ...STACK[cf.hz]});
-          // the original plan (sweep + break of structure) on the same entry chart, as a check on each signal
-          let plan = []; try { plan = SMC.run(entry, {maxTradesDay: 99, maxConsecLossesDay: 99, maxDailyLossR: 99, maxWeeklyLossR: 99, sessionFn: sessFn, patternMode: 'off', biasMode: sw ? 'both' : 'h4', ...H1x}, h1).signals; } catch (e) {}
-          m.res[cf.key] = {signals: r.signals.filter(x => x.status !== 'expired' || x.bosT > Date.now() - 7 * 864e5), ctx: r.ctx, entry, tf: cf.tf, tgk: true, hz: cf.hz, plan}; continue; }
-        m.res[cf.key] = SMC.run(entry, {maxTradesDay: 99, maxConsecLossesDay: 99, maxDailyLossR: 99, maxWeeklyLossR: 99, sessionFn: sessFn, patternMode: s.patternMode, newsFn: newsBlock, ...cf.opt}, h1);
-        Object.assign(m.res[cf.key], {entry, tf: cf.tf, adv: !!cf.adv});
-      }
-      m.ctx = SMC.run(h1, {sessionFn: sessFn, patternMode: 'off', ...H1x}, h1).ctx;
-      // pattern watch: 1H and 4H, including changes of character
-      const h4 = SMC.resample(h1, 4 * 36e5);
-      try { m.fc = forecastNow(m); } catch (e) { m.fc = null; }
-      m.pats = [...SMC.patterns(h1, {dur: 36e5}).map(e => ({...e, tf: '1H'})), ...SMC.patterns(h4, {dur: 4 * 36e5}).map(e => ({...e, tf: '4H'}))].sort((a, b) => b.avail - a.avail);
-    }
-    if (s.provider !== 'oanda') subscribeTicks();
-    lastScan = Date.now(); notifyNew(); firstScan = false;
-    showDiag(s.provider !== 'oanda' ? dLog : []);
-    setScan(`Live · ${s.provider === 'oanda' ? 'OANDA' : 'Deriv'} · checked ${new Date(lastScan).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})}`, 'on');
-  } catch (e) { setScan(e.message || 'Connection problem', 'err'); showDiag(S().provider !== 'oanda' ? dLog : [e.message]); }
+  scanning = true; clearTimeout(scan.t); if (firstScan && !pricesAt && !feedDown) setScan('Loading prices…', 'on');
+  let down = null;
+  for (const sym of SYMS) {
+    const m = market[sym] ||= {res: {}};
+    if (!down) try { await fetchSym(sym, m); } catch (e) { down = e; }
+    if (m.H1?.length) try { analyse(sym, m, s); } catch (e) { dLog.push('analysis ' + sym + ': ' + e.message); }
+  }
+  if (s.provider !== 'oanda') subscribeTicks();
+  const hm = t => new Date(t).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+  if (!down) {
+    feedDown = null; lastScan = pricesAt = Date.now(); notifyNew(); firstScan = false; saveCache();
+    setScan(`Live · ${s.provider === 'oanda' ? 'OANDA' : 'Deriv'} · checked ${hm(lastScan)}`, 'on');
+  } else {
+    // Deriv (or OANDA) did not answer. Keep what is on screen, say so plainly, and try again in 20 seconds.
+    feedDown = down; const who = s.provider === 'oanda' ? 'OANDA' : 'Deriv';
+    setScan(`${who} is not answering right now${pricesAt ? ` · prices from ${hm(pricesAt)}` : ''} · trying again`, 'warn');
+    scan.t = setTimeout(scan, 20000);
+  }
+  showDiag(s.provider !== 'oanda' ? dLog.slice(-12) : down ? [down.message] : []);
   scanning = false; renderSignals();
 }
 function activeOf(sym, key) { const r = market[sym]?.res?.[key]; const s = r?.signals.at(-1); return s && (s.status === 'pending' || s.status === 'filled') ? s : null; }
@@ -1198,7 +1259,7 @@ function renderSignals() {
   const cards = [], taken = new Set(store.trades.map(t => t.signal).filter(Boolean));
   for (const sym of SYMS) {
     const m = market[sym];
-    if (!m || !m.ctx) { cards.push(`<article class="card sig"><div class="hd"><div class="nm"><h3>${NAME[sym]}</h3><span>${sym}</span></div><span class="px">…</span></div><p class="small">Loading prices…</p></article>`); continue; }
+    if (!m || !m.ctx) { cards.push(`<article class="card sig"><div class="hd"><div class="nm"><h3>${NAME[sym]}</h3><span>${sym}</span></div><span class="px">…</span></div><p class="small">${feedDown ? 'The price feed is not answering right now. This page keeps trying on its own.' : 'Loading prices…'}</p></article>`); continue; }
     const c = m.ctx, view = marketView(sym), act = view.main ? [view.main] : [], firstKey = act[0]?.key || configs()[0].key;
     const chip = (n, t) => `<span class="chip ${t > 0 ? 'bull' : t < 0 ? 'bear' : ''}">${n} ${t > 0 ? 'up' : t < 0 ? 'down' : 'unclear'}</span>`;
     let body;
@@ -1223,7 +1284,7 @@ function renderSignals() {
     }
     cards.push(`<article class="card sig${view.main?.st === 'live' && !view.clash ? ' islive' : ''}">
       <div class="hd"><div class="nm"><h3>${NAME[sym]}</h3><span>${sym}</span></div><span class="px" data-px="${sym}">${pf(sym, priceOf(sym))}</span></div>
-      ${isClosed(sym) ? `<p class="small closedl">${closedNote(sym)}. The price shown is the last one before it closed.</p>` : ''}
+      ${isClosed(sym) ? `<p class="small closedl">${closedNote(sym)}. The price shown is the last one before it closed.</p>` : feedDown && pricesAt ? `<p class="small closedl">The price feed is not answering. Prices and signals are from ${tShort(pricesAt)}; this page keeps trying.</p>` : ''}
       <div class="chips">${chip('Daily', c.d)}${chip('4H', c.h4)}<span class="chip">${c.bias > 0 ? 'Buys only' : c.bias < 0 ? 'Sells only' : 'Stand aside'}</span></div>
       <p class="paline">${esc(paSummary(sym, paFacts(sym)))} <a href="#analysis" data-ana="${sym}">See the price action</a></p>
       ${body}
@@ -1398,9 +1459,14 @@ function renderAll() { renderSignals(); renderTrades(); renderNews(); }
 addEventListener('hashchange', route);
 addEventListener('focus', () => { document.title = 'SMC Signals Centre'; });
 addEventListener('storage', e => { if (e.key === KEY) { try { store = {...store, ...JSON.parse(e.newValue)}; renderAll(); } catch (err) {} } });
-route(); renderAll();
+route();
+loadCache(); for (const k of SYMS) if (market[k]?.H1?.length) try { analyse(k, market[k], S()); } catch (e) {}
+if (pricesAt) setScan(`Prices from ${new Date(pricesAt).toLocaleTimeString('en-ZA', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})} · connecting…`, 'warn');
+renderAll();
 loadFx(); loadNews(); scan();
-setInterval(scan, 60000);
+setInterval(scan, 60000); setInterval(checkFeed, 30000);
+addEventListener('online', () => { if (dws) dropSocket('network came back'); scan(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; checkFeed(); if (Date.now() - lastScan > 90000) scan(); });
 setInterval(() => { renderNews(); renderLimitBanner(); }, 60000);
 setInterval(loadNews, 30 * 60000);
 }
