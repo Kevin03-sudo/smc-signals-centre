@@ -122,6 +122,14 @@ The site shows signals; it does not know which trades you hold. The EA does, so 
 | No opposite trades | on | Never open a sell while the EA holds a buy on that market, or the other way round |
 | US 500 and NASDAQ 100 together | Take only the first one | The site warns that they move almost together. Other choices: "Take the second at half size", "Take both" |
 
+## Trade journal
+
+With **Journal** on (the default), the EA appends one line per order placed, limit filled, market entry, order cancelled and exit to
+`MQL5/Files/SMC_journal_<symbol>.csv`: time, UTC hour, stack, signal kind, side, planned entry, stop, target, price got, slippage, lots, spread,
+Daily direction and phase, and on exits the result in R (profit ÷ the money risked) and in account money. `research/journal_report.js` turns the
+files into a report by market, stack, kind, side, entry type, hour and exit reason, with average slippage and spread. Checked in the simulator:
+83 exits written for 83 closed trades.
+
 ## Settings
 
 | Setting | Default | Notes |

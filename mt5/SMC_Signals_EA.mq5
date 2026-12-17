@@ -62,6 +62,7 @@ input double EngineSpread = -1;         // Typical spread in price points (-1: a
 input group "Alerts"
 input bool   PushAlerts = true;         // Push to the MetaTrader 5 app on your phone
 input bool   PopupAlerts = false;       // Pop-up and sound in MetaTrader 5
+input bool   Journal = true;            // Write every order, fill and exit to MQL5/Files/SMC_journal_<symbol>.csv (for analysing real results)
 input bool   ShowPanel = true;          // Show the panel: price action, today, zones, signals
 
 input group "Chart and price action (as the site's Analysis page)"
@@ -577,6 +578,43 @@ void ManagePositions(long now) {
   }
 }
 // delete waiting orders that the site would no longer show
+//+------------------------------------------------------------------+
+//| trade journal: one line per order, fill and exit, with what was true at the time, so real results can be analysed |
+//+------------------------------------------------------------------+
+string JFile() { return "SMC_journal_" + _Symbol + ".csv"; }
+string JKey(ulong id, string f) { return "SMC.j." + IntegerToString((long)id) + "." + f; }
+string JPx(double v) { return IsNA(v) ? "" : StringFormat("%.*f", (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS), v); }
+void JLine(string ev, ulong id, double price, double lots, string rText, string money, string note) {
+  if (!Journal) return;
+  int h = FileOpen(JFile(), FILE_READ | FILE_WRITE | FILE_CSV | FILE_ANSI | FILE_SHARE_READ, ',');
+  if (h == INVALID_HANDLE) return;
+  if (FileSize(h) == 0) FileWrite(h, "server_time", "utc_hour", "symbol", "event", "ticket", "stack", "kind", "side", "planned_entry", "stop", "target",
+                                  "price", "slippage", "lots", "spread", "daily_dir", "phase", "result_R", "profit", "note");
+  FileSeek(h, 0, SEEK_END);
+  int stk = (int)GGet(JKey(id, "stk")), dir = (int)GGet(JKey(id, "dir"));
+  string kind = GGet(JKey(id, "ts")) == 1 ? "trend swing" : KindName((int)GGet(JKey(id, "kind")));
+  double plan = GGet(JKey(id, "plan")), slip = price > 0 && plan > 0 ? dir * (price - plan) : 0;
+  datetime now = TimeCurrent();
+  FileWrite(h, TimeToString(now, TIME_DATE | TIME_SECONDS), IntegerToString((int)((TimeGMT() / 3600) % 24)), _Symbol, ev, IntegerToString((long)id),
+            StkName(stk), kind, dir > 0 ? "buy" : "sell", JPx(plan), JPx(GGet(JKey(id, "sl"))), JPx(GGet(JKey(id, "tp"))),
+            price > 0 ? JPx(price) : "", price > 0 && ev != "exit" ? JPx(slip) : "", lots > 0 ? StringFormat("%.2f", lots) : "",
+            JPx(SymbolInfoDouble(_Symbol, SYMBOL_ASK) - SymbolInfoDouble(_Symbol, SYMBOL_BID)),
+            IntegerToString(stk < 2 ? gStkDir[stk] : 0), IntegerToString(stk < 2 ? gStkPhase[stk] : 0), rText, money, note);
+  FileClose(h);
+}
+// remember what an order was for, under its ticket (and later under its position)
+void JRemember(ulong id, const SigRec &r, double plan, double sl, double tp, double riskMoney) {
+  GSet(JKey(id, "stk"), r.stk); GSet(JKey(id, "kind"), r.kind); GSet(JKey(id, "ts"), r.ts ? 1 : 0); GSet(JKey(id, "dir"), r.dir);
+  GSet(JKey(id, "plan"), plan); GSet(JKey(id, "sl"), sl); GSet(JKey(id, "tp"), tp); GSet(JKey(id, "risk"), riskMoney);
+}
+void JCopy(ulong from, ulong to) {
+  string f[8] = { "stk", "kind", "ts", "dir", "plan", "sl", "tp", "risk" };
+  for (int k = 0; k < 8; k++) if (GHas(JKey(from, f[k]))) GSet(JKey(to, f[k]), GGet(JKey(from, f[k])));
+}
+void JForget(ulong id) {
+  string f[8] = { "stk", "kind", "ts", "dir", "plan", "sl", "tp", "risk" };
+  for (int k = 0; k < 8; k++) GlobalVariableDel(JKey(id, f[k]));
+}
 void ManageOrders(long now, int mainRec) {
   for (int k = OrdersTotal() - 1; k >= 0; k--) {
     ulong t = OrderGetTicket(k); if (t == 0 || OrderGetString(ORDER_SYMBOL) != _Symbol) continue;
@@ -593,7 +631,9 @@ void ManageOrders(long now, int mainRec) {
     else if (!StackTrades(stk)) why = "this stack is set to alerts only";
     else if (ri != mainRec) why = "a newer signal replaced it";
     if (why == "") continue;
-    if (trade.OrderDelete(t)) Notify("deleted the " + (ri >= 0 ? What(gR[ri]) : StkName(stk)) + " order: " + why, why != "a newer signal replaced it");
+    bool del = trade.OrderDelete(t);
+    if (del) { JLine("order cancelled", t, 0, 0, "", "", why); JForget(t); }
+    if (del) Notify("deleted the " + (ri >= 0 ? What(gR[ri]) : StkName(stk)) + " order: " + why, why != "a newer signal replaced it");
   }
 }
 // the signal to trade: the first one shown for this market whose stack is set to trade
@@ -637,6 +677,7 @@ void NewEntries(long now, double px) {
     bool ok = r.dir > 0 ? trade.BuyLimit(lots, price, _Symbol, sl, tp, tt, exp, Comm(r)) : trade.SellLimit(lots, price, _Symbol, sl, tp, tt, exp, Comm(r));
     if (ok && trade.ResultOrder() > 0) {
       GSet(GKey(r, "E"), 1); GSet(GKey(r, "O"), (double)trade.ResultOrder());
+      JRemember(trade.ResultOrder(), r, price, sl, tp, risk); JLine("order placed", trade.ResultOrder(), 0, lots, "", "", "limit, until " + DHM(r.validUntil, PlanUtcOffset));
       Notify(StringFormat("placed %s limit %.2f lots at %s · %s · until %s (your time) · %s", side, lots, Px(price), Levels(r), DHM(r.validUntil, PlanUtcOffset), What(r)));
     } else NotifyOnce("err" + GKey(r, "") + (string)trade.ResultRetcode(), StringFormat("limit order refused: %s (%d)", trade.ResultRetcodeDescription(), trade.ResultRetcode()));
     return;
@@ -651,6 +692,7 @@ void NewEntries(long now, double px) {
   bool ok = r.dir > 0 ? trade.Buy(lots, _Symbol, 0, sl, tp, Comm(r)) : trade.Sell(lots, _Symbol, 0, sl, tp, Comm(r));
   if (ok && (trade.ResultRetcode() == TRADE_RETCODE_DONE || trade.ResultRetcode() == TRADE_RETCODE_PLACED)) {
     GSet(GKey(r, "E"), 1); GSet(GKey(r, "O"), (double)trade.ResultOrder());
+    JRemember(trade.ResultOrder(), r, at, sl, tp, risk);
     Notify(StringFormat("%s %.2f lots at market %s · %s · %s", side == "Buy" ? "bought" : "sold", lots, Px(trade.ResultPrice() > 0 ? trade.ResultPrice() : at), Levels(r), What(r)));
   } else NotifyOnce("err" + GKey(r, "") + (string)trade.ResultRetcode(), StringFormat("market order refused: %s (%d)", trade.ResultRetcodeDescription(), trade.ResultRetcode()));
 }
@@ -1442,12 +1484,19 @@ void OnTradeTransaction(const MqlTradeTransaction &tr, const MqlTradeRequest &re
     ulong ord = (ulong)HistoryDealGetInteger(tr.deal, DEAL_ORDER);
     if (!HistoryOrderSelect(ord)) return;
     long ty = HistoryOrderGetInteger(ord, ORDER_TYPE);
+    ulong pid = (ulong)HistoryDealGetInteger(tr.deal, DEAL_POSITION_ID);
+    if (pid != ord) JCopy(ord, pid);
+    JLine(ty == ORDER_TYPE_BUY_LIMIT || ty == ORDER_TYPE_SELL_LIMIT ? "limit filled" : "market entry", pid, HistoryDealGetDouble(tr.deal, DEAL_PRICE), HistoryDealGetDouble(tr.deal, DEAL_VOLUME), "", "", "");
     if (ty == ORDER_TYPE_BUY_LIMIT || ty == ORDER_TYPE_SELL_LIMIT) Notify(StringFormat("%s limit order filled at %s", ty == ORDER_TYPE_BUY_LIMIT ? "buy" : "sell", Px(HistoryDealGetDouble(tr.deal, DEAL_PRICE))));
     return;
   }
   long why = HistoryDealGetInteger(tr.deal, DEAL_REASON);
   double pnl = HistoryDealGetDouble(tr.deal, DEAL_PROFIT) + HistoryDealGetDouble(tr.deal, DEAL_SWAP) + HistoryDealGetDouble(tr.deal, DEAL_COMMISSION);
   string w = why == DEAL_REASON_SL ? "stop loss hit" : why == DEAL_REASON_TP ? "take profit hit" : why == DEAL_REASON_SO ? "stop out" : "";
+  ulong pid = (ulong)HistoryDealGetInteger(tr.deal, DEAL_POSITION_ID); double rm = GGet(JKey(pid, "risk"));
+  JLine("exit", pid, HistoryDealGetDouble(tr.deal, DEAL_PRICE), HistoryDealGetDouble(tr.deal, DEAL_VOLUME), rm > 0 ? StringFormat("%.2f", pnl / rm) : "",
+        StringFormat("%.2f", pnl), w != "" ? w : "closed by the EA (strategy exit or time limit)");
+  if (!PositionSelectByTicket(pid)) JForget(pid);
   if (w != "") Notify(StringFormat("%s at %s · %+.2f %s", w, Px(HistoryDealGetDouble(tr.deal, DEAL_PRICE)), pnl, AccountInfoString(ACCOUNT_CURRENCY)));
 }
 //+------------------------------------------------------------------+

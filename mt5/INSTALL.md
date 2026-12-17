@@ -175,6 +175,20 @@ On the virtual server you can't see the panel. Look at the charts in your own MT
 
 The Tester can't measure the broker clock. It assumes GMT+0 on Deriv. Set **Broker server time** in the inputs if your broker differs.
 
+## 14. Send me the trade journal (for analysing real results)
+
+The EA writes every order, fill, cancel and exit to a file, one per market: `SMC_journal_XAUUSD.csv` and so on.
+Each line has the time, the stack and signal kind, the planned entry, stop and target, the price you really got, the slippage,
+the spread, the Daily direction, and on exits the result in R and in rand.
+
+1. In MT5, click **File > Open Data Folder**.
+2. Open **MQL5**, then **Files**.
+3. Send me the `SMC_journal_...csv` files after a few weeks on the demo account.
+
+I run `node research/journal_report.js` on them. It shows real results by market, stack, signal kind, side, entry type
+and hour, and what the spread and slippage cost. This is the evidence to change the strategy with, instead of past prices only.
+To stop writing the file, set **Journal** to false.
+
 ## Stopping it
 
 - **To pause all trading,** press **Algo Trading** so it turns grey. The panel and the chart drawing keep working.

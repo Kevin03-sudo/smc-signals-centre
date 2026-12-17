@@ -43,9 +43,10 @@ inline long StringToInteger(const string &s) { return atol(s.c_str()); }
 inline int StringSplit(const string &s, ushort sep, std::vector<string> &out) { out.clear(); string cur; for (char c : s) { if (c == (char)sep) { out.push_back(cur); cur.clear(); } else cur += c; } out.push_back(cur); return (int)out.size(); }
 inline string DoubleToString(double v, int dg) { char b[64]; snprintf(b, 64, "%.*f", dg, v); return b; }
 #define TIME_DATE 1
+#define TIME_SECONDS 4
 #define TIME_MINUTES 2
 inline string TimeToString(datetime t, int mode = TIME_DATE | TIME_MINUTES) { time_t tt = t; struct tm g; gmtime_r(&tt, &g); char b[64];
-  if ((mode & TIME_DATE) && (mode & TIME_MINUTES)) strftime(b, 64, "%Y.%m.%d %H:%M", &g); else if (mode & TIME_DATE) strftime(b, 64, "%Y.%m.%d", &g); else strftime(b, 64, "%H:%M", &g); return b; }
+  if ((mode & TIME_DATE) && (mode & TIME_SECONDS)) strftime(b, 64, "%Y.%m.%d %H:%M:%S", &g); else if ((mode & TIME_DATE) && (mode & TIME_MINUTES)) strftime(b, 64, "%Y.%m.%d %H:%M", &g); else if (mode & TIME_DATE) strftime(b, 64, "%Y.%m.%d", &g); else strftime(b, 64, "%H:%M", &g); return b; }
 struct MqlDateTime { int year, mon, day, hour, min, sec, day_of_week, day_of_year; };
 template <class T> void ZeroMemory(T &x) { memset(&x, 0, sizeof x); }
 inline bool TimeToStruct(datetime t, MqlDateTime &d) { time_t tt = t; struct tm g; gmtime_r(&tt, &g); d.year = g.tm_year + 1900; d.mon = g.tm_mon + 1; d.day = g.tm_mday; d.hour = g.tm_hour; d.min = g.tm_min; d.sec = g.tm_sec; d.day_of_week = g.tm_wday; d.day_of_year = g.tm_yday; return true; }
@@ -65,7 +66,7 @@ enum { DEAL_ENTRY_IN, DEAL_ENTRY_OUT, DEAL_ENTRY_INOUT, DEAL_ENTRY_OUT_BY };
 enum { DEAL_REASON_CLIENT, DEAL_REASON_EXPERT = 3, DEAL_REASON_SL, DEAL_REASON_TP, DEAL_REASON_SO };
 enum PROP { POSITION_SYMBOL, POSITION_MAGIC, POSITION_COMMENT, POSITION_IDENTIFIER, POSITION_TIME, POSITION_SL, POSITION_TP, POSITION_VOLUME, POSITION_TYPE, POSITION_PRICE_OPEN,
   ORDER_SYMBOL, ORDER_MAGIC, ORDER_COMMENT, ORDER_TYPE,
-  DEAL_MAGIC, DEAL_ENTRY, DEAL_TIME, DEAL_POSITION_ID, DEAL_PROFIT, DEAL_SWAP, DEAL_COMMISSION, DEAL_FEE, DEAL_PRICE, DEAL_REASON, DEAL_ORDER,
+  DEAL_MAGIC, DEAL_ENTRY, DEAL_TIME, DEAL_POSITION_ID, DEAL_PROFIT, DEAL_SWAP, DEAL_COMMISSION, DEAL_FEE, DEAL_PRICE, DEAL_REASON, DEAL_ORDER, DEAL_VOLUME,
   SYMBOL_BID, SYMBOL_ASK, SYMBOL_POINT, SYMBOL_DIGITS, SYMBOL_TRADE_TICK_SIZE, SYMBOL_TRADE_TICK_VALUE, SYMBOL_VOLUME_MIN, SYMBOL_VOLUME_MAX, SYMBOL_VOLUME_STEP, SYMBOL_TRADE_STOPS_LEVEL, SYMBOL_EXPIRATION_MODE,
   ACCOUNT_BALANCE, ACCOUNT_MARGIN_FREE, ACCOUNT_CURRENCY, ACCOUNT_COMPANY, ACCOUNT_MARGIN_MODE,
   TERMINAL_NOTIFICATIONS_ENABLED, TERMINAL_TRADE_ALLOWED, TERMINAL_SCREEN_DPI, MQL_TESTER, MQL_TRADE_ALLOWED };
@@ -185,7 +186,7 @@ inline ulong HistoryDealGetTicket(int i) { return B.sel[i].ticket; }
 inline const MDeal *DealOf(ulong t) { for (auto &d : B.deals) if (d.ticket == t) return &d; return nullptr; }
 inline bool HistoryDealSelect(ulong t) { return DealOf(t) != nullptr; }
 inline long HistoryDealGetInteger(ulong t, int p) { const MDeal *d = DealOf(t); if (!d) return 0; switch (p) { case DEAL_MAGIC: return d->magic; case DEAL_ENTRY: return d->entry; case DEAL_TIME: return d->time; case DEAL_POSITION_ID: return (long)d->pos; case DEAL_REASON: return d->reason; case DEAL_ORDER: return (long)d->order; } return 0; }
-inline double HistoryDealGetDouble(ulong t, int p) { const MDeal *d = DealOf(t); if (!d) return 0; switch (p) { case DEAL_PROFIT: return d->profit; case DEAL_PRICE: return d->price; } return 0; }
+inline double HistoryDealGetDouble(ulong t, int p) { const MDeal *d = DealOf(t); if (!d) return 0; switch (p) { case DEAL_PROFIT: return d->profit; case DEAL_PRICE: return d->price; case DEAL_VOLUME: return d->vol; } return 0; }
 inline bool HistoryOrderSelect(ulong t) { for (auto &o : B.ordHist) if (o.ticket == t) return true; return false; }
 inline long HistoryOrderGetInteger(ulong t, int p) { for (auto &o : B.ordHist) if (o.ticket == t) return p == ORDER_TYPE ? o.type : 0; return 0; }
 inline bool OrderCalcProfit(int type, const string &, double vol, double open, double close, double &profit) { profit = ProfitOf(type == ORDER_TYPE_BUY ? 1 : -1, vol, open, close); return true; }
@@ -280,3 +281,19 @@ inline string ObjectName(long, int i) { auto it = CH().obj.begin(); std::advance
 inline int ObjectsDeleteAll(long, const string &pre) { int c = 0; for (auto it = CH().obj.begin(); it != CH().obj.end();) { if (it->first.compare(0, pre.size(), pre) == 0) { it = CH().obj.erase(it); c++; } else ++it; } return c; }
 inline bool ObjectSetInteger(long, const string &n, int p, long v) { auto it = CH().obj.find(n); if (it == CH().obj.end()) return false; it->second.in[p] = v; return true; }
 inline bool ObjectSetString(long, const string &n, int p, const string &v) { auto it = CH().obj.find(n); if (it == CH().obj.end()) return false; it->second.st[p] = v; return true; }
+
+// ---------- files (the trade journal): written to SIM_FILES (a folder), else not written
+#ifndef SEEK_END
+#include <cstdio>
+#endif
+enum { FILE_READ = 1, FILE_WRITE = 2, FILE_CSV = 8, FILE_ANSI = 32, FILE_SHARE_READ = 128 };
+#define INVALID_HANDLE (-1)
+inline std::map<int, FILE *> &MFiles() { static std::map<int, FILE *> m; return m; }
+inline int FileOpen(const string &n, int, char = ',') {
+  const char *d = getenv("SIM_FILES"); if (!d) return INVALID_HANDLE;
+  FILE *f = fopen((string(d) + "/" + n).c_str(), "a+"); if (!f) return INVALID_HANDLE;
+  int h = (int)MFiles().size() + 1; while (MFiles().count(h)) h++; MFiles()[h] = f; return h; }
+inline ulong FileSize(int h) { FILE *f = MFiles()[h]; fseek(f, 0, SEEK_END); return (ulong)ftell(f); }
+inline bool FileSeek(int h, long o, int w) { return fseek(MFiles()[h], o, w) == 0; }
+template <class... A> inline uint FileWrite(int h, const A &...a) { string s; int k = 0; ((s += (k++ ? "," : "") + string(a)), ...); fprintf(MFiles()[h], "%s\n", s.c_str()); return (uint)s.size(); }
+inline void FileClose(int h) { fclose(MFiles()[h]); MFiles().erase(h); }
