@@ -948,7 +948,7 @@ void CHide(string nm) { ObjectSetInteger(0, nm, OBJPROP_SELECTABLE, false); Obje
 int PriceY(double v) { int x = 0, y = 0; ChartTimePriceToXY(0, 0, TimeCurrent(), v, x, y); return y; }
 void Keep(string nm) { int k = ArraySize(gKeep); ArrayResize(gKeep, k + 1, 64); gKeep[k] = nm; }
 // make it if it is missing, else move it; then set what it looks like
-void CObj(string nm, int type, datetime t1, double p1, datetime t2 = 0, double p2 = 0) {
+void CObj(string nm, ENUM_OBJECT type, datetime t1, double p1, datetime t2 = 0, double p2 = 0) {
   Keep(nm);
   if (ObjectFind(0, nm) < 0) { ObjectCreate(0, nm, type, 0, t1, p1, t2, p2); CHide(nm); }
   else { ObjectMove(0, nm, 0, t1, p1); if (type == OBJ_RECTANGLE || type == OBJ_TREND) ObjectMove(0, nm, 1, t2, p2); }

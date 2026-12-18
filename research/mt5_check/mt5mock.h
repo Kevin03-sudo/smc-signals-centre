@@ -231,7 +231,7 @@ typedef unsigned int color;
 #define clrBlack ((color)0)
 #define clrWhite ((color)0xFFFFFF)
 #define clrNONE ((color)0xFFFFFFFF)
-enum { OBJ_HLINE = 1, OBJ_TREND = 2, OBJ_RECTANGLE = 16, OBJ_TEXT = 101, OBJ_LABEL = 102, OBJ_BUTTON = 103, OBJ_RECTANGLE_LABEL = 110 };
+enum ENUM_OBJECT { OBJ_HLINE = 1, OBJ_TREND = 2, OBJ_RECTANGLE = 16, OBJ_TEXT = 101, OBJ_LABEL = 102, OBJ_BUTTON = 103, OBJ_RECTANGLE_LABEL = 110 };
 enum { OBJPROP_COLOR, OBJPROP_STYLE, OBJPROP_WIDTH, OBJPROP_BACK, OBJPROP_FILL, OBJPROP_SELECTABLE, OBJPROP_HIDDEN, OBJPROP_CORNER, OBJPROP_ANCHOR,
   OBJPROP_XDISTANCE, OBJPROP_YDISTANCE, OBJPROP_XSIZE, OBJPROP_YSIZE, OBJPROP_FONTSIZE, OBJPROP_BGCOLOR, OBJPROP_BORDER_TYPE, OBJPROP_BORDER_COLOR, OBJPROP_STATE,
   OBJPROP_TEXT, OBJPROP_FONT, OBJPROP_TOOLTIP, OBJPROP_RAY_RIGHT };
@@ -272,7 +272,7 @@ inline bool ChartTimePriceToXY(long, int, datetime t, double v, int &x, int &y) 
   x = (int)std::lround(W * 0.78 - bw / 2 + bars * bw); return true;
 }
 inline int ObjectFind(long, const string &n) { return CH().obj.count(n) ? 0 : -1; }
-inline bool ObjectCreate(long, const string &n, int type, int, datetime t1, double p1, datetime t2 = 0, double p2 = 0) {
+inline bool ObjectCreate(long, const string &n, ENUM_OBJECT type, int, datetime t1, double p1, datetime t2 = 0, double p2 = 0) {
   if (CH().obj.count(n)) return false; MObj o; o.type = type; o.t1 = t1; o.p1 = p1; o.t2 = t2; o.p2 = p2; o.seq = CH().seq++; CH().obj[n] = o; return true; }
 inline bool ObjectDelete(long, const string &n) { return CH().obj.erase(n) > 0; }
 inline bool ObjectMove(long, const string &n, int pt, datetime t, double p) { auto it = CH().obj.find(n); if (it == CH().obj.end()) return false; if (pt == 0) { it->second.t1 = t; it->second.p1 = p; } else { it->second.t2 = t; it->second.p2 = p; } return true; }
