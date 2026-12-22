@@ -1,0 +1,34 @@
+== sweep by the strategy's Daily direction (sweep2.py trend)
+  US100  Daily direction up     +0.029R  +7.8bp x 470 t+1.4 | +0.005R  +0.6bp x 276 t+0.2 | +0.028R  +8.7bp x 235 t+1.0
+  US100  Daily direction down   +0.059R +28.0bp x 293 t+2.0 | +0.175R +87.8bp x 143 t+5.2 | +0.032R +17.7bp x 179 t+0.9
+  US500  Daily direction up     +0.016R  +3.3bp x 509 t+0.8 | +0.053R +15.9bp x 273 t+2.1 | +0.033R  +8.8bp x 236 t+1.3
+  US500  Daily direction down   +0.056R +19.0bp x 310 t+2.1 | +0.065R +38.3bp x 137 t+1.5 | -0.013R  -4.3bp x 178 t-0.3
+  US30   Daily direction up     +0.013R  +5.8bp x 509 t+0.7 | -0.018R  -0.1bp x 254 t-0.7 | +0.020R  +4.8bp x 239 t+0.8
+  US30   Daily direction down   +0.027R  +9.1bp x 278 t+0.9 | +0.090R +44.3bp x 157 t+2.4 | +0.041R +12.8bp x 170 t+1.1
+
+== gold: the strategy's own buys in an uptrend, against random buys (sweep2.py gold)
+  gold, uptrend, swing buys     trail 2.0 ATR +0.241R  +53.7bp x  63 t+1.3 | +0.045R  -19.6bp x  39 t+0.2 | +0.447R +123.1bp x  42 t+1.6
+  gold, uptrend, swing buys     trail 3.0 ATR +0.237R  +56.6bp x  41 t+1.1 | -0.031R  -31.3bp x  26 t-0.1 | +0.377R +136.6bp x  27 t+1.5
+  gold, uptrend, swing buys     trail 4.0 ATR +0.291R  +90.7bp x  27 t+0.9 | -0.135R  -92.9bp x  20 t-0.6 | +0.203R +138.0bp x  20 t+0.7
+  gold, uptrend, intraday buys  trail 2.0 ATR +0.166R  +45.2bp x  80 t+1.1 | +0.198R  +41.8bp x  49 t+1.0 | +0.276R  +66.7bp x  56 t+1.1
+  gold, uptrend, intraday buys  trail 3.0 ATR +0.082R  +15.1bp x  51 t+0.5 | +0.107R  +45.1bp x  30 t+0.4 | +0.306R +110.8bp x  33 t+1.3
+  gold, uptrend, intraday buys  trail 4.0 ATR +0.303R +139.8bp x  29 t+1.1 | -0.007R   +9.3bp x  21 t-0.0 | +0.178R +147.2bp x  21 t+0.6
+  gold, uptrend, both stacks    trail 2.0 ATR +0.162R  +42.9bp x  85 t+1.1 | +0.203R  +44.6bp x  49 t+1.0 | +0.340R  +80.2bp x  57 t+1.4
+  gold, uptrend, both stacks    trail 3.0 ATR +0.114R  +28.9bp x  51 t+0.6 | +0.084R  +38.7bp x  31 t+0.3 | +0.337R +121.1bp x  33 t+1.4
+  gold, uptrend, both stacks    trail 4.0 ATR +0.322R +148.0bp x  29 t+1.1 | -0.007R   +9.3bp x  21 t-0.0 | +0.178R +146.9bp x  21 t+0.6
+  both stacks, within 1 ATR of the 20-day high      +0.224R  +50.6bp x  36 t+0.9 | +0.070R   -0.4bp x  25 t+0.2 | +0.192R  +42.9bp x  29 t+0.7
+  random buys in the same uptrends, 3 ATR trail: average [0.131 0.215] 10%-90% [[0.089, 0.155], [0.17, 0.267]]
+
+== accounts (sweep2.py port)
+         sweep   dip   mom  smcgold  trend
+sweep     1.00  0.61 -0.04    -0.02  -0.01
+dip       0.61  1.00  0.06    -0.03   0.00
+mom      -0.04  0.06  1.00     0.00   0.00
+smcgold  -0.02 -0.03  0.00     1.00   0.78
+trend    -0.01  0.00  0.00     0.78   1.00
+version 2.1 (no SMC trades)                           496/yr   8.8% fall 10.9% Sh 1.11 losing 1/23 |  482/yr   9.0% fall 10.0% Sh 1.11 losing 0/12 | 2022 +14.4 2023 +7.4 2024 +15.6 2025 +4.7 2026 +1.9
+SMC only: sweeps 0.5%, gold 1%                        201/yr   3.2% fall 13.5% Sh 0.61 losing 7/23 |  204/yr   4.1% fall 13.5% Sh 0.78 losing 3/12 | 2022 -10.0 2023 +6.8 2024 +9.5 2025 +13.6 2026 +4.1
+SMC only: sweeps 0.75%, gold 1%                       201/yr   4.3% fall 19.1% Sh 0.61 losing 7/23 |  204/yr   5.6% fall 19.1% Sh 0.79 losing 2/12 | 2022 -14.5 2023 +10.2 2024 +11.5 2025 +16.1 2026 +5.5
+SMC only: sweeps 1.0%, gold 1%                        201/yr   5.4% fall 24.4% Sh 0.60 losing 7/23 |  204/yr   7.0% fall 24.4% Sh 0.78 losing 2/12 | 2022 -18.9 2023 +13.8 2024 +13.6 2025 +18.7 2026 +6.9
+SMC .5 + momentum only                                580/yr   9.5% fall 12.9% Sh 1.15 losing 1/23 |  568/yr  11.1% fall 10.6% Sh 1.30 losing 0/12 | 2022 +3.6 2023 +11.0 2024 +20.5 2025 +12.4 2026 +5.6
+SMC .35 + all of 2.1 (one gold rule)                  647/yr  10.5% fall 14.0% Sh 1.23 losing 1/23 |  638/yr  11.7% fall  8.7% Sh 1.34 losing 0/12 | 2022 +7.9 2023 +12.4 2024 +20.7 2025 +14.8 2026 +3.7

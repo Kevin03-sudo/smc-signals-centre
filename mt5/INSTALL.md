@@ -2,7 +2,7 @@
 
 This guide starts from nothing and ends with the EA trading on a demo account, its analysis on your charts, and alerts on your phone. Do the steps in order. Each one says what you should see when it worked.
 
-**Use a demo account first.** The EA trades three rules that made money on past prices, but the last two years were weak. Your own strategy lost money in the tests, so it only sends alerts. Read the results in [README.md](README.md).
+**Use a demo account first.** The EA trades the parts of your SMC strategy that made money on past prices, plus an index momentum rule. Your original stops and targets lost money in the tests, so those signals only send alerts. Read the results in [README.md](README.md).
 
 ## What you need
 
@@ -56,7 +56,7 @@ You need four files from the `mt5` folder of the project on GitHub:
 |---|---|
 | `SMC_Signals_EA.mq5` | the EA |
 | `SMC_Core.mqh` | the strategy engine |
-| `SMC_Edge.mqh` | the three tested rules |
+| `SMC_Edge.mqh` | the rules it trades |
 | `SMC_Patterns.mqh` | the chart patterns |
 
 1. Open github.com/Kevin03-sudo/smc-signals-centre.
@@ -65,9 +65,9 @@ You need four files from the `mt5` folder of the project on GitHub:
 
 Or press the green **Code** button, then **Download ZIP**, unzip it, and take the four files from its `mt5` folder.
 
-### If you already use version 1
+### If you already use an older version
 
-Replace the old files with the four new ones and compile again. **Then on each chart press F7, open Inputs and press Reset.** MT5 keeps the old settings on charts that already have the EA, so your strategy would carry on trading instead of only sending alerts. Version 2 still manages any trade version 1 opened, and it deletes version 1's waiting orders once your strategy is on alerts only.
+Replace the old files with the four new ones and compile again. **Then on each chart press F7, open Inputs and press Reset.** MT5 keeps the old settings on charts that already have the EA, so without Reset the old rules would carry on. Version 3 still manages any trade an older version opened, and it deletes version 1's waiting orders once the original stacks are on alerts only.
 
 ## 6. Put the files where MT5 looks for them
 

@@ -2,7 +2,7 @@
 // broker that charges spread and overnight interest, and writes every trade of the tested rules to a file.
 // usage: edge_sim <m15.txt> <symbol> <spread in 1/100 %> <balance> <from year> <to year> <out.csv> [name=value ...]
 //   m15.txt: n, then n lines "t o h l c" (t = UTC ms). Values: gmt=0|2 (broker clock), netting=1, minlot=, contract=, swap=0,
-//   restart=<hours> (start the EA again every so many hours), quiet=0, journal=1, hand=<n> (close every nth trade by hand), dip= mom= gold= swing= (0 trade, 1 alerts, 2 off), risk settings: rd= rm= rg= mlr= mdd=
+//   restart=<hours> (start the EA again every so many hours), quiet=0, journal=1, hand=<n> (close every nth trade by hand), dip= mom= gold= sweep= smc= swing= (0 trade, 1 alerts, 2 off), risk settings: rd= rm= rg= mlr= mdd=
 #include "ea_gen.cpp"
 MBroker B;
 bool gMockQuiet = true;
@@ -20,9 +20,9 @@ int main(int argc, char **argv) {
   auto opt = [&](const char *n, double d) { return o.count(n) ? o[n] : d; };
   FILE *f = fopen(argv[1], "r"); int n; if (!f || fscanf(f, "%d", &n) != 1) return 2;
   B.sym = argv[2]; double bp = atof(argv[3]) / 1e4; B.balance = atof(argv[4]); int y0 = atoi(argv[5]), y1 = atoi(argv[6]);
-  B.offsetMode = (long)opt("gmt", 0); B.hedging = opt("netting", 0) == 0; B.minLot = B.lotStep = opt("minlot", 0.01); B.contract = opt("contract", MarketKind(B.sym) == 1 ? 100 : 1); B.tester = true; gMockQuiet = opt("quiet", 1) != 0;
+  B.offsetMode = (long)opt("gmt", 0); B.hedging = opt("netting", 0) == 0; B.minLot = B.lotStep = opt("minlot", 0.01); B.contract = opt("contract", MarketKind(B.sym) == 1 ? 100 : 1); B.tester = true; B.visual = opt("visual", 0) != 0; gMockQuiet = opt("quiet", 1) != 0;
   GmtMode = B.offsetMode == 0 ? GMT_ZERO : GMT_NYCLOSE;
-  DipMode = (ENUM_STACK_MODE)(int)opt("dip", DipMode); MomMode = (ENUM_STACK_MODE)(int)opt("mom", MomMode); GoldTrendMode = (ENUM_STACK_MODE)(int)opt("gold", GoldTrendMode);
+  DipMode = (ENUM_STACK_MODE)(int)opt("dip", DipMode); MomMode = (ENUM_STACK_MODE)(int)opt("mom", MomMode); GoldTrendMode = (ENUM_STACK_MODE)(int)opt("gold", GoldTrendMode); SweepMode = (ENUM_STACK_MODE)(int)opt("sweep", SweepMode); SmcTrendMode = (ENUM_STACK_MODE)(int)opt("smc", SmcTrendMode);
   SwingMode = IntradayMode = TrendSwingMode = (ENUM_STACK_MODE)(int)opt("swing", STACK_ALERT);
   DipRisk = opt("rd", DipRisk); MomRisk = opt("rm", MomRisk); GoldTrendRisk = opt("rg", GoldTrendRisk); MinLotMaxRisk = opt("mlr", MinLotMaxRisk); MaxDrawdownPct = opt("mdd", MaxDrawdownPct); Journal = opt("journal", 0) != 0; // written to the folder in SIM_FILES
   if (o.count("dl")) MaxTradesDay = (int)o["dl"]; if (o.count("lr")) MaxLossesInRow = (int)o["lr"]; if (o.count("ld")) MaxDayLossPct = o["ld"]; if (o.count("lw")) MaxWeekLossPct = o["lw"];

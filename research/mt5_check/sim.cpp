@@ -59,7 +59,7 @@ int main(int argc, char **argv) {
   FILE *f = fopen(argv[1], "r"); int n; if (!f || fscanf(f, "%d", &n) != 1) return 2;
   double months = atof(argv[2]); B.offsetMode = atoi(argv[3]); gMockQuiet = argc > 4;
   GmtMode = B.offsetMode == 0 ? GMT_ZERO : GMT_NYCLOSE;
-  if (getenv("SIM_MODES") == nullptr) { SwingMode = IntradayMode = TrendSwingMode = STACK_TRADE; DipMode = MomMode = GoldTrendMode = STACK_OFF; } // your strategy only; SIM_MODES=1 keeps the EA's defaults
+  if (getenv("SIM_MODES") == nullptr) { SwingMode = IntradayMode = TrendSwingMode = STACK_TRADE; DipMode = MomMode = GoldTrendMode = SweepMode = SmcTrendMode = STACK_OFF; } // your strategy only; SIM_MODES=1 keeps the EA's defaults
   if (getenv("SIM_SYMBOL")) { B.sym = getenv("SIM_SYMBOL"); B.contract = MarketKind(B.sym) == 1 ? 100 : 1; }
   for (int k = 0; k < n; k++) { long t; MqlRates r{}; if (fscanf(f, "%ld %lf %lf %lf %lf", &t, &r.open, &r.high, &r.low, &r.close) != 5) return 3;
     datetime u = t / 1000; r.time = u + UtcToServerOff(u) * 3600; B.m15.push_back(r); }

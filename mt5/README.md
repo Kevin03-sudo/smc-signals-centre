@@ -1,53 +1,74 @@
 # SMC Signals EA for MetaTrader 5
 
-Version 2 trades three rules that made money on long price histories. Your own strategy still runs on every chart, but as **alerts only**, because it lost money on the same prices.
+Version 3 trades your SMC strategy, improved by tests on 23 years of prices.
 
 | | Markets | What it does | Default |
 |---|---|---|---|
-| **Index dip** | US 500, NASDAQ 100, US 30 | Buys when the New York session closes in the lowest 20% of its range. Sells when a session closes above 60% of its range, or after 10 sessions | trades, 0.35% risk |
-| **Index momentum** | US 500, NASDAQ 100, Germany 40 | Every half hour of the stock-market session, follows price when it is unusually far from the open. Flat by the close | trades, 0.5% risk (Germany 40: 0.25%) |
-| **Gold trend** | Gold | Buys a 20-day high above the 200-day average, then trails a stop | trades, 1% risk |
-| Swing, Intraday, Daily trend swing | all three | Your strategy, unchanged | alerts only |
+| **Liquidity sweep** (SMC) | US 500, NASDAQ 100, US 30 | Buys when a 1H candle goes below the previous day's low and closes back above it. Sells at the first strong New York close (above 60% of the session's range), or after 10 sessions | trades, 0.5% risk |
+| **SMC trend buy** (SMC) | Gold | Takes your own swing and intraday **buys**, but only when gold is above its 200-day average. A trailing stop replaces the fixed target | trades, 1% risk |
+| Index momentum (not SMC) | US 500, NASDAQ 100, Germany 40 | Every half hour of the stock-market session, follows price when it is unusually far from the open. Flat by the close | trades, 0.5% risk (Germany 40: 0.25%) |
+| Swing, Intraday, Daily trend swing | gold, US 500, NASDAQ 100 | Your strategy with its original stops and targets, unchanged | alerts only |
+| Index dip, Gold trend (not SMC) | | The other rules of version 2 | off |
+
+**To trade SMC only,** set "Index momentum" to Off, or leave Germany 40 without the EA and do the same on the other charts.
 
 It also shows the site's price-action analysis on each chart, and sends alerts to the MetaTrader 5 app on your phone.
 
 **No EA can promise profit.** Read the results below, then run it on a demo account first. [INSTALL.md](INSTALL.md) walks through every step.
 
-## Results of the three rules
+## What was wrong with the strategy, and what changed
 
-These come from the EA's own code, run in a simulated broker on prices from 2003 (gold from 2006) to December 2026. Spread and overnight interest are taken off. The rules were chosen on prices up to 2014, so 2015-26 is the fairer half. R is the amount risked on one trade.
+I took every entry your strategy gave on gold, US 500 and NASDAQ 100 from 2003 to 2026 (over 38,000) and measured what price did next.
+
+- **On average, price moved no better after an entry than after a random entry in the same direction.** With no edge in the entry, the spread and overnight interest turn it into a loss.
+- **Sells lost most,** on all three markets.
+- **Filters and new exits didn't rescue it on the indices:** 200-day trend, premium and discount, five kinds of exit, a Weekly/Daily/4H version.
+
+Two parts of SMC did hold up, and those are what the EA now trades:
+
+1. **The sweep of the previous day's low on US indices.** Your rules already count sweeps of previous highs and lows as entries. This one made money on all three US indices in all three periods tested (2003-14, 2015-20, 2021-26). It beat every one of 300 sets of random buys on NASDAQ 100 and US 500. US 30 wasn't used to find it, and it worked there too. It failed on six stock indices outside the US, on the US 2000 in recent years, and on gold. Sells after a sweep of the previous day's high lost.
+2. **Your buys on gold, in an uptrend, with a trailing stop.** The profit here comes from the trend and the exit: random buys in the same uptrends did about as well. With about 10 trades a year, it could still be luck.
+
+Your engine (`SMC_Core.mqh`) is unchanged, so the zones, signals and alerts still match the site.
+
+## Results
+
+These come from the EA's own code, run in a simulated broker on prices from 2003 (gold from 2006) to December 2026. Spread and overnight interest are taken off. R is the amount risked on one trade.
 
 | | 2003-14, per trade | 2015-26, per trade | 2024-26, per trade |
 |---|---|---|---|
-| Index dip, NASDAQ 100 | +0.078R (422 trades) | +0.071R (416) | +0.033R (92) |
-| Index dip, US 500 | +0.096R (433) | +0.030R (413) | +0.032R (89) |
+| Liquidity sweep, NASDAQ 100 | +0.035R (731 trades) | +0.043R (798) | +0.026R (194) |
+| Liquidity sweep, US 500 | +0.030R (796) | +0.035R (799) | +0.042R (196) |
+| Liquidity sweep, US 30 | +0.020R (767) | +0.030R (792) | +0.072R (194) |
+| SMC trend buy, gold | +0.160R (89) | +0.255R (114) | +0.728R (32) |
 | Index momentum, NASDAQ 100 | +0.031R (1,596) | +0.057R (1,553) | +0.043R (390) |
 | Index momentum, US 500 | +0.058R (1,668) | +0.034R (1,579) | +0.008R (416) |
-| Index dip, US 30 | +0.088R (420) | +0.034R (411) | +0.101R (100) |
 | Index momentum, Germany 40 | +0.013R (2,077) | +0.016R (1,954) | +0.023R (485) |
-| Gold trend | +0.337R (29) | +0.372R (42) | +0.752R (13) |
 
-All of it on one account, with the default risk and your plan's limits:
+About two sweep trades in three win. One in ten hits its stop.
 
-| | Trades a year | Average a year | Deepest fall | Losing years | 2025 | 2026 |
-|---|---|---|---|---|---|---|
-| All five markets, 2015-26 | 482 | +9.0% | 10% | 0 of 12 | +4.7% | +1.9% |
-| Without gold, 2015-26 | 480 | +7.8% | 12% | 1 of 12 | −0.2% | +2.3% |
-| Version 2.0 (three markets), 2015-26 | 320 | +8.9% | 10% | 0 of 12 | +0.7% | +2.7% |
+All of it on one account since 2015, with the default risk and your plan's limits:
 
-These falls count closed trades only. With open trades counted, version 2.0's was about 2 points deeper.
+| | Trades a year | Average a year | Deepest fall | Losing years | 2022 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|
+| **Version 3 as set** | 568 | +13.1% | 12% | 0 of 12 | +4.5% | +21.6% | +8.1% |
+| SMC rules only | 206 | +5.5% | 14% | 3 of 12 | **−9.2%** | +20.9% | +5.2% |
+| SMC rules only, no gold | 197 | +3.2% | 12% | 2 of 12 | −9.1% | +5.1% | +3.7% |
+| Version 3 without gold | 562 | +10.2% | 11% | 0 of 12 | +3.1% | +6.0% | +4.9% |
+| Version 2.1 | 482 | +9.0% | 10% | 0 of 12 | | +4.7% | +1.9% |
 
-**Version 2.1 trades about 50% more often than 2.0, for about the same yearly result.** US 30 and Germany 40 were the best of 16 markets I tried with the same rules. Picking the best of 16 makes them look better than they are. Germany 40 is the thinner one: it breaks even at about twice the tested cost, so its risk is halved.
+These falls count closed trades only. With open trades counted they are deeper.
 
 What to know before you trust it:
 
-- **The last two years were weak.** The deepest fall in the whole history bottomed in June 2026. The edge may be fading.
-- **About 4 months in 10 lose,** and the EA has spent up to 17 months below its best.
-- **It depends on low costs.** In version 2.0, at twice the tested index cost, the average since 2015 falls from about 9% to under 6% a year. That is why the EA waits when the spread is wide.
-- **Momentum needs a computer that is always on.** Entering 15 minutes late lost half to three quarters of its edge since 2015. Use a virtual server. The dip rule doesn't mind.
-- **A few trades matter a lot.** Without the best 1% of trades, the average since 2015 is close to zero (0.4% a year).
-- **The US 500 is the weaker index.** On another broker's prices for 2024-26 it lost slightly on both rules; NASDAQ 100 stayed positive.
-- **Gold has few trades** (71 in 20 years), so its result is the least certain.
+- **Expect less than this.** I chose the sweep rule after looking at the whole history, so there is no untouched period left to prove it on. Only new prices can do that.
+- **The SMC part is the smaller half.** It made about 5.5% a year alone. Momentum is on because it earns at other times and carried the account through 2022.
+- **The sweep loses when US indices fall for months.** 2018 and 2022 were its worst years on all three.
+- **The edge per trade is thin and needs low costs.** At twice the tested index cost, sweeps on US 500 since 2021 made almost nothing (+0.004R). At over three times, they lost.
+- **A few trades matter a lot.** Without the best 1% of trades, the whole account since 2015 makes 2% a year instead of 13%.
+- **Much of 2025 came from gold's rise.** Gold has about 10 trades a year, so its result is the least certain.
+- **The three US indices often sweep on the same day.** Together they can risk 1.5% at once.
+- **Momentum needs a computer that is always on.** Entering 15 minutes late lost half to three quarters of its edge since 2015. The sweep rule doesn't mind being up to an hour late, but the EA must be running to see it: about half the sweeps come outside New York hours.
 
 ### Can your balance trade it?
 
@@ -57,11 +78,11 @@ On R90,000 (about $5,000):
 
 | Rule | Trades when the smallest lot is at most |
 |---|---|
-| Gold trend | about 0.2 ounce. With 1 micro lot = 1 ounce, a smallest lot of 0.1 or 0.01 works and 1 doesn't |
+| Liquidity sweep | $0.01 a point on NASDAQ 100 and US 30, $0.10 on US 500. At $0.10, NASDAQ 100 skips about four sweeps in five and US 30 skips all |
 | Index momentum | $0.10 a point |
-| Index dip | $0.01 a point on US 30, $0.10 on US 500; NASDAQ 100 skips some trades at $0.10 |
+| SMC trend buy, gold | about 0.2 ounce. With 1 micro lot = 1 ounce, a smallest lot of 0.1 or 0.01 works and 1 doesn't |
 
-When it starts, the EA prints what the smallest lot risks on your account (Experts tab and Signals page). On 1% risk for every rule, the falls roughly double, to about 22%.
+When it starts, the EA prints what the smallest lot risks on your account (Experts tab and Signals page).
 
 ## Files
 
@@ -69,7 +90,7 @@ When it starts, the EA prints what the smallest lot risks on your account (Exper
 |---|---|
 | `SMC_Signals_EA.mq5` | The EA: reads prices, runs the strategy, places and manages trades, sends alerts, draws the analysis and the panel |
 | `SMC_Core.mqh` | The strategy engine: the site's `tgk.js` and the Daily trend swing, rewritten in MQL5 |
-| `SMC_Edge.mqh` | The three tested rules: calendars, New York and Frankfurt sessions, and their numbers |
+| `SMC_Edge.mqh` | The traded rules: the liquidity sweep, the gold trend and trailing stop, momentum, and the New York and Frankfurt calendars |
 | `SMC_Patterns.mqh` | The site's chart patterns (`engine.js`), rewritten in MQL5. Shown as support only, never used to trade |
 | `INSTALL.md` | Step-by-step install and connection guide |
 
@@ -101,7 +122,7 @@ To keep the chart clear, the panel shows one page at a time, and **Hide** folds 
 | Price action | The summary ("Buyers lead on the Daily, and the 4H is ..."). The Daily and 4H trend, each with its swing high and low and the close that would turn it. Where price is in the 4H range, with a bar and the premium or discount reading. The strategy step: the live signal or waiting order, or what the strategy is waiting for. A colour legend |
 | Today | The move from today's open, and today's range against the 14-day average. Yesterday's high and low: swept, broken by a 1H close, or not reached, with the distance. The chart patterns of the last 2 days, each marked up or down |
 | Zones | Every untouched zone near price, as on the site: up to 3 sell zones above, the zones price is inside, and up to 3 buy zones below. Each row shows timeframe, type, buy or sell, price range, distance from price, when it formed (your time) and how often it was swept |
-| Signals | Each tested rule: its trade, or what it is waiting for, and what the smallest lot risks. Then each stack's state, the signal to act on with its pattern check, your plan's limits, and the EA's last action |
+| Signals | Each traded rule: its trade, or what it is waiting for, and what the smallest lot risks. Then each stack's state, the signal to act on with its pattern check, your plan's limits, and the EA's last action |
 
 On the chart itself:
 
@@ -123,13 +144,16 @@ With **Algo Trading off**, the EA only draws. It places no trades and sends no a
 
 ![The Signals page on a NASDAQ 100 chart](preview_signals.png)
 
-## How the tested rules trade
+## How the rules trade
 
-- **Entries are at market,** with the stop at the broker from the first second. Index dip: 2 daily ATR. Index momentum: half a daily ATR. Gold trend: 3 daily ATR, moved up only.
+- **Entries are at market,** with the stop at the broker from the first second. Liquidity sweep: 2 daily ATR. SMC trend buy: 2 daily ATR, moved up only. Index momentum: half a daily ATR.
 - **They don't use a target.** The rule closes the trade.
-- **The index rules skip** US holidays, early closes and days with missing candles.
+- **A "day" for the sweep** ends at 17:00 New York (midnight or 23:00 in South Africa). It uses closed 1H candles, day and night.
+- **A sweep trade lasts about two days** on average, so it pays overnight interest.
+- **The SMC trend buy enters when your signal does:** at the close of the candle that gave it, or that reached a waiting order. Your zones, sweeps and direction rules decide the entry, as on the site.
+- **Momentum skips** US holidays, early closes and days with missing candles.
 - **They survive a restart.** Everything is worked out from the open trade and the candles.
-- **Each rule holds one trade per market,** separate from your strategy's trades. On a netting account, the EA holds one trade per market in all.
+- **Each rule holds one trade per market,** separate from trades of the original stacks. On a netting account, the EA holds one trade per market in all.
 - **If you close a momentum trade by hand,** the EA may open it again at the next half hour.
 - **Your plan's limits count these trades too.**
 
@@ -203,10 +227,12 @@ files into a report by market, stack, kind, side, entry type, hour and exit reas
 
 | Setting | Default | Notes |
 |---|---|---|
-| Index dip / Index momentum / Gold trend | Trade it | Or "Alerts only" (push, no trades) or "Off" |
-| Risk of each tested rule | dip 0.35%, momentum 0.5% (Germany 40 0.25%), gold 1% | The US indices often trade together, so their risk adds up to about 1% |
+| Liquidity sweep / SMC trend buy | Trade it | Or "Alerts only" (push, no trades) or "Off" |
+| Index momentum | Trade it | "Off" for SMC only |
+| Index dip / Gold trend | Off | Version 2's other rules. The gold trend overlaps with the SMC trend buy, so don't run both |
+| Risk of each rule | sweep 0.5%, SMC trend buy 1%, momentum 0.5% (Germany 40 0.25%) | The US indices often trade together, so sweeps can add up to 1.5% |
 | When the smallest lot risks more | up to 1% | The EA still takes the smallest lot up to this risk |
-| Widest spread to enter | 4, 1.5 and 5 hundredths of a percent | 1.5 is about 4 points on NASDAQ 100 at 27,000 and 1.1 on US 500 at 7,400 |
+| Widest spread to enter | sweep 4, momentum 1.5, gold 5 hundredths of a percent | 1.5 is about 4 points on NASDAQ 100 at 27,000 and 1.1 on US 500 at 7,400 |
 | Stop at a drawdown | 20% | Counts only the EA's own trades, so deposits and withdrawals don't matter |
 | Which market this chart is | from the symbol's name | Set it if your broker uses an unusual name |
 | Swing / Intraday / Daily trend swing | Alerts only | Or "Trade it" or "Off" |
@@ -235,6 +261,12 @@ files into a report by market, stack, kind, side, entry type, hour and exit reas
 - **The chart patterns are shown, as on the site,** on the Today and Signals pages. As on the site, they are support only and never decide a trade.
 - **The analysis follows your chart's timeframe.** The site lets you switch between 1H and 4H candles. In MT5 you switch the chart's timeframe; the zones and levels stay where they are.
 
+## New in version 3
+
+- **It trades SMC again:** the liquidity sweep on US indices and your own gold buys in an uptrend.
+- The index dip and the gold trend are off, because the two SMC rules now do their job.
+- Momentum trades are the same as in 2.1.
+
 ## New in version 2.1
 
 US 30 for the dip rule and Germany 40 for the momentum rule. The dip risk went from 0.5% to 0.35%, because three US indices now share it. Trades on the first three markets are the same as in 2.0. Your strategy stays off on the two new markets.
@@ -248,7 +280,9 @@ US 30 for the dip rule and Germany 40 for the momentum rule. The dip risk went f
 
 ## How it was tested
 
-**The tested rules:** the EA's code was compiled as C++ and run on 23 years of candles in a simulated broker (`research/mt5_check/edge_sim.cpp`). More than 99% of its trades matched the separate Python research in direction and closing time. Restarting it every 7 hours, or changing the broker clock, gave the same trades. With 123 trades closed by hand, its count of profit still matched the account to the cent. The research is in `research/edge2`.
+**The traded rules:** the EA's code was compiled as C++ and run on 23 years of candles in a simulated broker (`research/mt5_check/edge_sim.cpp`). More than 99% of its trades matched the separate Python research in direction and closing time. Restarting it every 7 hours, or changing the broker clock, gave the same trades. With 123 trades closed by hand, its count of profit still matched the account to the cent. The research is in `research/edge2`.
+
+**Version 3:** 4,605 of the research's 4,754 sweep trades were matched by the EA, all but 5 with the same closing time, and its momentum trades are the same as in 2.1. Restarts every 7 hours and a GMT+2 broker clock gave the same trades on NASDAQ 100 and gold. With the drawing running, as it does live, the trades were the same as without it: 65 on NASDAQ 100 over four months, but only one on gold over three.
 
 **The rest of this section is about your strategy's engine and the display.**
 
@@ -315,4 +349,4 @@ All figures are after spread.
 
 That is curve-fitting, so the EA keeps the site's values.
 
-The search did not change your strategy's rules. Its three parts are on "Alerts only" by default for this reason.
+The search did not change your strategy's rules. Its three parts, with their original stops and targets, are on "Alerts only" by default for this reason.

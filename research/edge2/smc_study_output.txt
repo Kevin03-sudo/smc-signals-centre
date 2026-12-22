@@ -1,0 +1,316 @@
+All output of the SMC study (R = the amount risked on one trade; periods 2003-14 | 2015-20 | 2021-26)
+
+== US100: your strategy's own entries, filters x exits (smc1.py, smc2.py)
+US100  swing    all buys                                           orig     +0.056R   +8.8bp x 390 t+0.7 | -0.037R   -0.0bp x 271 t-0.4 | -0.130R  -13.3bp x 232 t-1.2
+US100  swing    all buys                                           dip      +0.021R   +7.8bp x 350 t+0.9 | -0.006R   +1.0bp x 216 t-0.2 | +0.028R  +10.1bp x 200 t+1.0
+US100  swing    all buys                                           day      +0.037R   +3.5bp x 552 t+0.9 | -0.058R   -4.1bp x 315 t-1.2 | +0.018R   +0.7bp x 283 t+0.3
+US100  swing    all buys                                           trail    +0.043R  +61.6bp x  57 t+0.3 | +0.113R  +78.0bp x  38 t+0.6 | -0.015R   -0.5bp x  34 t-0.1
+US100  swing    all buys                                           smctrail -0.343R  +22.3bp x 168 t-1.2 | +0.159R   +7.4bp x 129 t+0.4 | +0.669R  +17.6bp x  96 t+0.8
+US100  swing    all sells                                          orig     -0.076R  -10.0bp x 282 t-0.8 | -0.288R  -20.6bp x 138 t-2.6 | -0.107R  +10.1bp x 170 t-0.9
+US100  swing    all sells                                          dip      +0.002R  +11.4bp x 266 t+0.1 | -0.067R  -16.4bp x 125 t-1.4 | +0.020R   +4.6bp x 145 t+0.4
+US100  swing    all sells                                          day      -0.033R   -0.0bp x 469 t-0.7 | -0.080R   -1.9bp x 228 t-1.2 | +0.014R   -2.3bp x 268 t+0.2
+US100  swing    all sells                                          trail    -0.243R -120.4bp x  52 t-1.9 | -0.527R -246.8bp x  29 t-4.9 | -0.208R  -92.1bp x  27 t-1.4
+US100  swing    all sells                                          smctrail -0.788R  -67.9bp x 153 t-9.4 | -0.815R  -85.1bp x  72 t-7.7 | -0.612R  -34.5bp x  74 t-3.8
+US100  swing    buys, above 200d                                   orig     +0.007R   -2.5bp x 360 t+0.1 | -0.031R   +3.5bp x 253 t-0.3 | -0.099R   -6.8bp x 199 t-0.8
+US100  swing    buys, above 200d                                   dip      +0.001R   -0.2bp x 306 t+0.1 | -0.001R   +3.7bp x 200 t-0.0 | +0.036R  +11.9bp x 160 t+1.1
+US100  swing    buys, above 200d                                   day      +0.006R   +0.9bp x 464 t+0.1 | -0.014R   +1.5bp x 283 t-0.3 | +0.048R   +3.6bp x 219 t+0.7
+US100  swing    buys, above 200d                                   trail    -0.058R  -12.9bp x  55 t-0.5 | +0.164R  +99.9bp x  36 t+0.9 | +0.088R  +80.0bp x  27 t+0.4
+US100  swing    buys, above 200d                                   smctrail -0.045R   -1.5bp x 170 t-0.1 | +0.084R   +3.4bp x 128 t+0.2 | +0.885R  +37.5bp x  83 t+0.9
+US100  swing    sells, below 200d                                  orig     -0.032R  -10.5bp x 139 t-0.2 | -0.093R  +29.3bp x  39 t-0.4 | -0.166R  +32.1bp x  67 t-0.9
+US100  swing    sells, below 200d                                  dip      +0.059R  +45.3bp x 114 t+1.5 | +0.040R  +14.5bp x  38 t+0.4 | +0.038R  +11.0bp x  57 t+0.6
+US100  swing    sells, below 200d                                  day      -0.038R   +0.9bp x 179 t-0.5 | +0.059R  +21.3bp x  62 t+0.4 | -0.105R  -18.9bp x  91 t-0.9
+US100  swing    sells, below 200d                                  trail    -0.157R -112.6bp x  22 t-0.7 | -0.421R -317.0bp x  11 t-2.7 | +0.070R   -4.4bp x   9 t+0.2
+US100  swing    sells, below 200d                                  smctrail -0.832R  -84.1bp x  73 t-6.5 | -0.565R  -72.0bp x  15 t-2.4 | -0.635R  +41.4bp x  23 t-2.7
+US100  swing    buys at discount (yesterday closed in lowest 25%)  orig     -0.049R   +2.7bp x 134 t-0.4 | +0.022R  +16.5bp x  76 t+0.1 | -0.218R   +0.6bp x  84 t-1.3
+US100  swing    buys at discount (yesterday closed in lowest 25%)  dip      +0.063R  +16.9bp x 108 t+1.4 | -0.015R   +7.8bp x  61 t-0.2 | +0.110R  +39.9bp x  65 t+2.4
+US100  swing    buys at discount (yesterday closed in lowest 25%)  day      +0.089R   +7.3bp x 137 t+0.8 | +0.002R   +1.2bp x  74 t+0.0 | -0.075R  -11.5bp x  78 t-0.7
+US100  swing    buys at discount (yesterday closed in lowest 25%)  trail    +0.020R  +44.8bp x  47 t+0.1 | +0.221R +155.2bp x  25 t+0.9 | +0.069R  +57.2bp x  24 t+0.4
+US100  swing    buys at discount (yesterday closed in lowest 25%)  smctrail +1.294R  +16.0bp x  95 t+0.9 | -0.383R  +10.3bp x  57 t-1.1 | +0.096R  +40.0bp x  56 t+0.2
+US100  swing    sells at premium (highest 25%)                     orig     +0.122R  +19.0bp x 130 t+0.8 | -0.303R  -27.1bp x  76 t-1.9 | +0.201R  +33.2bp x  79 t+1.0
+US100  swing    sells at premium (highest 25%)                     dip      -0.001R  +24.1bp x 115 t-0.0 | -0.092R  -15.4bp x  61 t-1.4 | +0.100R  +44.0bp x  73 t+1.6
+US100  swing    sells at premium (highest 25%)                     day      -0.030R   +7.2bp x 157 t-0.3 | -0.096R   -3.1bp x  90 t-0.9 | +0.099R   +6.8bp x  89 t+0.7
+US100  swing    sells at premium (highest 25%)                     trail    -0.214R  -76.3bp x  42 t-1.6 | -0.510R -256.3bp x  24 t-4.7 | -0.177R  -88.7bp x  26 t-1.2
+US100  swing    sells at premium (highest 25%)                     smctrail -0.753R  -62.3bp x  90 t-6.7 | -0.973R  -79.4bp x  59 t-20.7 | -0.570R  -41.4bp x  53 t-3.1
+US100  swing    buys, above 200d + discount                        orig     -0.135R  -11.5bp x 105 t-0.9 | +0.075R  +27.6bp x  65 t+0.4 | -0.020R   +0.6bp x  68 t-0.1
+US100  swing    buys, above 200d + discount                        dip      +0.055R  +13.6bp x  85 t+1.2 | +0.001R  +17.8bp x  56 t+0.0 | +0.115R  +40.8bp x  52 t+2.3
+US100  swing    buys, above 200d + discount                        day      +0.032R   +2.4bp x 109 t+0.3 | +0.109R  +15.7bp x  63 t+0.9 | +0.016R   +3.0bp x  61 t+0.1
+US100  swing    buys, above 200d + discount                        trail    -0.062R  -23.5bp x  41 t-0.4 | +0.205R +139.6bp x  24 t+0.8 | +0.157R +134.4bp x  19 t+0.7
+US100  swing    buys, above 200d + discount                        smctrail -0.048R  -16.3bp x  82 t-0.1 | -0.399R  +14.5bp x  51 t-1.1 | +0.486R  +72.9bp x  40 t+0.6
+US100  intraday all buys                                           orig     +0.019R   -1.7bp x1114 t+0.4 | -0.151R   -3.5bp x 653 t-2.7 | -0.146R   -5.2bp x 678 t-2.6
+US100  intraday all buys                                           dip      +0.008R   +3.8bp x 702 t+0.5 | +0.002R   +9.5bp x 399 t+0.1 | +0.009R   +4.5bp x 411 t+0.5
+US100  intraday all buys                                           day      +0.010R   -0.0bp x1065 t+0.4 | +0.006R   +1.3bp x 603 t+0.2 | +0.008R   -0.4bp x 613 t+0.2
+US100  intraday all buys                                           trail    +0.039R  +27.9bp x  83 t+0.3 | +0.157R +151.2bp x  48 t+1.0 | +0.023R  +14.5bp x  47 t+0.1
+US100  intraday all buys                                           smctrail +0.647R  +16.5bp x 308 t+1.2 | -0.067R   +7.3bp x 234 t-0.2 | -0.096R  +15.3bp x 191 t-0.3
+US100  intraday all sells                                          orig     -0.044R   -4.9bp x1106 t-0.9 | -0.182R  -13.4bp x 555 t-3.1 | -0.049R   -0.2bp x 702 t-0.8
+US100  intraday all sells                                          dip      -0.021R   -9.3bp x 612 t-1.0 | -0.042R  -11.7bp x 308 t-1.3 | -0.019R   -6.3bp x 363 t-0.7
+US100  intraday all sells                                          day      -0.027R   -4.3bp x1090 t-0.8 | -0.057R   -4.4bp x 587 t-1.3 | -0.031R   -1.9bp x 670 t-0.7
+US100  intraday all sells                                          trail    -0.230R -100.3bp x  92 t-2.3 | -0.399R -201.2bp x  60 t-4.2 | -0.316R -135.5bp x  57 t-3.1
+US100  intraday all sells                                          smctrail -0.331R  -17.1bp x 362 t-1.4 | -0.874R  -44.7bp x 249 t-11.1 | -0.469R  -18.0bp x 223 t-2.1
+US100  intraday buys, above 200d                                   orig     +0.013R   +0.2bp x 879 t+0.3 | -0.178R   -2.3bp x 535 t-2.9 | -0.134R   -4.5bp x 525 t-2.1
+US100  intraday buys, above 200d                                   dip      -0.001R   +1.6bp x 565 t-0.1 | -0.012R   +0.6bp x 325 t-0.5 | +0.016R   +6.3bp x 311 t+0.7
+US100  intraday buys, above 200d                                   day      +0.013R   +1.6bp x 832 t+0.4 | -0.014R   -0.6bp x 486 t-0.4 | +0.067R   +6.5bp x 451 t+1.5
+US100  intraday buys, above 200d                                   trail    +0.002R  +24.1bp x  73 t+0.0 | +0.126R  +95.7bp x  44 t+0.8 | +0.134R  +80.2bp x  35 t+0.7
+US100  intraday buys, above 200d                                   smctrail +0.425R   +6.0bp x 280 t+0.8 | +0.133R   +5.6bp x 202 t+0.3 | -0.170R   +9.8bp x 168 t-0.5
+US100  intraday sells, below 200d                                  orig     -0.096R  -12.7bp x 407 t-1.1 | -0.075R  -10.8bp x 138 t-0.6 | +0.168R   +8.7bp x 244 t+1.5
+US100  intraday sells, below 200d                                  dip      -0.014R  -12.2bp x 193 t-0.4 | -0.022R   -2.4bp x  64 t-0.3 | +0.022R   +6.5bp x 104 t+0.5
+US100  intraday sells, below 200d                                  day      -0.133R  -20.3bp x 321 t-2.4 | -0.050R   -6.7bp x 109 t-0.5 | +0.100R  +11.0bp x 173 t+1.1
+US100  intraday sells, below 200d                                  trail    -0.252R -181.0bp x  32 t-1.2 | -0.343R -217.9bp x  12 t-2.2 | -0.085R -102.5bp x  13 t-0.3
+US100  intraday sells, below 200d                                  smctrail -0.536R  -30.4bp x 130 t-2.0 | -0.711R  -49.2bp x  45 t-3.9 | -0.805R   -5.9bp x  68 t-4.1
+US100  intraday buys at discount (yesterday closed in lowest 25%)  orig     -0.132R   -1.0bp x 153 t-1.1 | -0.016R   -9.3bp x  76 t-0.1 | -0.092R  -15.9bp x  92 t-0.6
+US100  intraday buys at discount (yesterday closed in lowest 25%)  dip      +0.040R  +15.5bp x 112 t+0.9 | -0.026R  -16.0bp x  61 t-0.4 | +0.028R   +3.3bp x  65 t+0.6
+US100  intraday buys at discount (yesterday closed in lowest 25%)  day      -0.008R   -2.8bp x 129 t-0.1 | +0.147R   +1.6bp x  69 t+1.3 | -0.131R  -19.8bp x  75 t-1.3
+US100  intraday buys at discount (yesterday closed in lowest 25%)  trail    -0.007R  -13.8bp x  57 t-0.1 | +0.100R +106.6bp x  32 t+0.6 | +0.110R  +50.5bp x  30 t+0.5
+US100  intraday buys at discount (yesterday closed in lowest 25%)  smctrail +0.152R  +10.1bp x 114 t+0.3 | +0.199R  +19.4bp x  54 t+0.3 | -0.852R  -38.5bp x  82 t-5.0
+US100  intraday sells at premium (highest 25%)                     orig     -0.070R   -3.4bp x 219 t-0.7 | -0.289R  -14.9bp x 137 t-2.7 | +0.039R  +18.5bp x 144 t+0.3
+US100  intraday sells at premium (highest 25%)                     dip      +0.044R  +19.2bp x 160 t+1.1 | -0.049R   -9.7bp x 103 t-0.9 | +0.023R  +12.6bp x  99 t+0.4
+US100  intraday sells at premium (highest 25%)                     day      +0.016R   -0.3bp x 184 t+0.2 | -0.076R   -1.9bp x 120 t-0.8 | +0.138R  +17.6bp x 115 t+1.1
+US100  intraday sells at premium (highest 25%)                     trail    -0.190R  -84.6bp x  64 t-1.5 | -0.369R -185.2bp x  47 t-3.1 | -0.318R -119.8bp x  39 t-2.5
+US100  intraday sells at premium (highest 25%)                     smctrail -0.583R  -16.1bp x 142 t-2.4 | -0.914R  -53.2bp x 105 t-8.0 | -0.530R  -12.2bp x  94 t-2.1
+US100  intraday buys, above 200d + discount                        orig     -0.226R   +1.7bp x 109 t-1.6 | -0.046R  -16.3bp x  57 t-0.2 | -0.014R   -9.8bp x  70 t-0.1
+US100  intraday buys, above 200d + discount                        dip      -0.013R   -8.8bp x  77 t-0.2 | -0.041R  -20.1bp x  46 t-0.6 | +0.041R  +11.1bp x  51 t+0.8
+US100  intraday buys, above 200d + discount                        day      +0.015R   +0.2bp x  90 t+0.1 | +0.181R   +2.4bp x  50 t+1.3 | -0.017R   -2.4bp x  58 t-0.1
+US100  intraday buys, above 200d + discount                        trail    -0.051R   -7.0bp x  44 t-0.4 | +0.074R  +50.6bp x  25 t+0.4 | +0.143R  +70.5bp x  23 t+0.6
+US100  intraday buys, above 200d + discount                        smctrail -0.698R  -22.8bp x  90 t-2.7 | +0.129R  -40.2bp x  46 t+0.2 | -0.901R  -41.8bp x  63 t-4.7
+
+== US100: other SMC ideas (smc3.py)
+== US100
+ W/D/4H buys  orig      -0.091R   -2.0bp x 181 t-0.8 | +0.012R   +4.6bp x 111 t+0.1 | -0.174R   -8.0bp x 117 t-1.2
+ W/D/4H buys  trail     -0.003R   +8.7bp x  51 t-0.0 | +0.224R +105.1bp x  32 t+1.1 | +0.115R  +28.0bp x  29 t+0.6
+ W/D/4H buys  smctrail  -0.400R   +7.4bp x 106 t-1.8 | +0.272R  +17.7bp x  79 t+0.5 | +0.162R  -11.6bp x  63 t+0.4
+ W/D/4H sells orig      -0.148R  +18.6bp x  68 t-1.0 | -0.307R  -65.1bp x  21 t-1.3 | -0.168R   +7.7bp x  24 t-0.7
+ W/D/4H sells trail     -0.221R -171.0bp x  21 t-1.0 | -0.388R -328.4bp x  10 t-1.5 | -0.147R -130.4bp x   8 t-0.4
+ W/D/4H sells smctrail  -0.668R  -89.7bp x  32 t-4.4 | -0.432R -241.9bp x  12 t-1.2 | -0.724R -109.5bp x  17 t-4.7
+ swing    with the breakout orig  -1.025R -125.9bp x   7 t-84.9 | +0.640R +182.4bp x   4 t+0.0 | +1.099R +214.1bp x   3 t+0.0
+ swing    with the breakout day   -0.334R  -36.0bp x   7 t-1.2 | +0.492R  +91.2bp x   4 t+0.0 | +0.349R  +71.8bp x   3 t+0.0
+ swing    no breakout       orig  -0.038R   -9.3bp x 411 t-0.5 | -0.137R   -9.3bp x 212 t-1.4 | -0.306R  -17.0bp x 207 t-3.0
+ swing    no breakout       day   +0.001R   -0.2bp x 540 t+0.0 | -0.080R   -7.3bp x 264 t-1.8 | -0.042R   -4.4bp x 246 t-0.9
+ swing    against it        orig  -0.229R  -14.7bp x 101 t-1.5 | -0.098R  -36.2bp x  55 t-0.5 | -0.623R  -61.3bp x  34 t-3.5
+ swing    against it        day   -0.099R   -8.5bp x 101 t-1.2 | -0.129R   -9.5bp x  61 t-1.4 | -0.104R  -15.0bp x  36 t-1.1
+ intraday with the breakout orig  -0.584R  -29.1bp x  36 t-3.7 | -0.457R  -29.1bp x   8 t-1.1 | -0.016R   +6.8bp x  21 t-0.1
+ intraday with the breakout day   -0.158R   -8.1bp x  36 t-1.4 | -0.131R   +1.1bp x   8 t-0.6 | +0.013R   +2.9bp x  22 t+0.1
+ intraday no breakout       orig  -0.011R   -4.4bp x1295 t-0.2 | -0.139R   -4.1bp x 709 t-2.5 | -0.116R   -3.4bp x 736 t-2.1
+ intraday no breakout       day   -0.001R   -2.3bp x1225 t-0.1 | +0.014R   +1.1bp x 635 t+0.5 | -0.028R   -1.6bp x 655 t-0.9
+ intraday against it        orig  -0.318R  -16.1bp x 195 t-3.1 | -0.298R   +1.7bp x  70 t-1.9 | -0.387R  -16.7bp x  81 t-2.8
+ intraday against it        day   -0.214R  -15.1bp x 171 t-3.6 | -0.230R  -20.2bp x  64 t-2.1 | -0.196R  -24.8bp x  77 t-2.3
+ prev-day low swept: buy    orig   +0.067R   +2.3bp x1273 t+1.7 | +0.111R   +9.2bp x 669 t+2.0 | -0.060R   -2.4bp x 747 t-1.2
+ prev-day low swept: buy    day    +0.027R   +1.9bp x1248 t+0.9 | +0.101R  +11.0bp x 659 t+2.4 | +0.013R   +1.4bp x 698 t+0.3
+ prev-day low swept: buy    dip    +0.027R  +11.0bp x 693 t+1.5 | +0.058R  +29.5bp x 410 t+2.6 | +0.027R  +11.6bp x 402 t+1.3
+ prev-day low swept: buy    trail  +0.098R  +48.0bp x  93 t+0.9 | +0.353R +221.9bp x  54 t+2.2 | +0.149R  +95.8bp x  51 t+0.9
+   and above 200d avg       orig   +0.054R   +5.1bp x 919 t+1.1 | +0.090R   +7.7bp x 546 t+1.4 | -0.065R   -3.8bp x 564 t-1.1
+   and above 200d avg       day    -0.004R   -0.4bp x 906 t-0.1 | +0.077R   +5.1bp x 548 t+1.7 | +0.023R   +1.0bp x 516 t+0.5
+   and above 200d avg       dip    +0.006R   +0.7bp x 521 t+0.3 | +0.035R  +13.8bp x 344 t+1.4 | +0.027R   +8.2bp x 309 t+1.1
+   and above 200d avg       trail  +0.055R  +36.0bp x  77 t+0.5 | +0.363R +195.5bp x  46 t+2.1 | +0.197R +108.4bp x  39 t+1.0
+ prev-day high swept: sell  orig   -0.096R   -4.1bp x1471 t-2.6 | -0.097R   -4.3bp x 861 t-2.0 | -0.067R   -2.8bp x 804 t-1.4
+ prev-day high swept: sell  day    +0.007R   +0.9bp x1405 t+0.3 | -0.007R   -0.6bp x 806 t-0.2 | -0.015R   -1.4bp x 754 t-0.4
+ prev-day high swept: sell  dip    -0.013R   -4.8bp x 654 t-0.6 | -0.028R   -8.1bp x 371 t-1.0 | -0.000R   +1.6bp x 354 t-0.0
+ prev-day high swept: sell  trail  -0.306R -146.4bp x 111 t-3.4 | -0.376R -174.8bp x  71 t-4.4 | -0.292R -137.1bp x  63 t-3.0
+   and below 200d avg       orig   -0.092R   -5.1bp x 326 t-1.2 | -0.207R  -18.6bp x 127 t-1.7 | -0.086R   +3.6bp x 158 t-0.8
+   and below 200d avg       day    -0.012R   +1.6bp x 303 t-0.2 | -0.008R   -4.2bp x 103 t-0.1 | +0.028R   +1.2bp x 160 t+0.3
+   and below 200d avg       dip    +0.007R   +1.3bp x 160 t+0.2 | -0.008R  -11.0bp x  58 t-0.1 | +0.068R  +33.1bp x  80 t+1.3
+   and below 200d avg       trail  -0.287R -207.9bp x  32 t-1.4 | -0.376R -248.8bp x  13 t-2.6 | +0.066R  +28.3bp x  10 t+0.2
+
+== US500: your strategy's own entries, filters x exits (smc1.py, smc2.py)
+US500  swing    all buys                                           orig     +0.102R   +0.8bp x 379 t+1.3 | -0.098R   +8.9bp x 223 t-1.0 | -0.055R   -6.4bp x 217 t-0.5
+US500  swing    all buys                                           dip      +0.005R   -4.5bp x 324 t+0.2 | -0.016R   +0.7bp x 196 t-0.5 | +0.032R  +14.7bp x 176 t+1.1
+US500  swing    all buys                                           day      -0.030R   -5.0bp x 492 t-0.8 | -0.038R   +2.3bp x 282 t-0.7 | +0.045R   +6.2bp x 258 t+0.8
+US500  swing    all buys                                           trail    -0.072R  -56.5bp x  55 t-0.6 | +0.098R  +64.2bp x  31 t+0.4 | -0.116R  -26.0bp x  32 t-0.8
+US500  swing    all buys                                           smctrail -0.189R  -14.7bp x 174 t-0.6 | -0.318R  +16.7bp x 111 t-0.8 | -0.011R   -8.9bp x 103 t-0.0
+US500  swing    all sells                                          orig     -0.067R  -12.0bp x 262 t-0.7 | -0.034R  -23.0bp x 136 t-0.3 | -0.042R  -12.4bp x 198 t-0.4
+US500  swing    all sells                                          dip      -0.023R   -8.1bp x 244 t-0.7 | -0.078R  -23.1bp x 128 t-1.6 | -0.057R  -20.4bp x 153 t-1.3
+US500  swing    all sells                                          day      -0.047R   -2.8bp x 426 t-0.9 | -0.089R   -3.1bp x 221 t-1.3 | -0.023R   -2.9bp x 303 t-0.4
+US500  swing    all sells                                          trail    -0.353R -119.7bp x  58 t-3.6 | -0.487R -157.5bp x  32 t-4.8 | -0.275R -103.6bp x  35 t-2.2
+US500  swing    all sells                                          smctrail -0.098R  -30.0bp x 143 t-0.3 | -0.647R  -60.8bp x  67 t-2.9 | -0.540R  -35.7bp x  90 t-2.5
+US500  swing    buys, above 200d                                   orig     +0.150R   +7.4bp x 317 t+1.7 | -0.088R   +3.3bp x 199 t-0.8 | -0.108R   -8.8bp x 195 t-1.0
+US500  swing    buys, above 200d                                   dip      +0.020R   +4.5bp x 271 t+0.8 | -0.036R   -6.9bp x 168 t-1.1 | +0.020R   +6.7bp x 151 t+0.6
+US500  swing    buys, above 200d                                   day      +0.012R   +1.0bp x 394 t+0.3 | -0.081R   -2.1bp x 237 t-1.5 | +0.003R   +0.6bp x 217 t+0.1
+US500  swing    buys, above 200d                                   trail    -0.073R  -16.7bp x  50 t-0.6 | +0.031R   -7.0bp x  30 t+0.1 | -0.157R  -61.3bp x  30 t-1.0
+US500  swing    buys, above 200d                                   smctrail -0.041R   +2.2bp x 140 t-0.1 | -0.413R   +3.9bp x 103 t-0.9 | -0.020R   -9.2bp x  96 t-0.0
+US500  swing    sells, below 200d                                  orig     -0.007R  -15.0bp x 112 t-0.0 | -0.108R   -5.4bp x  52 t-0.5 | +0.040R   -5.7bp x  74 t+0.2
+US500  swing    sells, below 200d                                  dip      -0.015R   -8.5bp x 105 t-0.3 | -0.104R  -29.0bp x  40 t-1.2 | +0.010R   -5.3bp x  54 t+0.1
+US500  swing    sells, below 200d                                  day      +0.030R   +1.9bp x 163 t+0.3 | -0.122R   +4.2bp x  65 t-0.9 | +0.025R   -1.1bp x  85 t+0.2
+US500  swing    sells, below 200d                                  trail    -0.238R  -94.7bp x  25 t-1.4 | -0.297R -101.5bp x  10 t-1.1 | -0.068R  -65.5bp x  11 t-0.3
+US500  swing    sells, below 200d                                  smctrail +0.480R  -18.3bp x  49 t+0.6 | -0.090R   -3.8bp x  23 t-0.1 | -0.704R  -43.0bp x  34 t-2.7
+US500  swing    buys at discount (yesterday closed in lowest 25%)  orig     +0.388R  +26.8bp x 115 t+2.6 | +0.040R  +15.0bp x  59 t+0.2 | -0.175R  -13.4bp x  74 t-1.0
+US500  swing    buys at discount (yesterday closed in lowest 25%)  dip      +0.054R   +9.3bp x 105 t+1.3 | +0.008R   +8.3bp x  51 t+0.1 | +0.018R   +4.0bp x  59 t+0.4
+US500  swing    buys at discount (yesterday closed in lowest 25%)  day      +0.039R   -0.4bp x 129 t+0.4 | -0.023R   +4.8bp x  65 t-0.2 | -0.127R   -6.6bp x  71 t-1.1
+US500  swing    buys at discount (yesterday closed in lowest 25%)  trail    +0.054R  -33.9bp x  41 t+0.4 | +0.215R  +72.5bp x  23 t+0.7 | -0.181R  -86.8bp x  25 t-1.1
+US500  swing    buys at discount (yesterday closed in lowest 25%)  smctrail +0.293R   -9.9bp x  74 t+0.5 | -0.549R  +20.1bp x  44 t-1.7 | +1.133R   +2.2bp x  48 t+0.9
+US500  swing    sells at premium (highest 25%)                     orig     -0.192R  -22.2bp x 130 t-1.4 | +0.083R   -6.6bp x  78 t+0.5 | -0.307R  -23.7bp x  90 t-2.0
+US500  swing    sells at premium (highest 25%)                     dip      -0.014R   +0.0bp x 115 t-0.3 | -0.118R  -14.9bp x  58 t-1.7 | -0.096R  -28.7bp x  72 t-1.4
+US500  swing    sells at premium (highest 25%)                     day      -0.008R   -2.7bp x 160 t-0.1 | -0.044R   +7.1bp x  85 t-0.4 | -0.017R   -1.9bp x 111 t-0.2
+US500  swing    sells at premium (highest 25%)                     trail    -0.297R  -91.9bp x  51 t-2.8 | -0.426R -158.8bp x  26 t-3.0 | -0.172R  -78.7bp x  29 t-1.1
+US500  swing    sells at premium (highest 25%)                     smctrail -0.696R  -71.2bp x 103 t-3.6 | -0.775R  -36.0bp x  49 t-4.7 | -0.529R  -47.8bp x  66 t-1.9
+US500  swing    buys, above 200d + discount                        orig     +0.387R  +41.2bp x  83 t+2.2 | -0.112R   +5.3bp x  46 t-0.5 | -0.251R  -10.5bp x  66 t-1.3
+US500  swing    buys, above 200d + discount                        dip      +0.073R  +19.1bp x  80 t+1.5 | -0.020R   -7.8bp x  41 t-0.3 | +0.033R   +9.7bp x  52 t+0.6
+US500  swing    buys, above 200d + discount                        day      +0.095R   +8.6bp x  95 t+0.9 | -0.046R   -1.4bp x  48 t-0.3 | -0.158R   -9.4bp x  62 t-1.3
+US500  swing    buys, above 200d + discount                        trail    +0.174R  +84.7bp x  32 t+1.1 | +0.221R  +37.0bp x  20 t+0.6 | -0.129R  -66.4bp x  22 t-0.7
+US500  swing    buys, above 200d + discount                        smctrail +0.802R  +52.8bp x  53 t+1.1 | -0.913R   -5.5bp x  36 t-7.0 | +0.193R  -10.0bp x  43 t+0.3
+US500  intraday all buys                                           orig     -0.053R   -2.4bp x1062 t-1.1 | -0.132R   +3.5bp x 523 t-1.9 | -0.097R   -2.8bp x 552 t-1.4
+US500  intraday all buys                                           dip      +0.013R   +3.0bp x 646 t+0.8 | -0.020R   +3.4bp x 328 t-0.8 | -0.039R   -8.1bp x 357 t-1.7
+US500  intraday all buys                                           day      -0.003R   -0.4bp x 982 t-0.1 | -0.036R   +2.4bp x 508 t-0.9 | -0.091R   -6.2bp x 524 t-2.5
+US500  intraday all buys                                           trail    +0.088R  +41.6bp x  75 t+0.8 | +0.247R +168.6bp x  39 t+1.1 | -0.022R  +27.7bp x  47 t-0.2
+US500  intraday all buys                                           smctrail +0.409R   -6.6bp x 304 t+0.8 | +0.806R  +29.9bp x 167 t+0.7 | -0.466R   +3.2bp x 184 t-1.4
+US500  intraday all sells                                          orig     -0.129R   -3.3bp x 997 t-2.8 | -0.094R   -2.6bp x 528 t-1.5 | -0.001R   -2.4bp x 627 t-0.0
+US500  intraday all sells                                          dip      -0.018R   -7.1bp x 582 t-0.8 | -0.033R   -4.8bp x 286 t-1.0 | -0.035R  -13.1bp x 350 t-1.1
+US500  intraday all sells                                          day      -0.020R   -2.7bp x1013 t-0.6 | -0.054R   -4.2bp x 528 t-1.2 | -0.065R   -5.3bp x 631 t-1.5
+US500  intraday all sells                                          trail    -0.304R  -96.6bp x  96 t-3.8 | -0.294R -104.5bp x  55 t-2.5 | -0.299R -120.4bp x  61 t-3.1
+US500  intraday all sells                                          smctrail -0.710R  -18.4bp x 387 t-7.2 | -0.595R  -19.6bp x 190 t-3.1 | -0.528R  -20.0bp x 185 t-2.8
+US500  intraday buys, above 200d                                   orig     -0.047R   -0.3bp x 776 t-0.8 | -0.132R   +1.3bp x 408 t-1.7 | -0.107R   -3.5bp x 439 t-1.4
+US500  intraday buys, above 200d                                   dip      +0.011R   +3.1bp x 482 t+0.6 | -0.038R   -6.7bp x 261 t-1.3 | -0.050R  -11.3bp x 271 t-1.9
+US500  intraday buys, above 200d                                   day      +0.013R   +1.9bp x 710 t+0.4 | -0.084R   -3.9bp x 398 t-1.9 | -0.086R   -5.0bp x 388 t-2.0
+US500  intraday buys, above 200d                                   trail    +0.011R   +8.7bp x  64 t+0.1 | +0.204R  +72.9bp x  35 t+0.8 | -0.079R  -18.7bp x  40 t-0.5
+US500  intraday buys, above 200d                                   smctrail +0.220R   +7.8bp x 226 t+0.6 | +0.997R   +4.7bp x 143 t+0.8 | -0.359R   -6.4bp x 176 t-0.7
+US500  intraday sells, below 200d                                  orig     -0.125R   -0.2bp x 407 t-1.7 | -0.017R  -10.8bp x 150 t-0.1 | +0.036R   +4.0bp x 224 t+0.3
+US500  intraday sells, below 200d                                  dip      -0.005R   -6.7bp x 198 t-0.2 | -0.024R   +2.3bp x  74 t-0.4 | -0.007R  -10.9bp x 105 t-0.1
+US500  intraday sells, below 200d                                  day      -0.070R  -11.0bp x 328 t-1.2 | -0.048R  -14.2bp x 118 t-0.4 | +0.009R   -1.8bp x 170 t+0.1
+US500  intraday sells, below 200d                                  trail    -0.188R  -46.1bp x  29 t-1.1 | -0.376R -225.2bp x  17 t-1.8 | -0.157R -117.3bp x  14 t-0.8
+US500  intraday sells, below 200d                                  smctrail -0.659R  -16.0bp x 118 t-3.3 | -0.448R   -7.5bp x  45 t-1.3 | -0.486R   -7.2bp x  59 t-1.4
+US500  intraday buys at discount (yesterday closed in lowest 25%)  orig     +0.123R  +15.3bp x 173 t+1.0 | +0.212R  +26.2bp x  78 t+1.2 | -0.249R   -8.2bp x  78 t-1.6
+US500  intraday buys at discount (yesterday closed in lowest 25%)  dip      +0.060R  +15.9bp x 127 t+1.4 | -0.009R   +5.1bp x  62 t-0.2 | -0.092R  -32.7bp x  50 t-1.4
+US500  intraday buys at discount (yesterday closed in lowest 25%)  day      +0.026R   +1.6bp x 145 t+0.3 | +0.035R  +10.1bp x  68 t+0.3 | -0.180R  -15.0bp x  56 t-1.5
+US500  intraday buys at discount (yesterday closed in lowest 25%)  trail    -0.101R  -49.8bp x  59 t-1.0 | +0.201R +192.0bp x  24 t+1.3 | +0.035R  +57.6bp x  28 t+0.2
+US500  intraday buys at discount (yesterday closed in lowest 25%)  smctrail -0.295R  -16.1bp x 128 t-0.7 | +0.429R  +53.4bp x  51 t+0.6 | +0.590R  +14.5bp x  59 t+0.6
+US500  intraday sells at premium (highest 25%)                     orig     -0.127R   +4.8bp x 233 t-1.3 | -0.017R   +0.7bp x 125 t-0.1 | -0.033R   -5.9bp x 115 t-0.2
+US500  intraday sells at premium (highest 25%)                     dip      +0.076R  +31.5bp x 170 t+1.9 | -0.030R   +0.5bp x  99 t-0.6 | -0.017R  -11.6bp x  80 t-0.2
+US500  intraday sells at premium (highest 25%)                     day      +0.040R   +5.2bp x 196 t+0.5 | -0.073R   -3.1bp x 124 t-0.9 | +0.047R   -0.2bp x  94 t+0.4
+US500  intraday sells at premium (highest 25%)                     trail    -0.177R  -45.2bp x  68 t-1.7 | -0.384R -135.6bp x  43 t-3.3 | -0.113R  -44.1bp x  32 t-0.7
+US500  intraday sells at premium (highest 25%)                     smctrail -0.378R   +5.6bp x 155 t-1.3 | -0.674R  -23.2bp x  90 t-3.6 | -0.280R   +3.1bp x  68 t-0.9
+US500  intraday buys, above 200d + discount                        orig     +0.119R   +5.2bp x 106 t+0.7 | +0.184R   +7.2bp x  50 t+0.8 | -0.204R   -5.8bp x  61 t-1.1
+US500  intraday buys, above 200d + discount                        dip      +0.054R  +10.3bp x  80 t+1.0 | -0.049R  -20.1bp x  41 t-0.6 | -0.053R  -15.1bp x  39 t-0.8
+US500  intraday buys, above 200d + discount                        day      -0.011R   +1.2bp x  88 t-0.1 | -0.034R   -2.9bp x  46 t-0.3 | -0.184R  -15.1bp x  43 t-1.5
+US500  intraday buys, above 200d + discount                        trail    -0.068R  -16.0bp x  42 t-0.7 | +0.204R +112.8bp x  17 t+1.0 | +0.004R  +14.1bp x  23 t+0.0
+US500  intraday buys, above 200d + discount                        smctrail +0.020R   -9.6bp x  81 t+0.0 | +0.361R   +4.6bp x  39 t+0.4 | +0.058R  +17.6bp x  45 t+0.1
+
+== US500: other SMC ideas (smc3.py)
+== US500
+ W/D/4H buys  orig      +0.023R  -15.7bp x 165 t+0.2 | +0.043R   +3.5bp x 101 t+0.3 | -0.261R  -12.8bp x 107 t-1.8
+ W/D/4H buys  trail     -0.193R  -58.9bp x  47 t-1.5 | +0.167R   +0.9bp x  28 t+0.5 | -0.056R  -33.5bp x  28 t-0.4
+ W/D/4H buys  smctrail  +0.061R  -18.8bp x 114 t+0.1 | +0.497R   +8.8bp x  63 t+0.6 | -0.513R  -17.1bp x  69 t-2.0
+ W/D/4H sells orig      -0.075R  -21.2bp x  82 t-0.5 | -0.066R  -98.6bp x  22 t-0.2 | -0.157R  -18.8bp x  50 t-0.9
+ W/D/4H sells trail     -0.350R -143.1bp x  28 t-2.1 | -0.414R -323.9bp x  12 t-1.7 | -0.364R -222.7bp x  17 t-2.8
+ W/D/4H sells smctrail  +0.119R  -34.2bp x  54 t+0.2 | +1.561R -224.8bp x  14 t+0.7 | -0.567R -118.7bp x  28 t-3.3
+ swing    with the breakout orig  +nanR   +nanbp x   0 t+0.0 | -0.288R  +23.5bp x   4 t+0.0 | -0.539R  -89.5bp x   3 t+0.0
+ swing    with the breakout day   +nanR   +nanbp x   0 t+0.0 | +0.210R  +35.3bp x   4 t+0.0 | +0.278R  +18.7bp x   3 t+0.0
+ swing    no breakout       orig  +0.014R   -6.8bp x 379 t+0.2 | -0.090R   -4.9bp x 189 t-0.8 | +0.055R   +2.8bp x 214 t+0.5
+ swing    no breakout       day   -0.049R   -4.8bp x 469 t-1.4 | -0.057R   -2.3bp x 236 t-1.4 | +0.038R   +3.9bp x 251 t+0.7
+ swing    against it        orig  -0.022R   +3.8bp x  80 t-0.1 | -0.242R   -9.7bp x  41 t-1.0 | -0.476R  -59.5bp x  46 t-2.4
+ swing    against it        day   -0.087R   -6.9bp x  91 t-1.2 | -0.121R   -9.7bp x  49 t-1.3 | -0.118R  -12.2bp x  53 t-1.2
+ intraday with the breakout orig  -0.216R  +16.8bp x  21 t-0.8 | +0.806R  +46.8bp x  11 t+1.9 | +0.040R   -7.8bp x  16 t+0.1
+ intraday with the breakout day   +0.294R  +15.0bp x  19 t+1.2 | -0.058R   +3.2bp x  12 t-0.3 | +0.362R  +18.6bp x  17 t+1.1
+ intraday no breakout       orig  -0.086R   -4.5bp x1265 t-2.0 | -0.125R   -2.0bp x 692 t-2.1 | -0.081R   -0.7bp x 727 t-1.3
+ intraday no breakout       day   -0.013R   -1.8bp x1178 t-0.6 | -0.054R   -2.5bp x 604 t-1.9 | -0.015R   -1.4bp x 625 t-0.5
+ intraday against it        orig  -0.225R   -6.3bp x 174 t-1.9 | +0.057R   +7.7bp x  82 t+0.2 | -0.510R  -37.1bp x  90 t-4.3
+ intraday against it        day   -0.161R  -11.1bp x 160 t-2.5 | -0.046R   -0.2bp x  72 t-0.4 | -0.202R  -15.8bp x  83 t-1.9
+ prev-day low swept: buy    orig   +0.040R   -0.9bp x1357 t+1.0 | +0.030R   +2.6bp x 673 t+0.5 | -0.086R   -3.1bp x 740 t-1.7
+ prev-day low swept: buy    day    +0.028R   +2.1bp x1296 t+0.9 | +0.069R   +7.8bp x 648 t+1.7 | -0.032R   -3.0bp x 713 t-0.8
+ prev-day low swept: buy    dip    +0.021R   +7.0bp x 755 t+1.3 | +0.057R  +22.8bp x 403 t+2.5 | +0.011R   +3.1bp x 404 t+0.5
+ prev-day low swept: buy    trail  +0.048R   +6.6bp x  89 t+0.4 | +0.194R +116.8bp x  53 t+1.1 | +0.050R  +46.3bp x  54 t+0.3
+   and above 200d avg       orig   +0.058R   +0.7bp x 950 t+1.2 | -0.014R   +2.4bp x 547 t-0.2 | -0.101R   -4.9bp x 565 t-1.7
+   and above 200d avg       day    +0.041R   +2.5bp x 913 t+1.2 | +0.041R   +4.2bp x 536 t+0.9 | -0.007R   -0.8bp x 548 t-0.1
+   and above 200d avg       dip    +0.022R   +5.8bp x 563 t+1.2 | +0.044R  +10.6bp x 334 t+1.8 | +0.013R   +2.1bp x 318 t+0.5
+   and above 200d avg       trail  +0.086R  +45.5bp x  67 t+0.7 | +0.162R  +63.3bp x  44 t+0.8 | -0.059R  -22.8bp x  47 t-0.4
+ prev-day high swept: sell  orig   -0.082R   -1.2bp x1414 t-2.2 | -0.070R   -3.3bp x 760 t-1.4 | -0.085R   -1.4bp x 804 t-1.7
+ prev-day high swept: sell  day    +0.018R   +1.8bp x1369 t+0.6 | +0.006R   +0.0bp x 714 t+0.2 | -0.009R   -1.0bp x 767 t-0.2
+ prev-day high swept: sell  dip    -0.010R   -4.3bp x 637 t-0.5 | -0.048R  -13.1bp x 343 t-1.7 | +0.013R   -0.5bp x 336 t+0.4
+ prev-day high swept: sell  trail  -0.261R  -94.9bp x 109 t-3.4 | -0.335R -131.1bp x  65 t-3.3 | -0.260R -107.7bp x  65 t-2.8
+   and below 200d avg       orig   +0.018R   +6.8bp x 334 t+0.2 | -0.192R   -9.7bp x 124 t-1.6 | -0.047R   +5.3bp x 147 t-0.4
+   and below 200d avg       day    +0.060R   +8.8bp x 307 t+0.9 | -0.109R   -8.4bp x 113 t-1.3 | +0.022R   +1.3bp x 140 t+0.2
+   and below 200d avg       dip    +0.017R   +3.5bp x 175 t+0.5 | -0.145R  -50.3bp x  57 t-2.3 | +0.031R   +7.4bp x  71 t+0.5
+   and below 200d avg       trail  -0.233R  -82.2bp x  31 t-1.5 | -0.225R -216.1bp x  13 t-0.9 | -0.101R  -97.5bp x  14 t-0.5
+
+== XAUUSD: your strategy's own entries, filters x exits (smc1.py, smc2.py)
+XAUUSD swing    all buys                                           orig     -0.075R   +5.6bp x 312 t-0.9 | -0.088R   +1.6bp x 188 t-0.8 | -0.059R   -6.3bp x 229 t-0.6
+XAUUSD swing    all buys                                           dip      -0.019R   -9.2bp x 287 t-0.7 | -0.042R  -10.2bp x 155 t-1.2 | -0.001R   -0.5bp x 190 t-0.0
+XAUUSD swing    all buys                                           day      -0.034R   -1.9bp x 458 t-0.8 | -0.021R   -1.2bp x 249 t-0.4 | -0.034R   -2.6bp x 307 t-0.7
+XAUUSD swing    all buys                                           trail    +0.193R  +59.8bp x  47 t+1.0 | +0.058R   +8.3bp x  29 t+0.2 | +0.306R  +96.6bp x  32 t+1.3
+XAUUSD swing    all buys                                           smctrail -0.123R  +39.0bp x 142 t-0.5 | -0.001R  +24.6bp x  73 t-0.0 | +0.037R   +3.0bp x  97 t+0.1
+XAUUSD swing    all sells                                          orig     +0.010R   +3.8bp x 229 t+0.1 | -0.171R  -24.1bp x 156 t-1.5 | -0.286R   -8.1bp x 171 t-2.7
+XAUUSD swing    all sells                                          dip      -0.057R  -17.0bp x 205 t-1.8 | -0.056R  -17.5bp x 162 t-1.7 | -0.017R   -4.9bp x 161 t-0.5
+XAUUSD swing    all sells                                          day      -0.079R   -6.1bp x 367 t-1.9 | -0.103R   -6.9bp x 294 t-2.3 | -0.027R   -2.6bp x 271 t-0.5
+XAUUSD swing    all sells                                          trail    -0.077R  -64.2bp x  37 t-0.4 | -0.385R -172.2bp x  28 t-2.6 | -0.292R -114.0bp x  27 t-2.0
+XAUUSD swing    all sells                                          smctrail -0.341R  -25.1bp x  83 t-1.4 | -0.404R  -65.9bp x  68 t-1.2 | -0.822R  -45.0bp x  88 t-6.9
+XAUUSD swing    buys, above 200d                                   orig     -0.069R   +5.7bp x 258 t-0.7 | -0.129R   -6.7bp x 154 t-1.0 | -0.115R   -7.5bp x 194 t-1.1
+XAUUSD swing    buys, above 200d                                   dip      -0.000R   -4.4bp x 235 t-0.0 | -0.031R   -8.5bp x 120 t-0.8 | -0.007R   -2.5bp x 155 t-0.2
+XAUUSD swing    buys, above 200d                                   day      -0.024R   -2.2bp x 359 t-0.5 | -0.011R   -1.0bp x 190 t-0.2 | -0.061R   -4.3bp x 237 t-1.1
+XAUUSD swing    buys, above 200d                                   trail    +0.237R  +56.6bp x  41 t+1.1 | -0.031R  -31.3bp x  26 t-0.1 | +0.377R +136.6bp x  27 t+1.5
+XAUUSD swing    buys, above 200d                                   smctrail +0.006R  +45.4bp x 116 t+0.0 | +0.128R  +22.2bp x  63 t+0.2 | -0.270R   -6.2bp x  93 t-0.7
+XAUUSD swing    sells, below 200d                                  orig     +0.175R   +6.1bp x 119 t+1.2 | +0.000R  -11.9bp x 103 t+0.0 | -0.342R   -1.3bp x  95 t-2.4
+XAUUSD swing    sells, below 200d                                  dip      -0.072R  -23.2bp x  90 t-1.4 | -0.020R   -8.5bp x  93 t-0.5 | +0.018R  +12.0bp x  82 t+0.4
+XAUUSD swing    sells, below 200d                                  day      -0.121R   -8.8bp x 150 t-2.0 | -0.066R   -2.6bp x 163 t-1.1 | -0.032R   -1.9bp x 133 t-0.4
+XAUUSD swing    sells, below 200d                                  trail    +0.120R  +21.5bp x  17 t+0.4 | -0.386R -169.3bp x  19 t-1.9 | -0.136R  -15.1bp x  13 t-0.6
+XAUUSD swing    sells, below 200d                                  smctrail -0.359R  -36.8bp x  47 t-1.0 | -0.274R  -49.2bp x  42 t-0.5 | -0.570R  -21.9bp x  39 t-2.2
+XAUUSD swing    buys at discount (yesterday closed in lowest 25%)  orig     +0.210R  +22.4bp x  92 t+1.3 | +0.156R  +23.4bp x  51 t+0.7 | -0.089R   +1.5bp x  60 t-0.5
+XAUUSD swing    buys at discount (yesterday closed in lowest 25%)  dip      +0.013R   +9.9bp x  88 t+0.3 | +0.045R  +17.3bp x  47 t+0.7 | -0.038R   -6.8bp x  55 t-0.6
+XAUUSD swing    buys at discount (yesterday closed in lowest 25%)  day      -0.043R   +2.7bp x 103 t-0.4 | +0.055R   +5.2bp x  63 t+0.5 | -0.043R   +0.5bp x  67 t-0.4
+XAUUSD swing    buys at discount (yesterday closed in lowest 25%)  trail    +0.090R  +29.8bp x  40 t+0.4 | +0.560R +151.9bp x  18 t+1.2 | +0.040R   -0.5bp x  25 t+0.2
+XAUUSD swing    buys at discount (yesterday closed in lowest 25%)  smctrail +0.823R  +78.6bp x  58 t+1.4 | +0.614R  +67.9bp x  30 t+0.5 | +0.368R  +32.9bp x  42 t+0.5
+XAUUSD swing    sells at premium (highest 25%)                     orig     -0.153R  -21.3bp x 109 t-1.1 | -0.314R  -43.1bp x  63 t-2.1 | -0.437R  -13.4bp x  71 t-2.8
+XAUUSD swing    sells at premium (highest 25%)                     dip      -0.043R  -20.9bp x  97 t-0.9 | -0.139R  -39.5bp x  53 t-2.4 | -0.050R  -19.1bp x  54 t-0.9
+XAUUSD swing    sells at premium (highest 25%)                     day      +0.019R   +0.3bp x 125 t+0.2 | -0.222R  -14.4bp x  73 t-2.5 | -0.053R   -1.8bp x  71 t-0.6
+XAUUSD swing    sells at premium (highest 25%)                     trail    -0.126R -130.0bp x  32 t-0.7 | -0.382R -199.5bp x  24 t-2.3 | -0.184R  -25.1bp x  21 t-1.0
+XAUUSD swing    sells at premium (highest 25%)                     smctrail -0.609R  -38.5bp x  70 t-3.4 | -0.426R  -70.6bp x  36 t-1.4 | -0.830R  -24.8bp x  49 t-7.8
+XAUUSD swing    buys, above 200d + discount                        orig     +0.128R  +15.9bp x  67 t+0.7 | +0.091R   -8.9bp x  33 t+0.3 | -0.137R   +1.5bp x  45 t-0.6
+XAUUSD swing    buys, above 200d + discount                        dip      +0.046R  +16.4bp x  66 t+0.8 | +0.029R  +10.2bp x  32 t+0.4 | -0.009R   +2.6bp x  38 t-0.1
+XAUUSD swing    buys, above 200d + discount                        day      -0.046R   -0.7bp x  73 t-0.4 | +0.010R   +1.3bp x  45 t+0.1 | -0.074R   -2.0bp x  47 t-0.5
+XAUUSD swing    buys, above 200d + discount                        trail    +0.280R +113.3bp x  30 t+1.1 | +0.537R +134.4bp x  13 t+0.9 | -0.055R  -43.5bp x  21 t-0.2
+XAUUSD swing    buys, above 200d + discount                        smctrail +1.271R +104.8bp x  42 t+1.6 | +0.507R   +8.4bp x  25 t+0.4 | +0.518R  +33.3bp x  33 t+0.5
+XAUUSD intraday all buys                                           orig     -0.056R   -0.7bp x 863 t-1.1 | -0.131R   -0.3bp x 560 t-2.3 | -0.058R   -4.0bp x 586 t-1.0
+XAUUSD intraday all buys                                           dip      +0.012R   +2.3bp x 536 t+0.6 | +0.015R   +5.5bp x 343 t+0.6 | -0.013R   -5.4bp x 369 t-0.6
+XAUUSD intraday all buys                                           day      +0.004R   +0.5bp x 884 t+0.1 | -0.017R   -0.1bp x 608 t-0.5 | -0.021R   -1.9bp x 592 t-0.5
+XAUUSD intraday all buys                                           trail    +0.071R  +41.9bp x  65 t+0.5 | +0.160R  +70.0bp x  40 t+0.7 | +0.308R +103.7bp x  41 t+1.4
+XAUUSD intraday all buys                                           smctrail -0.335R   +7.6bp x 244 t-1.5 | +0.790R  +23.3bp x 119 t+1.1 | +0.076R   +5.2bp x 204 t+0.2
+XAUUSD intraday all sells                                          orig     -0.179R   -4.1bp x 744 t-3.6 | -0.094R   -4.4bp x 458 t-1.5 | -0.076R   +1.2bp x 501 t-1.2
+XAUUSD intraday all sells                                          dip      -0.057R  -18.7bp x 436 t-2.3 | -0.052R  -12.7bp x 321 t-2.0 | -0.007R   -1.3bp x 334 t-0.3
+XAUUSD intraday all sells                                          day      -0.039R   -3.3bp x 806 t-1.1 | -0.042R   -2.4bp x 568 t-1.1 | +0.008R   +0.9bp x 569 t+0.2
+XAUUSD intraday all sells                                          trail    -0.278R -143.1bp x  66 t-2.3 | -0.294R -114.3bp x  49 t-2.4 | -0.217R  -95.9bp x  46 t-1.8
+XAUUSD intraday all sells                                          smctrail -0.323R  -21.0bp x 224 t-1.4 | -0.119R  -23.8bp x 142 t-0.2 | -0.358R  -10.4bp x 119 t-1.6
+XAUUSD intraday buys, above 200d                                   orig     -0.056R   -1.6bp x 657 t-1.0 | -0.168R   -1.8bp x 384 t-2.4 | -0.075R   -4.0bp x 442 t-1.1
+XAUUSD intraday buys, above 200d                                   dip      +0.021R   +3.8bp x 402 t+1.0 | +0.003R   +2.8bp x 238 t+0.1 | -0.021R   -7.9bp x 271 t-0.7
+XAUUSD intraday buys, above 200d                                   day      -0.002R   -0.9bp x 652 t-0.0 | -0.041R   -1.4bp x 391 t-0.9 | -0.021R   -2.4bp x 405 t-0.4
+XAUUSD intraday buys, above 200d                                   trail    +0.082R  +15.1bp x  51 t+0.5 | +0.107R  +45.1bp x  30 t+0.4 | +0.306R +110.8bp x  33 t+1.3
+XAUUSD intraday buys, above 200d                                   smctrail -0.107R  +13.1bp x 178 t-0.3 | -0.000R  +25.0bp x  77 t-0.0 | +0.259R  +11.0bp x 159 t+0.5
+XAUUSD intraday sells, below 200d                                  orig     -0.167R   +0.5bp x 307 t-2.2 | -0.036R   +0.5bp x 190 t-0.4 | -0.087R   +6.7bp x 225 t-0.9
+XAUUSD intraday sells, below 200d                                  dip      -0.018R   -6.6bp x 173 t-0.5 | -0.032R  -11.3bp x 127 t-0.9 | -0.002R   +4.7bp x 134 t-0.0
+XAUUSD intraday sells, below 200d                                  day      -0.031R   -2.4bp x 301 t-0.5 | -0.031R   -2.1bp x 209 t-0.5 | +0.081R   +7.8bp x 202 t+1.1
+XAUUSD intraday sells, below 200d                                  trail    +0.068R   +4.6bp x  21 t+0.3 | -0.319R -135.7bp x  23 t-1.7 | -0.047R  +16.8bp x  17 t-0.2
+XAUUSD intraday sells, below 200d                                  smctrail -0.070R   -0.6bp x  84 t-0.2 | -0.835R  -18.2bp x  64 t-6.8 | +0.568R   +6.0bp x  49 t+0.7
+XAUUSD intraday buys at discount (yesterday closed in lowest 25%)  orig     +0.061R   +0.9bp x 108 t+0.4 | -0.064R   -3.2bp x  85 t-0.4 | +0.207R  +20.0bp x  74 t+1.2
+XAUUSD intraday buys at discount (yesterday closed in lowest 25%)  dip      -0.020R   -2.4bp x  81 t-0.4 | +0.036R  +10.9bp x  58 t+0.6 | +0.069R  +37.7bp x  53 t+1.0
+XAUUSD intraday buys at discount (yesterday closed in lowest 25%)  day      +0.024R   +6.8bp x  94 t+0.2 | +0.008R   +2.0bp x  72 t+0.1 | +0.261R  +24.1bp x  59 t+1.6
+XAUUSD intraday buys at discount (yesterday closed in lowest 25%)  trail    +0.119R  +47.9bp x  40 t+0.7 | +0.248R  +67.1bp x  26 t+0.8 | +0.456R +170.8bp x  28 t+1.5
+XAUUSD intraday buys at discount (yesterday closed in lowest 25%)  smctrail +0.031R  -12.6bp x  81 t+0.0 | -0.015R  -25.6bp x  55 t-0.0 | +1.419R  +37.8bp x  50 t+1.3
+XAUUSD intraday sells at premium (highest 25%)                     orig     -0.212R  -10.3bp x 140 t-1.8 | -0.097R   -6.7bp x  79 t-0.6 | -0.145R   +3.9bp x  82 t-1.0
+XAUUSD intraday sells at premium (highest 25%)                     dip      -0.072R  -25.2bp x 111 t-1.5 | -0.094R  -18.8bp x  64 t-1.4 | +0.045R  +23.6bp x  62 t+0.8
+XAUUSD intraday sells at premium (highest 25%)                     day      -0.027R   -4.1bp x 123 t-0.3 | -0.022R   -0.8bp x  76 t-0.2 | +0.076R   +9.5bp x  72 t+0.5
+XAUUSD intraday sells at premium (highest 25%)                     trail    -0.229R -150.1bp x  47 t-1.6 | -0.298R -108.8bp x  29 t-1.8 | -0.051R  +28.9bp x  22 t-0.3
+XAUUSD intraday sells at premium (highest 25%)                     smctrail -0.416R  -12.3bp x  97 t-1.8 | -0.678R  -29.0bp x  58 t-2.7 | -0.817R   +4.1bp x  51 t-6.1
+XAUUSD intraday buys, above 200d + discount                        orig     +0.180R   -4.8bp x  71 t+1.0 | -0.036R   +0.5bp x  52 t-0.2 | +0.313R  +19.8bp x  45 t+1.4
+XAUUSD intraday buys, above 200d + discount                        dip      +0.015R   +2.2bp x  55 t+0.3 | +0.062R  +17.1bp x  31 t+0.8 | -0.029R   +9.3bp x  28 t-0.3
+XAUUSD intraday buys, above 200d + discount                        day      -0.027R   -2.4bp x  62 t-0.2 | -0.003R   +3.0bp x  38 t-0.0 | +0.244R  +23.0bp x  31 t+1.1
+XAUUSD intraday buys, above 200d + discount                        trail    +0.280R +117.9bp x  27 t+1.2 | +0.143R  +31.5bp x  16 t+0.3 | +0.597R +199.5bp x  19 t+1.5
+XAUUSD intraday buys, above 200d + discount                        smctrail -0.714R  -34.1bp x  58 t-3.8 | -1.059R  -44.3bp x  34 t-13.1 | +1.793R  +70.0bp x  28 t+1.1
+
+== XAUUSD: other SMC ideas (smc3.py)
+== XAUUSD
+ W/D/4H buys  orig      -0.072R  -16.9bp x  93 t-0.4 | -0.093R   +9.1bp x  98 t-0.7 | -0.198R  -12.3bp x  79 t-1.2
+ W/D/4H buys  trail     -0.035R  -60.9bp x  34 t-0.1 | +0.126R  +27.7bp x  25 t+0.4 | +0.285R  +86.2bp x  23 t+1.2
+ W/D/4H buys  smctrail  +0.341R  +27.9bp x  62 t+0.5 | -0.471R   +3.1bp x  48 t-2.0 | -0.140R   -1.4bp x  49 t-0.3
+ W/D/4H sells orig      +0.069R   +2.2bp x  53 t+0.4 | -0.206R  -15.8bp x  82 t-1.3 | -0.187R  -41.0bp x  46 t-0.6
+ W/D/4H sells trail     +0.004R  -69.0bp x  19 t+0.0 | -0.271R  -81.9bp x  22 t-1.2 | -0.025R   +3.8bp x  16 t-0.1
+ W/D/4H sells smctrail  -0.316R   -7.3bp x  27 t-1.3 | -0.577R  -52.0bp x  48 t-1.6 | +1.015R  -17.4bp x  25 t+0.8
+ prev-day low swept: buy    orig   -0.031R   +3.7bp x 787 t-0.6 | -0.032R   +1.7bp x 658 t-0.6 | -0.095R   -4.8bp x 673 t-1.8
+ prev-day low swept: buy    day    +0.019R   +0.4bp x 790 t+0.5 | -0.010R   -1.4bp x 650 t-0.3 | -0.026R   -2.6bp x 649 t-0.7
+ prev-day low swept: buy    dip    -0.011R   -7.3bp x 473 t-0.5 | +0.001R   +2.2bp x 366 t+0.0 | -0.027R  -10.9bp x 362 t-1.1
+ prev-day low swept: buy    trail  +0.103R  +65.3bp x  71 t+0.7 | +0.135R  +60.4bp x  46 t+0.7 | +0.231R  +65.7bp x  48 t+1.2
+   and above 200d avg       orig   -0.025R   +4.0bp x 513 t-0.4 | -0.012R   +1.8bp x 406 t-0.2 | -0.069R   -3.8bp x 453 t-1.0
+   and above 200d avg       day    +0.023R   +0.9bp x 505 t+0.5 | +0.051R   +2.9bp x 394 t+1.0 | -0.044R   -5.2bp x 428 t-0.9
+   and above 200d avg       dip    -0.004R   -5.4bp x 320 t-0.2 | +0.021R   +5.8bp x 241 t+0.7 | -0.008R   -6.2bp x 253 t-0.3
+   and above 200d avg       trail  +0.134R  +46.7bp x  51 t+0.7 | +0.092R  +43.6bp x  32 t+0.4 | +0.295R  +87.7bp x  36 t+1.2
+ prev-day high swept: sell  orig   -0.094R   -2.0bp x1017 t-2.1 | -0.019R   -0.2bp x 688 t-0.4 | -0.093R   -2.1bp x 721 t-1.8
+ prev-day high swept: sell  day    +0.022R   +1.6bp x 882 t+0.6 | -0.060R   -2.9bp x 671 t-1.7 | +0.001R   +1.3bp x 692 t+0.0
+ prev-day high swept: sell  dip    -0.045R  -12.6bp x 483 t-1.9 | -0.056R  -11.1bp x 367 t-2.2 | -0.025R   -1.4bp x 382 t-1.0
+ prev-day high swept: sell  trail  -0.224R  -91.9bp x  82 t-2.2 | -0.257R  -88.6bp x  61 t-2.2 | -0.295R -102.8bp x  63 t-2.9
+   and below 200d avg       orig   -0.064R   -3.0bp x 267 t-0.7 | -0.016R   +1.0bp x 258 t-0.2 | -0.137R   -4.2bp x 206 t-1.4
+   and below 200d avg       day    -0.076R   -7.9bp x 249 t-1.4 | -0.078R   -4.0bp x 241 t-1.5 | -0.017R   +0.6bp x 210 t-0.3
+   and below 200d avg       dip    -0.066R  -21.3bp x 143 t-1.7 | -0.046R  -12.2bp x 139 t-1.3 | -0.000R   +5.5bp x 128 t-0.0
+   and below 200d avg       trail  +0.018R   -2.4bp x  23 t+0.1 | -0.183R  -93.9bp x  22 t-0.8 | -0.282R  -80.7bp x  21 t-1.8

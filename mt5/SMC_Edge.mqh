@@ -1,7 +1,11 @@
 //+------------------------------------------------------------------+
-//| SMC_Edge.mqh: three separate rules, chosen by long price tests.   |
-//| They are NOT part of your strategy (SMC_Core.mqh) and don't        |
-//| change it.                                                        |
+//| SMC_Edge.mqh: the rules the EA trades, chosen by long price tests. |
+//| From your strategy:                                               |
+//|  - Liquidity sweep: US 500, NASDAQ 100, US 30: price goes below    |
+//|    the previous day's low and closes back above it: buy           |
+//|  - SMC trend buy:   gold: your strategy's own buys (SMC_Core.mqh), |
+//|    in an uptrend, with a trailing stop                            |
+//| Separate rules, not from your strategy:                           |
 //|  - Index dip:      US 500, NASDAQ 100, US 30: buys weak closes     |
 //|  - Index momentum: US 500, NASDAQ 100, Germany 40: intraday        |
 //|  - Gold trend:     buys 20-day highs in an uptrend                 |
@@ -167,6 +171,13 @@ int EdgeDaily(CAREF(Bar, h1), int n1, long now, AREF(Bar, out), long &next) {
 void EdgeAtr(CAREF(Bar, d), int nd, AREF(double, a)) { // Wilder, 14 days
   ArrayResize(a, nd);
   for (int k = 0; k < nd; k++) { double pc = k > 0 ? d[k - 1].c : d[k].c, tr = MathMax(d[k].h, pc) - MathMin(d[k].l, pc); a[k] = k == 0 ? tr : a[k - 1] + (tr - a[k - 1]) / 14; }
+}
+// Liquidity sweep: the last closed 1H candle c went below the low of the trading day before it and closed back above that low.
+// d, a: complete days and their ATR. low, atr: from the day before the candle's own day
+bool EdgeSweep(CAREF(Bar, d), CAREF(double, a), int nd, const Bar &c, double &low, double &atr) {
+  int i = nd - 1; while (i >= 0 && d[i].end > c.t) i--;
+  if (i < 30) return false;
+  low = d[i].l; atr = a[i]; return atr > 0 && c.l < low && c.c > low;
 }
 // the high of the nHigh days before the last one, and the average close of the last nAvg days
 bool EdgeTrend(CAREF(Bar, d), int nd, int nHigh, int nAvg, double &hi, double &avg) {
