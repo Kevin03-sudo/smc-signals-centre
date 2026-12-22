@@ -14,9 +14,9 @@
 //| limits. Install: mt5/README.md.                                   |
 //+------------------------------------------------------------------+
 #property copyright   "SMC Signals Centre"
-#property version     "2.00"
+#property version     "2.10"
 #property description "Trades three rules tested on 2003-2026 prices, and alerts you to your strategy's signals (swing, intraday, Daily trend swing)."
-#property description "Attach one copy to one chart of each market (gold, US 500, NASDAQ 100). Start on a demo account."
+#property description "Attach one copy to one chart of each market (gold, US 500, NASDAQ 100, US 30, Germany 40). Start on a demo account."
 
 #include <Trade/Trade.mqh>
 #include "SMC_Core.mqh"
@@ -37,14 +37,17 @@ enum ENUM_PAIR_RULE { PAIR_ONE = 0,       // Take only the first one
 enum ENUM_MARKET { MARKET_AUTO = 0,       // Find it from the symbol's name
                    MARKET_GOLD = 1,       // Gold
                    MARKET_US500 = 2,      // US 500
-                   MARKET_NAS100 = 3 };   // NASDAQ 100
+                   MARKET_NAS100 = 3,     // NASDAQ 100
+                   MARKET_US30 = 4,       // US 30
+                   MARKET_GER40 = 5 };    // Germany 40
 
 input group "Rules chosen by long price tests"
-input ENUM_STACK_MODE DipMode = STACK_TRADE;        // Index dip (US 500, NASDAQ 100): buy weak closes, hold for days
-input ENUM_STACK_MODE MomMode = STACK_TRADE;        // Index momentum (US 500, NASDAQ 100): intraday breakouts, flat by the close
+input ENUM_STACK_MODE DipMode = STACK_TRADE;        // Index dip (US 500, NASDAQ 100, US 30): buy weak closes, hold for days
+input ENUM_STACK_MODE MomMode = STACK_TRADE;        // Index momentum (US 500, NASDAQ 100, Germany 40): intraday breakouts, flat by the close
 input ENUM_STACK_MODE GoldTrendMode = STACK_TRADE;  // Gold trend: buy 20-day highs in an uptrend, trailing stop
-input double DipRisk = 0.5;             // Index dip: risk per trade, % of balance (both indices together: twice this)
-input double MomRisk = 0.5;             // Index momentum: risk per trade, % of balance (both indices together: twice this)
+input double DipRisk = 0.35;            // Index dip: risk per trade, % of balance (all three indices together: three times this)
+input double MomRisk = 0.5;             // Index momentum on US 500 and NASDAQ 100: risk per trade, % of balance (both together: twice this)
+input double GerRisk = 0.25;            // Index momentum on Germany 40: risk per trade, % of balance (a thinner edge)
 input double GoldTrendRisk = 1.0;       // Gold trend: risk per trade, % of balance
 input double MinLotMaxRisk = 1.0;       // When the smallest lot risks more than that, still take it up to this % of balance (0: never)
 input double DipMaxSpread = 4.0;        // Index dip: widest spread to enter, in 1/100 of a percent of price
@@ -207,7 +210,7 @@ string ClockText() {
 //+------------------------------------------------------------------+
 string UpperOf(string s) { string u = s; StringToUpper(u); return u; }
 bool HasAny(string u, string list) { string w[]; int n = StringSplit(list, ',', w); for (int k = 0; k < n; k++) if (StringFind(u, w[k]) >= 0) return true; return false; }
-int MarketKind(string sym) { // 1 gold, 2 US 500, 3 NASDAQ 100, 0 other
+int MarketKind(string sym) { // 1 gold, 2 US 500, 3 NASDAQ 100, 4 US 30, 5 Germany 40, 0 other
   if (sym == _Symbol && ThisMarket != MARKET_AUTO) return (int)ThisMarket;
   string u = UpperOf(sym);
   // Deriv's synthetic indices (Volatility 100, Boom 500, Crash 500, Jump 100, Step 500...) and FTSE 100 are not these markets
@@ -215,9 +218,12 @@ int MarketKind(string sym) { // 1 gold, 2 US 500, 3 NASDAQ 100, 0 other
   if (HasAny(u, "XAU,GOLD")) return 1;
   if (HasAny(u, "SPX,SPC") || (StringFind(u, "500") >= 0 && HasAny(u, "US,SP,S&P"))) return 2;
   if (HasAny(u, "NAS,NDX,USTEC,TECH") || (StringFind(u, "100") >= 0 && HasAny(u, "US,NQ"))) return 3;
+  if (StringFind(u, "DJI") >= 0 || (StringFind(u, "30") >= 0 && StringFind(u, "300") < 0 && HasAny(u, "US,DJ,WS,WALL,DOW"))) return 4;
+  if (HasAny(u, "MDAX,SDAX,TECDAX")) return 0;
+  if (HasAny(u, "DAX,GERMANY,GER40,GER30,DE40,DE30")) return 5;
   return 0;
 }
-string NameOf(string sym) { int k = MarketKind(sym); return k == 1 ? "Gold" : k == 2 ? "US 500" : k == 3 ? "NASDAQ 100" : sym; }
+string NameOf(string sym) { int k = MarketKind(sym); return k == 1 ? "Gold" : k == 2 ? "US 500" : k == 3 ? "NASDAQ 100" : k == 4 ? "US 30" : k == 5 ? "Germany 40" : sym; }
 bool IsIndexSym(string sym) {
   if (StringLen(IndexSymbols) > 0) {
     string parts[]; int n = StringSplit(IndexSymbols, ',', parts);
@@ -373,8 +379,10 @@ bool RunEngines() {
   }
   return true;
 }
-bool StackOn(int stk) { return stk == 0 ? SwingMode != STACK_OFF : stk == 1 ? IntradayMode != STACK_OFF : TrendSwingMode != STACK_OFF; }
-bool StackTrades(int stk) { return stk == 0 ? SwingMode == STACK_TRADE : stk == 1 ? IntradayMode == STACK_TRADE : TrendSwingMode == STACK_TRADE; }
+// your strategy was made for gold, US 500 and NASDAQ 100: it stays off on the two markets added for the tested rules
+bool StackMarket() { int k = MarketKind(_Symbol); return k != 4 && k != 5; }
+bool StackOn(int stk) { if (!StackMarket()) return false; return stk == 0 ? SwingMode != STACK_OFF : stk == 1 ? IntradayMode != STACK_OFF : TrendSwingMode != STACK_OFF; }
+bool StackTrades(int stk) { if (!StackMarket()) return false; return stk == 0 ? SwingMode == STACK_TRADE : stk == 1 ? IntradayMode == STACK_TRADE : TrendSwingMode == STACK_TRADE; }
 
 //+------------------------------------------------------------------+
 //| the site's states: order (waiting), live (enter now), expired     |
@@ -808,15 +816,16 @@ double gGoA[];
 double gGoHi = 0, gGoAvg = 0;
 long   gGoNext = 0;                     // when the day now running started
 
-bool EdgeHere(int m) { int k = MarketKind(_Symbol); return m == ED_GOLD ? k == 1 : k == 2 || k == 3; }
+bool EdgeHere(int m) { int k = MarketKind(_Symbol); return m == ED_GOLD ? k == 1 : k == 2 || k == 3 || k == (m == ED_DIP ? 4 : 5); }
 ENUM_STACK_MODE EdgeMode(int m) { return m == ED_DIP ? DipMode : m == ED_MOM ? MomMode : GoldTrendMode; }
 bool EdgeOn(int m) { return EdgeHere(m) && EdgeMode(m) != STACK_OFF; }
-double EdgeRisk(int m) { return m == ED_DIP ? DipRisk : m == ED_MOM ? MomRisk : GoldTrendRisk; }
+double EdgeRisk(int m) { return m == ED_DIP ? DipRisk : m == ED_MOM ? (gEdFra ? GerRisk : MomRisk) : GoldTrendRisk; }
 double EdgeMaxSpread(int m) { return m == ED_DIP ? DipMaxSpread : m == ED_MOM ? MomMaxSpread : GoldMaxSpread; }
 double EdgeStopDist(int m) { return m == ED_DIP ? DipStopAtr * gDipAtr : m == ED_MOM ? MomStopAtr * gMomAtr : ArraySize(gGoA) > 0 ? GoldStopAtr * gGoA[ArraySize(gGoA) - 1] : 0; }
 double SpreadBp() { double b = SymbolInfoDouble(_Symbol, SYMBOL_BID), a = SymbolInfoDouble(_Symbol, SYMBOL_ASK); return b > 0 ? (a - b) / b * 10000 : 0; }
 string EdgeKey(int m, long sec, string what) { return StringFormat("SMC.%s.%s.%I64d.%s", _Symbol, StkCode(10 + m), sec, what); }
-string NyTime(long utcMs) { long n = EdgeNyMs(utcMs); return StringFormat("%02d:%02d", (int)(n / 3600000 % 24), (int)(n / 60000 % 60)); }
+string ClockMin(int mn) { return StringFormat("%02d:%02d", mn / 60, mn % 60); }
+string LocTime(long utcMs) { long n = EdgeLocMs(utcMs); return StringFormat("%02d:%02d", (int)(n / 3600000 % 24), (int)(n / 60000 % 60)); }
 // our trade of this rule on this market (0: none)
 ulong EdgeTicket(int m) {
   for (int k = PositionsTotal() - 1; k >= 0; k--) { ulong t = PositionGetTicket(k); if (t > 0 && PositionGetString(POSITION_SYMBOL) == _Symbol && PositionGetInteger(POSITION_MAGIC) == MagicBase + 11 + m) return t; }
@@ -835,22 +844,22 @@ int LoadClosed(ENUM_TIMEFRAMES tf, int secs, int count, Bar &out[]) {
 void EdgeIndexData(long now) {
   Bar b[]; int n = LoadClosed(PERIOD_M15, 900, ED_M15, b);
   EdgeSess all[]; int na = EdgeSessions(b, n, all);
-  long today = EdgeNyDay(now); int mn = EdgeNyMin(now);
+  long today = EdgeLocDay(now); int mn = EdgeLocMin(now);
   EdgeSess full[]; ArrayResize(full, 0, na + 1); int nf = 0, ti = -1;
   for (int k = 1; k < na; k++) { // the first session can be cut off by the start of the history: skip it
-    if (all[k].day == today && mn < ED_CLOSE) { ti = k; continue; }
-    if (all[k].n < ED_MINBARS) continue; // holidays, early closes, gaps
+    if (all[k].day == today && mn < gEdClose) { ti = k; continue; }
+    if (all[k].n < gEdSlots - 2) continue; // holidays, early closes, gaps
     nf++; ArrayResize(full, nf, na + 1); full[nf - 1] = all[k];
   }
   gEdOk[ED_DIP] = EdgeDip(full, nf, gDipIbs, gDipAtr);
-  ArrayResize(gDipEnds, nf); for (int k = 0; k < nf; k++) gDipEnds[k] = EdgeUtcOf(full[k].day, ED_CLOSE);
+  ArrayResize(gDipEnds, nf); for (int k = 0; k < nf; k++) gDipEnds[k] = EdgeUtcOf(full[k].day, gEdClose);
   gEdOk[ED_MOM] = nf >= MathMax(MomDays, 14) + 1;
   if (!gEdOk[ED_DIP] || !gEdOk[ED_MOM]) { gEdNote = StringFormat("Waiting for 15M history: %d sessions, needs %d", nf, (int)MathMax(40, MomDays + 1)); return; }
-  // the last half hour that has closed: 10:00, 10:30 ... 15:30
+  // the last half hour that has closed (New York 10:00 to 15:30, Frankfurt 9:30 to 17:00)
   gMomT = 0;
-  if (ti >= 0 && all[ti].first == 0 && EdgeUsSession(today) == 1) {
+  if (ti >= 0 && all[ti].first == 0 && EdgeSession(today) == 1) {
     int slot = (all[ti].last + 1) / 2 * 2 - 1;
-    if (slot >= 1 && slot < ED_SLOTS - 1 && EdgeBand(full, nf, all[ti].o, slot, MomDays, MomBand, gMomUp, gMomDn, gMomAtr)) { gMomPx = all[ti].cl[slot]; gMomT = EdgeUtcOf(today, ED_OPEN + 15 * (slot + 1)); }
+    if (slot >= 1 && slot < gEdSlots - 1 && EdgeBand(full, nf, all[ti].o, slot, MomDays, MomBand, gMomUp, gMomDn, gMomAtr)) { gMomPx = all[ti].cl[slot]; gMomT = EdgeUtcOf(today, gEdOpen + 15 * (slot + 1)); }
   }
 }
 void EdgeGoldData(long now) {
@@ -861,14 +870,14 @@ void EdgeGoldData(long now) {
   gEdOk[ED_GOLD] = EdgeTrend(gGoD, nd, GoldHighDays, GoldAvgDays, gGoHi, gGoAvg);
   if (!gEdOk[ED_GOLD]) gEdNote = StringFormat("Waiting for 1H history: %d days, needs %d", nd, (int)MathMax(GoldAvgDays, GoldHighDays + 1));
 }
-// new numbers at start, then at each half hour of the New York session (indices) or each hour (gold)
+// new numbers at start, then at each half hour of the session (indices) or each hour (gold)
 void EdgeUpdate(long now) {
   bool ix = EdgeOn(ED_DIP) || EdgeOn(ED_MOM), go = EdgeOn(ED_GOLD); if (!ix && !go) return;
   long per = ix ? 1800000 : 3600000; bool first = gEdLast == 0, wait = StringLen(gEdNote) > 0;
   if (wait ? now < gEdRetry : now / per == gEdLast / per && !first) return;
-  if (ix && !first && !wait) { // from 17:00 until 10:00 New York nothing changes, once the last session is in
-    int mn = EdgeNyMin(now); long shut = EdgeUtcOf(EdgeNyDay(now) - (mn < ED_CLOSE ? 1 : 0), ED_CLOSE);
-    if ((mn < ED_OPEN + 30 || mn >= ED_CLOSE + 60) && gEdLast >= shut) return;
+  if (ix && !first && !wait) { // from an hour after the close to half an hour after the open nothing changes, once the last session is in
+    int mn = EdgeLocMin(now); long shut = EdgeUtcOf(EdgeLocDay(now) - (mn < gEdClose ? 1 : 0), gEdClose);
+    if ((mn < gEdOpen + 30 || mn >= gEdClose + 60) && gEdLast >= shut) return;
   }
   gEdLast = now; gEdNote = ""; gEdRetry = now + 15000;
   if (ix) EdgeIndexData(now); else EdgeGoldData(now);
@@ -893,7 +902,7 @@ int EdgeSignal(int m, long now, long &sec, long &until, string &why) {
 }
 string EdgeExitRule(int m) {
   return m == ED_DIP ? StringFormat("sells when a session closes above %.0f%% of its range, or after %d sessions", DipSellAbove * 100, DipMaxSessions)
-       : m == ED_MOM ? "closes when price is back in its normal range, or at 16:00 New York" : "the stop follows the price up";
+       : m == ED_MOM ? "closes when price is back in its normal range, or at " + ClockMin(gEdClose) + " " + EdgeCity() : "the stop follows the price up";
 }
 void EdgeRec(int m, int dir, long sec, double entry, double sl, SigRec &r) {
   r.stk = 10 + m; r.kind = 0; r.dir = dir; r.status = ST_FILLED; r.result = 0; r.entry = entry; r.sl = sl; r.tp = NA; r.stop = NA; r.risk = MathAbs(entry - sl);
@@ -909,7 +918,7 @@ void EdgeEnter(long now) {
     double at = dir > 0 ? ask : bid, sl = NormPx(dir > 0 ? bid - dist : ask + dist); // the same distance on the side that triggers the stop
     string side = dir > 0 ? "buy" : "sell";
     if (EdgeMode(m) == STACK_ALERT) { // momentum: one alert a day per direction, not one each half hour
-      string ak = m == ED_MOM ? EdgeKey(m, EdgeNyDay(now) * 10 + dir, "A") : EdgeKey(m, sec, "A"); if (GHas(ak)) continue;
+      string ak = m == ED_MOM ? EdgeKey(m, EdgeLocDay(now) * 10 + dir, "A") : EdgeKey(m, sec, "A"); if (GHas(ak)) continue;
       GSet(ak, 1); Notify(StringFormat("%s: %s at market ~%s, SL %s. %s; %s", nm, side, Px(at), Px(sl), why, EdgeExitRule(m))); continue;
     }
     if (EdgeTicket(m) > 0) continue;
@@ -950,7 +959,7 @@ void EdgeManage(long now) {
       else if (held >= DipMaxSessions) why = StringFormat("held for %d sessions", held);
     }
     if (m == ED_MOM) {
-      if (EdgeNyMin(now) >= ED_CLOSE || EdgeNyDay(now) != EdgeNyDay(openMs)) why = "the session is over";
+      if (EdgeLocMin(now) >= gEdClose || EdgeLocDay(now) != EdgeLocDay(openMs)) why = "the session is over";
       else if (gMomT > openMs && (dir > 0 ? gMomPx < gMomUp : gMomPx > gMomDn)) why = "price is back in its normal range";
     }
     if (m == ED_GOLD && gEdOk[ED_GOLD]) {
@@ -985,7 +994,7 @@ string EdgeLine(int m, long now) {
   if (t > 0 && PositionSelectByTicket(t))
     s = StringFormat("%s from %s, SL %s, %+.2f · %s", PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? "bought" : "sold", Px(PositionGetDouble(POSITION_PRICE_OPEN)), Px(PositionGetDouble(POSITION_SL)), PositionGetDouble(POSITION_PROFIT) + PositionGetDouble(POSITION_SWAP), EdgeExitRule(m));
   else if (m == ED_DIP) s = StringFormat("the last session closed at %.0f%% of its range (buys under %.0f%%)", gDipIbs * 100, DipBuyBelow * 100);
-  else if (m == ED_MOM) s = gMomT == 0 ? "checks every half hour from 10:00 to 15:30 New York on full trading days" : StringFormat("normal range at %s New York: %s to %s, price was %s", NyTime(gMomT), Px(gMomDn), Px(gMomUp), Px(gMomPx));
+  else if (m == ED_MOM) s = gMomT == 0 ? StringFormat("checks every half hour from %s to %s %s on full trading days", ClockMin(gEdOpen + 30), ClockMin(gEdClose - 30), EdgeCity()) : StringFormat("normal range at %s %s: %s to %s, price was %s", LocTime(gMomT), EdgeCity(), Px(gMomDn), Px(gMomUp), Px(gMomPx));
   else s = StringFormat("last daily close %s, %d-day high %s, %d-day average %s", Px(gGoD[ArraySize(gGoD) - 1].c), GoldHighDays, Px(gGoHi), GoldAvgDays, Px(gGoAvg));
   string lot = t > 0 ? "" : EdgeLotLine(m);
   return nm + ": " + s + (lot != "" ? " · " + lot : "");
@@ -1714,7 +1723,7 @@ void Draw(long now) {
 //+------------------------------------------------------------------+
 // Strategy Tester without a chart: skip the drawing, and skip your strategy's engines while they are not set to trade
 bool Fast() { return MQLInfoInteger(MQL_TESTER) && !MQLInfoInteger(MQL_VISUAL_MODE); }
-bool StacksTrade() { return SwingMode == STACK_TRADE || IntradayMode == STACK_TRADE || TrendSwingMode == STACK_TRADE; }
+bool StacksTrade() { return StackTrades(0) || StackTrades(1) || StackTrades(2); }
 datetime gLastSlot = 0;
 void Process(bool force) {
   datetime m15 = iTime(_Symbol, PERIOD_M15, 1), srv = TimeTradeServer();
@@ -1749,9 +1758,9 @@ void SwapNote() {
 }
 int OnInit() {
   DetectClock();
-  gName = NameOf(_Symbol);
+  gName = NameOf(_Symbol); EdgeMarket(MarketKind(_Symbol) == 5);
   gSpread = EngineSpread >= 0 ? EngineSpread : (MarketKind(_Symbol) == 1 ? 0.30 : MarketKind(_Symbol) == 2 ? 0.5 : MarketKind(_Symbol) == 3 ? 1.5 : 0);
-  if (EngineSpread < 0 && MarketKind(_Symbol) == 0) Print("SMC: ", _Symbol, " is not gold, US 500 or NASDAQ 100: engine spread 0. Set 'Typical spread' for this market.");
+  if (EngineSpread < 0 && MarketKind(_Symbol) == 0) Print("SMC: ", _Symbol, " is not a market this EA knows (gold, US 500, NASDAQ 100, US 30, Germany 40): the tested rules do not trade here, engine spread 0. If it is one of them, set 'Which market this chart is'.");
   gNetting = AccountInfoInteger(ACCOUNT_MARGIN_MODE) != ACCOUNT_MARGIN_MODE_RETAIL_HEDGING;
   gMaxPer = gNetting ? 1 : MathMax(1, MaxPerMarket);
   if (gNetting && MaxPerMarket > 1) Print("SMC: this is a netting account: one trade per market.");

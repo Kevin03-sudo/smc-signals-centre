@@ -4,8 +4,8 @@ Version 2 trades three rules that made money on long price histories. Your own s
 
 | | Markets | What it does | Default |
 |---|---|---|---|
-| **Index dip** | US 500, NASDAQ 100 | Buys when the New York session closes in the lowest 20% of its range. Sells when a session closes above 60% of its range, or after 10 sessions | trades, 0.5% risk |
-| **Index momentum** | US 500, NASDAQ 100 | Every half hour from 10:00 to 15:30 New York, follows price when it is unusually far from the open. Flat by 16:00 | trades, 0.5% risk |
+| **Index dip** | US 500, NASDAQ 100, US 30 | Buys when the New York session closes in the lowest 20% of its range. Sells when a session closes above 60% of its range, or after 10 sessions | trades, 0.35% risk |
+| **Index momentum** | US 500, NASDAQ 100, Germany 40 | Every half hour of the stock-market session, follows price when it is unusually far from the open. Flat by the close | trades, 0.5% risk (Germany 40: 0.25%) |
 | **Gold trend** | Gold | Buys a 20-day high above the 200-day average, then trails a stop | trades, 1% risk |
 | Swing, Intraday, Daily trend swing | all three | Your strategy, unchanged | alerts only |
 
@@ -23,22 +23,27 @@ These come from the EA's own code, run in a simulated broker on prices from 2003
 | Index dip, US 500 | +0.096R (433) | +0.030R (413) | +0.032R (89) |
 | Index momentum, NASDAQ 100 | +0.031R (1,596) | +0.057R (1,553) | +0.043R (390) |
 | Index momentum, US 500 | +0.058R (1,668) | +0.034R (1,579) | +0.008R (416) |
+| Index dip, US 30 | +0.088R (420) | +0.034R (411) | +0.101R (100) |
+| Index momentum, Germany 40 | +0.013R (2,077) | +0.016R (1,954) | +0.023R (485) |
 | Gold trend | +0.337R (29) | +0.372R (42) | +0.752R (13) |
 
 All of it on one account, with the default risk and your plan's limits:
 
-| | Average a year | Deepest fall | Losing years | 2025 | 2026 |
-|---|---|---|---|---|---|
-| All three markets, 2015-26 | +8.9% | about 12% | 0 of 12 | +0.7% | +2.7% |
-| US 500 and NASDAQ 100 only, 2015-26 | +7.6% | about 14% | 2 of 12 | −3.9% | +2.4% |
+| | Trades a year | Average a year | Deepest fall | Losing years | 2025 | 2026 |
+|---|---|---|---|---|---|---|
+| All five markets, 2015-26 | 482 | +9.0% | 10% | 0 of 12 | +4.7% | +1.9% |
+| Without gold, 2015-26 | 480 | +7.8% | 12% | 1 of 12 | −0.2% | +2.3% |
+| Version 2.0 (three markets), 2015-26 | 320 | +8.9% | 10% | 0 of 12 | +0.7% | +2.7% |
 
-The deepest falls count open trades, without the plan's limits.
+These falls count closed trades only. With open trades counted, version 2.0's was about 2 points deeper.
+
+**Version 2.1 trades about 50% more often than 2.0, for about the same yearly result.** US 30 and Germany 40 were the best of 16 markets I tried with the same rules. Picking the best of 16 makes them look better than they are. Germany 40 is the thinner one: it breaks even at about twice the tested cost, so its risk is halved.
 
 What to know before you trust it:
 
 - **The last two years were weak.** The deepest fall in the whole history bottomed in June 2026. The edge may be fading.
 - **About 4 months in 10 lose,** and the EA has spent up to 17 months below its best.
-- **It depends on low costs.** At twice the tested index cost, the average since 2015 falls from about 9% to under 6% a year. That is why the EA waits when the spread is wide.
+- **It depends on low costs.** In version 2.0, at twice the tested index cost, the average since 2015 falls from about 9% to under 6% a year. That is why the EA waits when the spread is wide.
 - **Momentum needs a computer that is always on.** Entering 15 minutes late lost half to three quarters of its edge since 2015. Use a virtual server. The dip rule doesn't mind.
 - **A few trades matter a lot.** Without the best 1% of trades, the average since 2015 is close to zero (0.4% a year).
 - **The US 500 is the weaker index.** On another broker's prices for 2024-26 it lost slightly on both rules; NASDAQ 100 stayed positive.
@@ -46,10 +51,15 @@ What to know before you trust it:
 
 ### Can your balance trade it?
 
-The smallest lot decides. On R90,000 (about $5,000):
+The smallest lot decides. The EA reads the lot size and value from your broker, so micro accounts need no setting: 1 micro lot (0.01 of a normal lot) is sized as what it is.
 
-- **Gold trend will probably not trade.** Its stop is about $225 away, so 0.01 lot of 1 ounce risks about 4.5% of the balance. It needs roughly R400,000 at 1% risk. The EA skips the trade and tells you.
-- **The index rules should fit** if your broker's smallest lot is worth $0.10 a point or less. I assumed this and have not checked Deriv's sizes.
+On R90,000 (about $5,000):
+
+| Rule | Trades when the smallest lot is at most |
+|---|---|
+| Gold trend | about 0.2 ounce. With 1 micro lot = 1 ounce, a smallest lot of 0.1 or 0.01 works and 1 doesn't |
+| Index momentum | $0.10 a point |
+| Index dip | $0.01 a point on US 30, $0.10 on US 500; NASDAQ 100 skips some trades at $0.10 |
 
 When it starts, the EA prints what the smallest lot risks on your account (Experts tab and Signals page). On 1% risk for every rule, the falls roughly double, to about 22%.
 
@@ -59,7 +69,7 @@ When it starts, the EA prints what the smallest lot risks on your account (Exper
 |---|---|
 | `SMC_Signals_EA.mq5` | The EA: reads prices, runs the strategy, places and manages trades, sends alerts, draws the analysis and the panel |
 | `SMC_Core.mqh` | The strategy engine: the site's `tgk.js` and the Daily trend swing, rewritten in MQL5 |
-| `SMC_Edge.mqh` | The three tested rules: calendar, New York sessions and their numbers |
+| `SMC_Edge.mqh` | The three tested rules: calendars, New York and Frankfurt sessions, and their numbers |
 | `SMC_Patterns.mqh` | The site's chart patterns (`engine.js`), rewritten in MQL5. Shown as support only, never used to trade |
 | `INSTALL.md` | Step-by-step install and connection guide |
 
@@ -76,7 +86,7 @@ Follow [INSTALL.md](INSTALL.md). In short:
 
 1. Copy the four files into `MQL5/Experts/SMC`.
 2. Compile `SMC_Signals_EA.mq5` in MetaEditor.
-3. Drag it onto one chart each of gold, US 500 and NASDAQ 100, with **Allow Algo Trading** ticked.
+3. Drag it onto one chart each of gold, US 500, NASDAQ 100, US 30 and Germany 40, with **Allow Algo Trading** ticked.
 4. Press **Algo Trading** on the toolbar.
 5. For phone alerts, enter your MetaQuotes ID under **Tools > Options > Notifications**.
 
@@ -194,7 +204,7 @@ files into a report by market, stack, kind, side, entry type, hour and exit reas
 | Setting | Default | Notes |
 |---|---|---|
 | Index dip / Index momentum / Gold trend | Trade it | Or "Alerts only" (push, no trades) or "Off" |
-| Risk of each tested rule | 0.5%, 0.5%, 1% | US 500 and NASDAQ 100 often trade together, so their risk adds up to 1% |
+| Risk of each tested rule | dip 0.35%, momentum 0.5% (Germany 40 0.25%), gold 1% | The US indices often trade together, so their risk adds up to about 1% |
 | When the smallest lot risks more | up to 1% | The EA still takes the smallest lot up to this risk |
 | Widest spread to enter | 4, 1.5 and 5 hundredths of a percent | 1.5 is about 4 points on NASDAQ 100 at 27,000 and 1.1 on US 500 at 7,400 |
 | Stop at a drawdown | 20% | Counts only the EA's own trades, so deposits and withdrawals don't matter |
@@ -224,6 +234,10 @@ files into a report by market, stack, kind, side, entry type, hour and exit reas
   - news.
 - **The chart patterns are shown, as on the site,** on the Today and Signals pages. As on the site, they are support only and never decide a trade.
 - **The analysis follows your chart's timeframe.** The site lets you switch between 1H and 4H candles. In MT5 you switch the chart's timeframe; the zones and levels stay where they are.
+
+## New in version 2.1
+
+US 30 for the dip rule and Germany 40 for the momentum rule. The dip risk went from 0.5% to 0.35%, because three US indices now share it. Trades on the first three markets are the same as in 2.0. Your strategy stays off on the two new markets.
 
 ## Fixed in version 2
 

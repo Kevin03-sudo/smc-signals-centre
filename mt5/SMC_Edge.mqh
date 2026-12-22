@@ -2,8 +2,8 @@
 //| SMC_Edge.mqh: three separate rules, chosen by long price tests.   |
 //| They are NOT part of your strategy (SMC_Core.mqh) and don't        |
 //| change it.                                                        |
-//|  - Index dip:      US 500 and NASDAQ 100, buys weak closes         |
-//|  - Index momentum: US 500 and NASDAQ 100, intraday breakouts       |
+//|  - Index dip:      US 500, NASDAQ 100, US 30: buys weak closes     |
+//|  - Index momentum: US 500, NASDAQ 100, Germany 40: intraday        |
 //|  - Gold trend:     buys 20-day highs in an uptrend                 |
 //| The numbers and every test: research/edge2 and mt5/README.md.      |
 //| Only calculations live here; orders are in SMC_Signals_EA.mq5.     |
@@ -12,11 +12,14 @@
 #ifndef SMC_EDGE_MQH
 #define SMC_EDGE_MQH
 
-#define ED_OPEN 570        // New York cash open, 9:30, in minutes
-#define ED_CLOSE 960       // New York cash close, 16:00
-#define ED_SLOTS 26        // 15-minute candles in one session
-#define ED_MINBARS 24      // a session needs at least this many of them to count
+#define ED_MAXSLOTS 34     // most 15-minute candles in one session
 #define ED_DAYMS 86400000L
+
+// this chart's stock-market session, in minutes of its own local time. New York: 9:30 to 16:00. Frankfurt (Germany 40): 9:00 to 17:30
+bool gEdFra = false;
+int  gEdOpen = 570, gEdClose = 960, gEdSlots = 26; // gEdSlots: 15-minute candles in the session; it counts with at most 2 missing
+void EdgeMarket(bool frankfurt) { gEdFra = frankfurt; gEdOpen = frankfurt ? 540 : 570; gEdClose = frankfurt ? 1050 : 960; gEdSlots = (gEdClose - gEdOpen) / 15; }
+string EdgeCity() { return gEdFra ? "Frankfurt" : "New York"; }
 
 //+------------------------------------------------------------------+
 //| calendar                                                          |
@@ -44,11 +47,17 @@ bool EdgeUsDst(long utcSec) {
   long a = y >= 2007 ? EdgeNth(y, 3, 0, 2) : EdgeNth(y, 4, 0, 1), b = y >= 2007 ? EdgeNth(y, 11, 0, 1) : EdgeNth(y, 10, 0, 0);
   return utcSec >= a * 86400 + 7 * 3600 && utcSec < b * 86400 + 6 * 3600;
 }
-long EdgeNyMs(long utcMs) { return utcMs - (EdgeUsDst(utcMs / 1000) ? 4 : 5) * 3600000L; } // the New York clock, as milliseconds
-long EdgeNyDay(long utcMs) { return EdgeNyMs(utcMs) / ED_DAYMS; }
-int  EdgeNyMin(long utcMs) { return (int)((EdgeNyMs(utcMs) % ED_DAYMS) / 60000); }
-// UTC time of a New York minute on a day (never used inside the clock-change hour)
-long EdgeUtcOf(long day, int mins) { long loc = day * ED_DAYMS + mins * 60000L; return loc + (EdgeUsDst(loc / 1000 + 5 * 3600) ? 4 : 5) * 3600000L; }
+// European summer time: last Sunday of March to last Sunday of October, 01:00 UTC
+bool EdgeEuDst(long utcSec) {
+  int y, m, d; EdgeDate(utcSec / 86400, y, m, d);
+  return utcSec >= EdgeNth(y, 3, 0, 0) * 86400 + 3600 && utcSec < EdgeNth(y, 10, 0, 0) * 86400 + 3600;
+}
+int  EdgeHours(long utcSec) { return gEdFra ? (EdgeEuDst(utcSec) ? 2 : 1) : (EdgeUsDst(utcSec) ? -4 : -5); } // the market's clock against UTC
+long EdgeLocMs(long utcMs) { return utcMs + EdgeHours(utcMs / 1000) * 3600000L; } // the market's clock, as milliseconds
+long EdgeLocDay(long utcMs) { return EdgeLocMs(utcMs) / ED_DAYMS; }
+int  EdgeLocMin(long utcMs) { return (int)((EdgeLocMs(utcMs) % ED_DAYMS) / 60000); }
+// UTC time of a local minute on a day (never used inside the clock-change hour)
+long EdgeUtcOf(long day, int mins) { long loc = day * ED_DAYMS + mins * 60000L; return loc - EdgeHours(loc / 1000 - (gEdFra ? 1 : -5) * 3600) * 3600000L; }
 long EdgeEaster(int y) {
   int a = y % 19, b = y / 100, c = y % 100, d = b / 4, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3, h = (19 * a + b - d - g + 15) % 30;
   int i = c / 4, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = (a + 11 * h + 22 * l) / 451;
@@ -72,28 +81,38 @@ int EdgeUsSession(long day) {
   return 1;
 }
 
+// the Frankfurt stock market, the same way. Closed days only change what is traded: the candles decide which days count
+int EdgeDeSession(long day) {
+  int w = EdgeWday(day); if (w == 0 || w == 6) return 0;
+  int y, m, d; EdgeDate(day, y, m, d); long e = EdgeEaster(y);
+  if ((m == 1 && d == 1) || day == e - 2 || day == e + 1 || (m == 5 && d == 1) || (m == 12 && (d == 24 || d == 25 || d == 26 || d == 31))) return 0;
+  if (m == 12 && (d == 30 || (w == 5 && d >= 28))) return 2;                // the last trading day of the year closes at 14:00
+  return 1;
+}
+int EdgeSession(long day) { return gEdFra ? EdgeDeSession(day) : EdgeUsSession(day); }
+
 //+------------------------------------------------------------------+
-//| New York cash sessions (9:30 to 16:00) from 15-minute candles     |
+//| stock-market sessions from 15-minute candles                      |
 //+------------------------------------------------------------------+
-struct EdgeSess { long day; double o; double h; double l; double c; int n; int first; int last; double cl[ED_SLOTS]; };
-// b: closed 15M candles, oldest first. cl[k]: the close at 9:30 + 15 x (k + 1) minutes (a missing candle repeats the close before it)
+struct EdgeSess { long day; double o; double h; double l; double c; int n; int first; int last; double cl[ED_MAXSLOTS]; };
+// b: closed 15M candles, oldest first. cl[k]: the close 15 x (k + 1) minutes after the open (a missing candle repeats the close before it)
 int EdgeSessions(CAREF(Bar, b), int nb, AREF(EdgeSess, out)) {
   ArrayResize(out, 0, 200); int ns = 0; long off = 0, offDay = -1;
   for (int k = 0; k < nb; k++) {
     long u = b[k].t / ED_DAYMS;
-    if (u != offDay || EdgeWday(u) == 0) { off = (EdgeUsDst(b[k].t / 1000) ? 4 : 5) * 3600000L; offDay = u; } // the clock only changes on a Sunday
+    if (u != offDay || EdgeWday(u) == 0) { off = -EdgeHours(b[k].t / 1000) * 3600000L; offDay = u; } // the clock only changes on a Sunday
     long loc = b[k].t - off, day = loc / ED_DAYMS; int mn = (int)((loc % ED_DAYMS) / 60000), w = EdgeWday(day);
-    if (mn < ED_OPEN || mn >= ED_CLOSE || w == 0 || w == 6) continue;
-    int s = (mn - ED_OPEN) / 15;
+    if (mn < gEdOpen || mn >= gEdClose || w == 0 || w == 6) continue;
+    int s = (mn - gEdOpen) / 15;
     if (ns == 0 || out[ns - 1].day != day) {
       ns++; ArrayResize(out, ns, 200); int z = ns - 1;
       out[z].day = day; out[z].o = b[k].o; out[z].h = b[k].h; out[z].l = b[k].l; out[z].c = b[k].c; out[z].n = 1; out[z].first = s; out[z].last = s;
-      for (int q = 0; q < ED_SLOTS; q++) out[z].cl[q] = b[k].c;
+      for (int q = 0; q < gEdSlots; q++) out[z].cl[q] = b[k].c;
       continue;
     }
     int z = ns - 1; if (s <= out[z].last) continue;
     out[z].h = MathMax(out[z].h, b[k].h); out[z].l = MathMin(out[z].l, b[k].l); out[z].c = b[k].c; out[z].n++; out[z].last = s;
-    for (int q = s; q < ED_SLOTS; q++) out[z].cl[q] = b[k].c;
+    for (int q = s; q < gEdSlots; q++) out[z].cl[q] = b[k].c;
   }
   return ns;
 }
@@ -116,7 +135,7 @@ bool EdgeDip(CAREF(EdgeSess, s), int ns, double &ibs, double &atr) {
 // s: complete sessions before today. slot: today's last closed 15M candle. Band = the higher (lower) of today's open and
 // yesterday's close, plus (minus) mult x the average move from the open at this time of day over the last nAvg sessions
 bool EdgeBand(CAREF(EdgeSess, s), int ns, double open, int slot, int nAvg, double mult, double &up, double &dn, double &atr) {
-  if (ns < MathMax(nAvg, 14) + 1 || slot < 0 || slot >= ED_SLOTS || !(open > 0)) return false;
+  if (ns < MathMax(nAvg, 14) + 1 || slot < 0 || slot >= gEdSlots || !(open > 0)) return false;
   double sum = 0; for (int k = ns - nAvg; k < ns; k++) sum += MathAbs(s[k].cl[slot] / s[k].o - 1);
   double sg = sum / nAvg, pc = s[ns - 1].c;
   up = MathMax(open, pc) * (1 + mult * sg); dn = MathMin(open, pc) * (1 - mult * sg);
@@ -131,7 +150,7 @@ bool EdgeBand(CAREF(EdgeSess, s), int ns, double open, int slot, int nAvg, doubl
 int EdgeDaily(CAREF(Bar, h1), int n1, long now, AREF(Bar, out), long &next) {
   ArrayResize(out, 0, 400); next = 0; int nd = 0, hours = 0; long cur = -1; Bar x; x.t = 0; x.o = 0; x.h = 0; x.l = 0; x.c = 0; x.end = 0;
   for (int k = 0; k <= n1; k++) {
-    long day = k < n1 ? (EdgeNyMs(h1[k].t) + 7 * 3600000L) / ED_DAYMS : -2;
+    long day = k < n1 ? (EdgeLocMs(h1[k].t) + 7 * 3600000L) / ED_DAYMS : -2;
     if (day != cur) {
       if (cur >= 0) {
         int w = EdgeWday(cur); x.end = EdgeUtcOf(cur, 17 * 60);

@@ -8,7 +8,7 @@ This guide starts from nothing and ends with the EA trading on a demo account, i
 
 - **A Windows PC or a Mac.** The EA runs in MetaTrader 5 on a computer. The iPhone app can't run an EA, but it gets the alerts and shows the trades.
 - **A computer that stays on while you want it to trade.** If yours goes to sleep or gets switched off, use a virtual server (step 12).
-- **An MT5 account with gold, US 500 and NASDAQ 100.** Deriv's MT5 has all three, and it's the feed the site uses.
+- **An MT5 account with gold, US 500, NASDAQ 100, US 30 and Germany 40.** You can leave one out; the EA then trades less. Deriv's MT5 has the first three, and it's the feed the site uses.
 
 ## 1. Open a Deriv MT5 demo account
 
@@ -39,7 +39,11 @@ This guide starts from nothing and ends with the EA trading on a demo account, i
 3. Search for each market. Select it and press **Show Symbol**:
    - gold: `XAUUSD`;
    - US 500: search `500`;
-   - NASDAQ 100: search `100` or `Tech`.
+   - NASDAQ 100: search `100` or `Tech`;
+   - US 30: search `30` or `Wall Street`;
+   - Germany 40: search `40`, `GER` or `DAX`.
+
+   On a micro account, pick the micro version of each symbol.
 4. Close the window. **You should see** all three in Market Watch with moving prices (on weekdays).
 
 The EA recognises these markets by name: XAU or GOLD; SPX, US500 or SP500; NAS, NDX, USTEC, TECH or US100. If your broker uses another name, set "Which market this chart is" in the EA's settings.
@@ -92,7 +96,7 @@ I couldn't compile MQL5 where I built this (see "How it was tested" in the READM
 
 ## 9. Open one chart per market
 
-1. In Market Watch, right-click `XAUUSD` and choose **Chart Window**. Do the same for US 500 and NASDAQ 100.
+1. In Market Watch, right-click `XAUUSD` and choose **Chart Window**. Do the same for US 500, NASDAQ 100, US 30 and Germany 40.
 2. Set each chart to **H1**, the 1-hour candles, with the buttons on the toolbar. This is the best timeframe for reading the zones. Any timeframe works for trading, because the EA loads the 15M and 1H candles itself.
 3. To get enough history, press **Home** on each chart, or scroll back a few months. Your strategy needs at least 300 1H candles and uses 2,600, the same as the site. The index rules need about 40 New York sessions of 15M candles (4,000) and use 10,000. The gold trend rule needs 200 days of 1H candles (about 5,000).
 
@@ -104,7 +108,7 @@ I couldn't compile MQL5 where I built this (see "How it was tested" in the READM
    - on the **Common** tab, tick **Allow Algo Trading**;
    - on the **Inputs** tab, leave the defaults to start with (they are listed in the README);
    - press **OK**.
-4. Repeat for the US 500 and NASDAQ 100 charts.
+4. Repeat for the US 500, NASDAQ 100, US 30 and Germany 40 charts.
 5. Press the **Algo Trading** button on the toolbar so it turns **green**.
 
 ### What you should see on each chart
@@ -131,7 +135,7 @@ I couldn't compile MQL5 where I built this (see "How it was tested" in the READM
 
 Right-click the chart, then **Templates > Save Template**, and call it `SMC`. On any other chart: right-click, then **Templates > SMC**. To make every new chart open in these colours, save the template under the name `default`.
 
-Then save the whole layout with **File > Profiles > Save As**, so the three charts and their EAs come back after a restart.
+Then save the whole layout with **File > Profiles > Save As**, so the five charts and their EAs come back after a restart.
 
 ## 11. Get the alerts on your iPhone
 
@@ -144,7 +148,7 @@ Then save the whole layout with **File > Profiles > Save As**, so the three char
    - Press **OK**.
 4. To see the EA's trades on the phone as well, log the phone app into the same account: **Settings > New Account**, search `Deriv`, then use the login, password and server from step 1.
 
-The EA's alerts start with `SMC Gold:`, `SMC US 500:` or `SMC NASDAQ 100:`. It sends them when it:
+The EA's alerts start with `SMC Gold:`, `SMC US 500:`, `SMC NASDAQ 100:`, `SMC US 30:` or `SMC Germany 40:`. It sends them when it:
 
 - places, fills or deletes an order;
 - opens a trade at market;
@@ -216,5 +220,5 @@ Neither one closes open trades or deletes orders. Do that in the Toolbox, **Trad
 | "waiting to buy, the spread is too wide" | Normal for a moment. If it happens every day, your broker's spread is too wide for that rule |
 | "not taking it: even the smallest lot risks more than 1%" | The stop is too far for your balance at 1% risk. The trade is skipped on purpose |
 | "this is a netting account: one trade per market" | Normal on netting accounts. A hedging account allows one trade per stack |
-| The EA says a market isn't gold, US 500 or NASDAQ 100 | Send me the symbol's exact name |
+| The EA says it doesn't know a market | Press F7, open Inputs and set "Which market this chart is". Send me the symbol's exact name too |
 | Panel text runs outside the white box | Remove the EA and attach it again from the newest files. If it still happens, send me a screenshot and your Windows display scale (Settings > Display > Scale) |

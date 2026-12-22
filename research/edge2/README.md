@@ -16,8 +16,10 @@ One caution: 2015-2026 was looked at for several ideas, so it is not a perfectly
 | `control.py` | against random entries, higher costs, best trades removed: `control_and_stress_output.txt` |
 | `late.py` | what a late entry costs: `late_entry_output.txt` |
 | `feed3.py` | the same rules on other brokers' prices: `second_feed_output.txt` |
+| `more_markets.py`, `more_markets_checks.py`, `more_markets_portfolio.py` | the same rules on 16 other markets, and looser settings: `more_markets_output.txt` |
+| `ea_v21.py` | version 2.1 (US 30 and Germany 40 added), from the EA's own trades: `ea_v21_output.txt` |
 | `match.py`, `portea.py` | the EA's own trades (`mt5_check/edge_sim.cpp`) against this research: `ea_vs_research_output.txt`, `ea_portfolio_output.txt` |
 
 Set `EDGE2` to a working folder that has `data/` and `run/`, and run the scripts from that folder. The downloaded prices are not in the repository.
 
-**Tried and dropped:** opening-range breakouts, last-half-hour momentum, holding overnight only, turn of the month, momentum and dip buying on gold, gold sells, the trend rule on indices, and trend following across 30 markets.
+**Tried and dropped:** both index rules on 7 other stock indices, 4 currency pairs, silver, oil and Bitcoin (losses, or too thin or too short a history), looser entry settings (more trades, about the same or less profit), opening-range breakouts, last-half-hour momentum, holding overnight only, turn of the month, momentum and dip buying on gold, gold sells, the trend rule on indices, and trend following across 30 markets.
