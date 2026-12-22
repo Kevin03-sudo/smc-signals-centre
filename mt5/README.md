@@ -1,15 +1,57 @@
 # SMC Signals EA for MetaTrader 5
 
-The site's strategy, running inside MetaTrader 5 and placing the trades itself. It covers:
+Version 2 trades three rules that made money on long price histories. Your own strategy still runs on every chart, but as **alerts only**, because it lost money on the same prices.
 
-- your strategy on its two stacks: swing (Daily direction, 4H counters, 1H entries) and intraday (4H direction, 1H counters, 15M entries);
-- the Daily trend swing.
+| | Markets | What it does | Default |
+|---|---|---|---|
+| **Index dip** | US 500, NASDAQ 100 | Buys when the New York session closes in the lowest 20% of its range. Sells when a session closes above 60% of its range, or after 10 sessions | trades, 0.5% risk |
+| **Index momentum** | US 500, NASDAQ 100 | Every half hour from 10:00 to 15:30 New York, follows price when it is unusually far from the open. Flat by 16:00 | trades, 0.5% risk |
+| **Gold trend** | Gold | Buys a 20-day high above the 200-day average, then trails a stop | trades, 1% risk |
+| Swing, Intraday, Daily trend swing | all three | Your strategy, unchanged | alerts only |
 
-It also shows the site's price-action analysis on each chart, which is black with green candles going up and red candles going down. It sends alerts to the MetaTrader 5 app on your phone.
+It also shows the site's price-action analysis on each chart, and sends alerts to the MetaTrader 5 app on your phone.
 
-**Installing: [INSTALL.md](INSTALL.md) walks through every step**, from opening a Deriv demo account to alerts on your iPhone.
+**No EA can promise profit.** Read the results below, then run it on a demo account first. [INSTALL.md](INSTALL.md) walks through every step.
 
-**Start on a demo account.** The test results at the end of this page show that the swing and intraday stacks have lost money on past prices. Read them before you put real money on it.
+## Results of the three rules
+
+These come from the EA's own code, run in a simulated broker on prices from 2003 (gold from 2006) to December 2026. Spread and overnight interest are taken off. The rules were chosen on prices up to 2014, so 2015-26 is the fairer half. R is the amount risked on one trade.
+
+| | 2003-14, per trade | 2015-26, per trade | 2024-26, per trade |
+|---|---|---|---|
+| Index dip, NASDAQ 100 | +0.078R (422 trades) | +0.071R (416) | +0.033R (92) |
+| Index dip, US 500 | +0.096R (433) | +0.030R (413) | +0.032R (89) |
+| Index momentum, NASDAQ 100 | +0.031R (1,596) | +0.057R (1,553) | +0.043R (390) |
+| Index momentum, US 500 | +0.058R (1,668) | +0.034R (1,579) | +0.008R (416) |
+| Gold trend | +0.337R (29) | +0.372R (42) | +0.752R (13) |
+
+All of it on one account, with the default risk and your plan's limits:
+
+| | Average a year | Deepest fall | Losing years | 2025 | 2026 |
+|---|---|---|---|---|---|
+| All three markets, 2015-26 | +8.9% | about 12% | 0 of 12 | +0.7% | +2.7% |
+| US 500 and NASDAQ 100 only, 2015-26 | +7.6% | about 14% | 2 of 12 | −3.9% | +2.4% |
+
+The deepest falls count open trades, without the plan's limits.
+
+What to know before you trust it:
+
+- **The last two years were weak.** The deepest fall in the whole history bottomed in June 2026. The edge may be fading.
+- **About 4 months in 10 lose,** and the EA has spent up to 17 months below its best.
+- **It depends on low costs.** At twice the tested index cost, the average since 2015 falls from about 9% to under 6% a year. That is why the EA waits when the spread is wide.
+- **Momentum needs a computer that is always on.** Entering 15 minutes late lost half to three quarters of its edge since 2015. Use a virtual server. The dip rule doesn't mind.
+- **A few trades matter a lot.** Without the best 1% of trades, the average since 2015 is close to zero (0.4% a year).
+- **The US 500 is the weaker index.** On another broker's prices for 2024-26 it lost slightly on both rules; NASDAQ 100 stayed positive.
+- **Gold has few trades** (71 in 20 years), so its result is the least certain.
+
+### Can your balance trade it?
+
+The smallest lot decides. On R90,000 (about $5,000):
+
+- **Gold trend will probably not trade.** Its stop is about $225 away, so 0.01 lot of 1 ounce risks about 4.5% of the balance. It needs roughly R400,000 at 1% risk. The EA skips the trade and tells you.
+- **The index rules should fit** if your broker's smallest lot is worth $0.10 a point or less. I assumed this and have not checked Deriv's sizes.
+
+When it starts, the EA prints what the smallest lot risks on your account (Experts tab and Signals page). On 1% risk for every rule, the falls roughly double, to about 22%.
 
 ## Files
 
@@ -17,6 +59,7 @@ It also shows the site's price-action analysis on each chart, which is black wit
 |---|---|
 | `SMC_Signals_EA.mq5` | The EA: reads prices, runs the strategy, places and manages trades, sends alerts, draws the analysis and the panel |
 | `SMC_Core.mqh` | The strategy engine: the site's `tgk.js` and the Daily trend swing, rewritten in MQL5 |
+| `SMC_Edge.mqh` | The three tested rules: calendar, New York sessions and their numbers |
 | `SMC_Patterns.mqh` | The site's chart patterns (`engine.js`), rewritten in MQL5. Shown as support only, never used to trade |
 | `INSTALL.md` | Step-by-step install and connection guide |
 
@@ -31,7 +74,7 @@ It also shows the site's price-action analysis on each chart, which is black wit
 
 Follow [INSTALL.md](INSTALL.md). In short:
 
-1. Copy the three files into `MQL5/Experts/SMC`.
+1. Copy the four files into `MQL5/Experts/SMC`.
 2. Compile `SMC_Signals_EA.mq5` in MetaEditor.
 3. Drag it onto one chart each of gold, US 500 and NASDAQ 100, with **Allow Algo Trading** ticked.
 4. Press **Algo Trading** on the toolbar.
@@ -48,7 +91,7 @@ To keep the chart clear, the panel shows one page at a time, and **Hide** folds 
 | Price action | The summary ("Buyers lead on the Daily, and the 4H is ..."). The Daily and 4H trend, each with its swing high and low and the close that would turn it. Where price is in the 4H range, with a bar and the premium or discount reading. The strategy step: the live signal or waiting order, or what the strategy is waiting for. A colour legend |
 | Today | The move from today's open, and today's range against the 14-day average. Yesterday's high and low: swept, broken by a 1H close, or not reached, with the distance. The chart patterns of the last 2 days, each marked up or down |
 | Zones | Every untouched zone near price, as on the site: up to 3 sell zones above, the zones price is inside, and up to 3 buy zones below. Each row shows timeframe, type, buy or sell, price range, distance from price, when it formed (your time) and how often it was swept |
-| Signals | Each stack's state, the signal to act on with its pattern check, your plan's limits, and the EA's last action |
+| Signals | Each tested rule: its trade, or what it is waiting for, and what the smallest lot risks. Then each stack's state, the signal to act on with its pattern check, your plan's limits, and the EA's last action |
 
 On the chart itself:
 
@@ -68,7 +111,22 @@ What it looks like, drawn by the checking simulator from real gold data (MT5's o
 
 With **Algo Trading off**, the EA only draws. It places no trades and sends no alerts. So you can keep watching the analysis in your own MT5 while a virtual server trades.
 
-## What it does, step by step
+![The Signals page on a NASDAQ 100 chart](preview_signals.png)
+
+## How the tested rules trade
+
+- **Entries are at market,** with the stop at the broker from the first second. Index dip: 2 daily ATR. Index momentum: half a daily ATR. Gold trend: 3 daily ATR, moved up only.
+- **They don't use a target.** The rule closes the trade.
+- **The index rules skip** US holidays, early closes and days with missing candles.
+- **They survive a restart.** Everything is worked out from the open trade and the candles.
+- **Each rule holds one trade per market,** separate from your strategy's trades. On a netting account, the EA holds one trade per market in all.
+- **If you close a momentum trade by hand,** the EA may open it again at the next half hour.
+- **Your plan's limits count these trades too.**
+
+## What your strategy does, step by step
+
+This applies to alerts, and to trades if you set a stack to "Trade it".
+
 
 Each time a 15-minute candle closes, the EA reloads closed candles from your broker:
 
@@ -106,8 +164,9 @@ It converts the candle times to UTC, as the site uses, and runs the strategy on 
 7. **Your plan's limits.** These are counted from this account's history of EA trades on all markets, on your clock (UTC+2):
    - 5 trades a day;
    - 3 losses in a row ends the day;
-   - −3% in a day;
-   - −5% in a week.
+   - −3% in a day, counting losses on open trades;
+   - −5% in a week, counting losses on open trades;
+   - 20% below the EA's best result, which stops new trades until you raise the limit or move the start date.
 
    When a limit is reached, the EA takes nothing new and deletes its waiting orders.
 
@@ -134,9 +193,15 @@ files into a report by market, stack, kind, side, entry type, hour and exit reas
 
 | Setting | Default | Notes |
 |---|---|---|
-| Swing / Intraday / Daily trend swing | Trade it | Or "Alerts only" (push, no trades) or "Off" |
+| Index dip / Index momentum / Gold trend | Trade it | Or "Alerts only" (push, no trades) or "Off" |
+| Risk of each tested rule | 0.5%, 0.5%, 1% | US 500 and NASDAQ 100 often trade together, so their risk adds up to 1% |
+| When the smallest lot risks more | up to 1% | The EA still takes the smallest lot up to this risk |
+| Widest spread to enter | 4, 1.5 and 5 hundredths of a percent | 1.5 is about 4 points on NASDAQ 100 at 27,000 and 1.1 on US 500 at 7,400 |
+| Stop at a drawdown | 20% | Counts only the EA's own trades, so deposits and withdrawals don't matter |
+| Which market this chart is | from the symbol's name | Set it if your broker uses an unusual name |
+| Swing / Intraday / Daily trend swing | Alerts only | Or "Trade it" or "Off" |
 | Place limit orders | true | false = enter only when a signal is live |
-| Risk per trade | 1% | of balance |
+| Your strategy: risk per trade | 1% | of balance |
 | Plan limits | 5 trades, 3 losses, 3% day, 5% week | as in your plan and the site's Settings |
 | Your clock | UTC+2 | for "today" and "this week" |
 | Broker server time | find automatically | GMT+0 (Deriv) or GMT+2/+3 (most brokers). The Strategy Tester can't measure it, so it assumes GMT+0 on Deriv and GMT+2/+3 elsewhere. Set it if your broker differs |
@@ -160,7 +225,18 @@ files into a report by market, stack, kind, side, entry type, hour and exit reas
 - **The chart patterns are shown, as on the site,** on the Today and Signals pages. As on the site, they are support only and never decide a trade.
 - **The analysis follows your chart's timeframe.** The site lets you switch between 1H and 4H candles. In MT5 you switch the chart's timeframe; the zones and levels stay where they are.
 
+## Fixed in version 2
+
+- **Trades you closed by hand, or that closed after a restart, were missing from the daily and weekly loss limits** and from the journal. They now count.
+- **Open losses were ignored by the loss limits.** They now count.
+- **Deriv's synthetic indices could be mistaken for real ones:** "Volatility 100" was read as NASDAQ 100 and "Boom 500" as US 500. So was FTSE 100. They are now left alone.
+- **The Strategy Tester is faster:** without the visual mode, the EA skips the drawing, and your strategy's engines unless they trade.
+
 ## How it was tested
+
+**The tested rules:** the EA's code was compiled as C++ and run on 23 years of candles in a simulated broker (`research/mt5_check/edge_sim.cpp`). More than 99% of its trades matched the separate Python research in direction and closing time. Restarting it every 7 hours, or changing the broker clock, gave the same trades. With 123 trades closed by hand, its count of profit still matched the account to the cent. The research is in `research/edge2`.
+
+**The rest of this section is about your strategy's engine and the display.**
 
 **The engine matches the site exactly.** `SMC_Core.mqh` also compiles as C++ (`research/mt5_check`). I ran it next to the site's `tgk.js` and `trendSwing` on 29 data sets:
 
@@ -198,7 +274,10 @@ A broker clock of GMT+2/+3 gave exactly the same trades as GMT+0.
 
 Try it on a demo account and in MT5's Strategy Tester first. In the Tester, use "Every tick based on real ticks".
 
-## Results on past prices (in R and in rand)
+## Results of your strategy on past prices (in R and in rand)
+
+In the December 2026 tests, with overnight interest also taken off and prices back to 2003, the swing stack lost on all three markets (−0.09 to −0.10R a trade). The Daily trend swing lost about 0.08R a trade on both indices and made +0.04R on gold, too little to tell from luck. The table below is from the earlier tests, on shorter index histories and before overnight interest.
+
 
 R is the amount risked on one trade. At 1% of a R90,000 balance, **1R = R900**.
 
@@ -222,4 +301,4 @@ All figures are after spread.
 
 That is curve-fitting, so the EA keeps the site's values.
 
-So far, the Daily trend swing is the only part that made money on every long history. If you want only that traded, set Swing and Intraday to "Alerts only".
+The search did not change your strategy's rules. Its three parts are on "Alerts only" by default for this reason.

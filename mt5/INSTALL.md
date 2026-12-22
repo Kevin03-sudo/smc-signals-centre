@@ -2,7 +2,7 @@
 
 This guide starts from nothing and ends with the EA trading on a demo account, its analysis on your charts, and alerts on your phone. Do the steps in order. Each one says what you should see when it worked.
 
-**Use a demo account first.** The results in [README.md](README.md) show that the swing and intraday stacks lost money on past prices. Only the Daily trend swing made money on every long history.
+**Use a demo account first.** The EA trades three rules that made money on past prices, but the last two years were weak. Your own strategy lost money in the tests, so it only sends alerts. Read the results in [README.md](README.md).
 
 ## What you need
 
@@ -42,32 +42,37 @@ This guide starts from nothing and ends with the EA trading on a demo account, i
    - NASDAQ 100: search `100` or `Tech`.
 4. Close the window. **You should see** all three in Market Watch with moving prices (on weekdays).
 
-The EA recognises these markets by name: XAU or GOLD; 500 or SPX; NAS, NDX, USTEC, TECH or 100. If your broker uses a name without any of these, tell me the exact names.
+The EA recognises these markets by name: XAU or GOLD; SPX, US500 or SP500; NAS, NDX, USTEC, TECH or US100. If your broker uses another name, set "Which market this chart is" in the EA's settings.
 
 ## 5. Download the EA's files
 
-You need three files from the `mt5` folder of the project on GitHub:
+You need four files from the `mt5` folder of the project on GitHub:
 
 | File | What it is |
 |---|---|
 | `SMC_Signals_EA.mq5` | the EA |
 | `SMC_Core.mqh` | the strategy engine |
+| `SMC_Edge.mqh` | the three tested rules |
 | `SMC_Patterns.mqh` | the chart patterns |
 
 1. Open github.com/Kevin03-sudo/smc-signals-centre.
 2. Open the `mt5` folder.
-3. Download each of the three files: click the file, then the **Download raw file** button (a down arrow, top right of the file).
+3. Download each of the four files: click the file, then the **Download raw file** button (a down arrow, top right of the file).
 
-Or press the green **Code** button, then **Download ZIP**, unzip it, and take the three files from its `mt5` folder.
+Or press the green **Code** button, then **Download ZIP**, unzip it, and take the four files from its `mt5` folder.
+
+### If you already use version 1
+
+Replace the old files with the four new ones and compile again. **Then on each chart press F7, open Inputs and press Reset.** MT5 keeps the old settings on charts that already have the EA, so your strategy would carry on trading instead of only sending alerts. Version 2 still manages any trade version 1 opened, and it deletes version 1's waiting orders once your strategy is on alerts only.
 
 ## 6. Put the files where MT5 looks for them
 
 1. In MT5: **File > Open Data Folder**. A file window opens.
 2. Open `MQL5`, then `Experts`.
 3. Make a new folder there called `SMC`.
-4. Copy the three files into `MQL5/Experts/SMC`.
+4. Copy the four files into `MQL5/Experts/SMC`.
 
-All three must sit in the same folder.
+All four must sit in the same folder.
 
 ## 7. Compile the EA
 
@@ -89,7 +94,7 @@ I couldn't compile MQL5 where I built this (see "How it was tested" in the READM
 
 1. In Market Watch, right-click `XAUUSD` and choose **Chart Window**. Do the same for US 500 and NASDAQ 100.
 2. Set each chart to **H1**, the 1-hour candles, with the buttons on the toolbar. This is the best timeframe for reading the zones. Any timeframe works for trading, because the EA loads the 15M and 1H candles itself.
-3. To get enough history, press **Home** on each chart, or scroll back a few months. The EA needs at least 300 1H candles and uses 2,600, the same as the site.
+3. To get enough history, press **Home** on each chart, or scroll back a few months. Your strategy needs at least 300 1H candles and uses 2,600, the same as the site. The index rules need about 40 New York sessions of 15M candles (4,000) and use 10,000. The gold trend rule needs 200 days of 1H candles (about 5,000).
 
 ## 10. Attach the EA to each chart
 
@@ -168,9 +173,9 @@ On the virtual server you can't see the panel. Look at the charts in your own MT
 1. **View > Strategy Tester**.
 2. Set it up:
    - Expert: **SMC\SMC_Signals_EA**;
-   - Symbol: XAUUSD;
+   - Symbol: your NASDAQ 100 or US 500 symbol for the index rules, XAUUSD for the gold trend rule;
    - Modelling: **Every tick based on real ticks**;
-   - a date range of a few months.
+   - a date range of at least a year.
 3. Press **Start**.
 
 The Tester can't measure the broker clock. It assumes GMT+0 on Deriv. Set **Broker server time** in the inputs if your broker differs.
@@ -201,12 +206,14 @@ Neither one closes open trades or deletes orders. Do that in the Toolbox, **Trad
 | What you see | What to do |
 |---|---|
 | Compile errors in MetaEditor | Send me the error lines |
-| The EA isn't in Navigator | Check that the three files are in `MQL5/Experts/SMC`, then right-click Expert Advisors and choose Refresh |
+| The EA isn't in Navigator | Check that the four files are in `MQL5/Experts/SMC`, then right-click Expert Advisors and choose Refresh |
 | "ALGO TRADING OFF: drawing only" on the Signals page | Press Algo Trading on the toolbar. Also check that Allow Algo Trading is ticked on the EA's Common tab (press F7 on the chart) |
 | "Waiting for 1H history" or "Waiting for 15M history" | Press Home on the chart, or set the chart to H1 and M15 once, so MT5 downloads more candles |
 | No panel | The input "Show the panel" is false, or the panel is hidden: press Show |
 | No zones or lines | The inputs for zones or levels are off. Or no zone is near price: the Zones page then says so |
 | The test push doesn't arrive | Check the MetaQuotes ID. Allow notifications for MetaTrader 5 in the iPhone's Settings |
+| "the smallest lot risks ...% of the balance" | Your balance is too small for that rule. The trade is skipped on purpose |
+| "waiting to buy, the spread is too wide" | Normal for a moment. If it happens every day, your broker's spread is too wide for that rule |
 | "not taking it: even the smallest lot risks more than 1%" | The stop is too far for your balance at 1% risk. The trade is skipped on purpose |
 | "this is a netting account: one trade per market" | Normal on netting accounts. A hedging account allows one trade per stack |
 | The EA says a market isn't gold, US 500 or NASDAQ 100 | Send me the symbol's exact name |

@@ -64,12 +64,13 @@ enum ENUM_ORDER_TYPE_TIME { ORDER_TIME_GTC, ORDER_TIME_DAY, ORDER_TIME_SPECIFIED
 enum { POSITION_TYPE_BUY = 0, POSITION_TYPE_SELL = 1 };
 enum { DEAL_ENTRY_IN, DEAL_ENTRY_OUT, DEAL_ENTRY_INOUT, DEAL_ENTRY_OUT_BY };
 enum { DEAL_REASON_CLIENT, DEAL_REASON_EXPERT = 3, DEAL_REASON_SL, DEAL_REASON_TP, DEAL_REASON_SO };
-enum PROP { POSITION_SYMBOL, POSITION_MAGIC, POSITION_COMMENT, POSITION_IDENTIFIER, POSITION_TIME, POSITION_SL, POSITION_TP, POSITION_VOLUME, POSITION_TYPE, POSITION_PRICE_OPEN,
+enum PROP { POSITION_SYMBOL, POSITION_MAGIC, POSITION_COMMENT, POSITION_IDENTIFIER, POSITION_TIME, POSITION_SL, POSITION_TP, POSITION_VOLUME, POSITION_TYPE, POSITION_PRICE_OPEN, POSITION_PROFIT, POSITION_SWAP,
   ORDER_SYMBOL, ORDER_MAGIC, ORDER_COMMENT, ORDER_TYPE,
   DEAL_MAGIC, DEAL_ENTRY, DEAL_TIME, DEAL_POSITION_ID, DEAL_PROFIT, DEAL_SWAP, DEAL_COMMISSION, DEAL_FEE, DEAL_PRICE, DEAL_REASON, DEAL_ORDER, DEAL_VOLUME,
-  SYMBOL_BID, SYMBOL_ASK, SYMBOL_POINT, SYMBOL_DIGITS, SYMBOL_TRADE_TICK_SIZE, SYMBOL_TRADE_TICK_VALUE, SYMBOL_VOLUME_MIN, SYMBOL_VOLUME_MAX, SYMBOL_VOLUME_STEP, SYMBOL_TRADE_STOPS_LEVEL, SYMBOL_EXPIRATION_MODE,
+  SYMBOL_BID, SYMBOL_ASK, SYMBOL_POINT, SYMBOL_DIGITS, SYMBOL_TRADE_TICK_SIZE, SYMBOL_TRADE_TICK_VALUE, SYMBOL_VOLUME_MIN, SYMBOL_VOLUME_MAX, SYMBOL_VOLUME_STEP, SYMBOL_TRADE_STOPS_LEVEL, SYMBOL_EXPIRATION_MODE, SYMBOL_SWAP_LONG, SYMBOL_SWAP_MODE,
   ACCOUNT_BALANCE, ACCOUNT_MARGIN_FREE, ACCOUNT_CURRENCY, ACCOUNT_COMPANY, ACCOUNT_MARGIN_MODE,
-  TERMINAL_NOTIFICATIONS_ENABLED, TERMINAL_TRADE_ALLOWED, TERMINAL_SCREEN_DPI, MQL_TESTER, MQL_TRADE_ALLOWED };
+  TERMINAL_NOTIFICATIONS_ENABLED, TERMINAL_TRADE_ALLOWED, TERMINAL_SCREEN_DPI, MQL_TESTER, MQL_VISUAL_MODE, MQL_TRADE_ALLOWED };
+enum { SYMBOL_SWAP_MODE_POINTS = 1, SYMBOL_SWAP_MODE_INTEREST_CURRENT = 5, SYMBOL_SWAP_MODE_INTEREST_OPEN = 6 };
 #define SYMBOL_EXPIRATION_SPECIFIED 4
 #define ACCOUNT_MARGIN_MODE_RETAIL_HEDGING 2
 #define TRADE_RETCODE_DONE 10009u
@@ -83,32 +84,33 @@ struct MqlTradeRequest { int x; };
 struct MqlTradeResult { int x; };
 
 // ---------- the simulated broker
-struct MPos { ulong ticket; int dir; double vol, price, sl, tp; long magic; string comment; datetime time; };
+struct MPos { ulong ticket; int dir; double vol, price, sl, tp; long magic; string comment; datetime time; double swap = 0; };
 struct MOrd { ulong ticket; int type; double vol, price, sl, tp; long magic; string comment; datetime exp; int tt; datetime setup; };
-struct MDeal { ulong ticket, order, pos; datetime time; int entry, reason, dir; long magic; double price, vol, profit; string sym; };
+struct MDeal { ulong ticket, order, pos; datetime time; int entry, reason, dir; long magic; double price, vol, profit; string sym; double swap = 0; };
 struct MBroker {
-  string sym = "XAUUSD"; double contract = 100, spread = 0.30, balance = 90000, leverage = 100; int digits = 2; long offsetMode = 0; // 0 = server = UTC
+  string sym = "XAUUSD"; double contract = 100, spread = 0.30, balance = 90000, leverage = 100; int digits = 2; double minLot = 0.01, lotStep = 0.01; long offsetMode = 0; // 0 = server = UTC
   datetime now = 0; double bid = 0, ask = 0; ulong next = 1000;
   std::vector<MqlRates> m15, h1; int f15 = -1, f1 = -1; MqlRates p15, p1; // forming candles so far
   std::vector<MPos> pos; std::vector<MOrd> ord; std::vector<MDeal> deals; std::vector<MOrd> ordHist;
   std::vector<ulong> newDeals; std::map<string, std::pair<double, datetime>> gv; string comment;
-  int selPos = -1, selOrd = -1; std::vector<MDeal> sel; bool tester = false; bool hedging = true;
+  int selPos = -1, selOrd = -1; std::vector<MDeal> sel; bool tester = false, visual = false; bool hedging = true;
 };
 extern MBroker B;
 inline const string &SymRef() { return B.sym; }
 #define _Symbol (SymRef())
 inline double ProfitOf(int dir, double vol, double open, double close) { return dir * (close - open) * vol * B.contract; }
 inline ulong NewTicket() { return B.next++; }
-inline void AddDeal(ulong order, ulong posId, int entry, int reason, int dir, long magic, double price, double vol, double profit) {
-  MDeal d{NewTicket(), order, posId, B.now, entry, reason, dir, magic, price, vol, profit, B.sym}; B.deals.push_back(d); B.newDeals.push_back(d.ticket); B.balance += profit;
+inline void AddDeal(ulong order, ulong posId, int entry, int reason, int dir, long magic, double price, double vol, double profit, double swap = 0) {
+  MDeal d{NewTicket(), order, posId, B.now, entry, reason, dir, magic, price, vol, profit, B.sym, swap}; B.deals.push_back(d); B.newDeals.push_back(d.ticket); B.balance += profit + swap;
 }
-inline void ClosePos(int k, double px, int reason) { MPos p = B.pos[k]; AddDeal(0, p.ticket, DEAL_ENTRY_OUT, reason, -p.dir, p.magic, px, p.vol, ProfitOf(p.dir, p.vol, p.price, px)); B.pos.erase(B.pos.begin() + k); }
+// as in MetaTrader: a stop or target keeps the trade's magic number, a close by an EA or by hand has the number of that request
+inline void ClosePos(int k, double px, int reason, long magic = -1) { MPos p = B.pos[k]; AddDeal(0, p.ticket, DEAL_ENTRY_OUT, reason, -p.dir, magic < 0 ? p.magic : magic, px, p.vol, ProfitOf(p.dir, p.vol, p.price, px), p.swap); B.pos.erase(B.pos.begin() + k); }
 
 // ---------- account, symbol, terminal
 inline double SymbolInfoDouble(const string &, int p) {
   switch (p) { case SYMBOL_BID: return B.bid; case SYMBOL_ASK: return B.ask; case SYMBOL_POINT: return 0.01; case SYMBOL_TRADE_TICK_SIZE: return 0.01; case SYMBOL_TRADE_TICK_VALUE: return 0.01 * B.contract;
-    case SYMBOL_VOLUME_MIN: return 0.01; case SYMBOL_VOLUME_MAX: return 100; case SYMBOL_VOLUME_STEP: return 0.01; } return 0; }
-inline long SymbolInfoInteger(const string &, int p) { switch (p) { case SYMBOL_DIGITS: return B.digits; case SYMBOL_TRADE_STOPS_LEVEL: return 0; case SYMBOL_EXPIRATION_MODE: return 1 | 2 | 4 | 8; } return 0; }
+    case SYMBOL_VOLUME_MIN: return B.minLot; case SYMBOL_VOLUME_MAX: return 100; case SYMBOL_VOLUME_STEP: return B.lotStep; case SYMBOL_SWAP_LONG: return -8; } return 0; }
+inline long SymbolInfoInteger(const string &, int p) { switch (p) { case SYMBOL_DIGITS: return B.digits; case SYMBOL_TRADE_STOPS_LEVEL: return 0; case SYMBOL_EXPIRATION_MODE: return 1 | 2 | 4 | 8; case SYMBOL_SWAP_MODE: return SYMBOL_SWAP_MODE_INTEREST_CURRENT; } return 0; }
 inline double AccountInfoDouble(int p) { if (p == ACCOUNT_BALANCE) return B.balance; if (p == ACCOUNT_MARGIN_FREE) { double m = 0; for (auto &x : B.pos) m += x.vol * x.price * B.contract / B.leverage; return B.balance - m; } return 0; }
 inline string AccountInfoString(int p) { return p == ACCOUNT_CURRENCY ? "ZAR" : "Sim broker"; }
 inline long AccountInfoInteger(int p) { return p == ACCOUNT_MARGIN_MODE ? (B.hedging ? ACCOUNT_MARGIN_MODE_RETAIL_HEDGING : 0) : 0; }
@@ -138,7 +140,7 @@ inline bool TextGetSize(const string &t, uint &w, uint &h) {
   w = (uint)std::ceil(sum * CurFont().px / 1000.0); h = (uint)std::ceil(CurFont().px * 1.21);
   return true;
 }
-inline long MQLInfoInteger(int p) { return p == MQL_TESTER ? (B.tester ? 1 : 0) : 1; }
+inline long MQLInfoInteger(int p) { return p == MQL_TESTER ? (B.tester ? 1 : 0) : p == MQL_VISUAL_MODE ? (B.visual ? 1 : 0) : 1; }
 inline datetime TimeTradeServer() { return B.now; }
 inline datetime TimeCurrent() { return B.now; }
 inline datetime TimeGMT() { long off = B.offsetMode == 0 ? 0 : 0; (void)off; extern long SimServerOffset(datetime); return B.now - SimServerOffset(B.now) * 3600; }
@@ -175,18 +177,18 @@ inline ulong PositionGetTicket(int i) { if (i < 0 || i >= (int)B.pos.size()) ret
 inline bool PositionSelectByTicket(ulong t) { for (int i = 0; i < (int)B.pos.size(); i++) if (B.pos[i].ticket == t) { B.selPos = i; return true; } return false; }
 inline string PositionGetString(int p) { auto &x = B.pos[B.selPos]; return p == POSITION_SYMBOL ? B.sym : x.comment; }
 inline long PositionGetInteger(int p) { auto &x = B.pos[B.selPos]; switch (p) { case POSITION_MAGIC: return x.magic; case POSITION_IDENTIFIER: return (long)x.ticket; case POSITION_TIME: return x.time; case POSITION_TYPE: return x.dir > 0 ? POSITION_TYPE_BUY : POSITION_TYPE_SELL; } return 0; }
-inline double PositionGetDouble(int p) { auto &x = B.pos[B.selPos]; switch (p) { case POSITION_SL: return x.sl; case POSITION_TP: return x.tp; case POSITION_VOLUME: return x.vol; case POSITION_PRICE_OPEN: return x.price; } return 0; }
+inline double PositionGetDouble(int p) { auto &x = B.pos[B.selPos]; switch (p) { case POSITION_SL: return x.sl; case POSITION_TP: return x.tp; case POSITION_VOLUME: return x.vol; case POSITION_PRICE_OPEN: return x.price; case POSITION_PROFIT: return ProfitOf(x.dir, x.vol, x.price, x.dir > 0 ? B.bid : B.ask); case POSITION_SWAP: return x.swap; } return 0; }
 inline int OrdersTotal() { return (int)B.ord.size(); }
 inline ulong OrderGetTicket(int i) { if (i < 0 || i >= (int)B.ord.size()) return 0; B.selOrd = i; return B.ord[i].ticket; }
 inline string OrderGetString(int p) { auto &x = B.ord[B.selOrd]; return p == ORDER_SYMBOL ? B.sym : x.comment; }
 inline long OrderGetInteger(int p) { auto &x = B.ord[B.selOrd]; return p == ORDER_MAGIC ? x.magic : p == ORDER_TYPE ? x.type : 0; }
-inline bool HistorySelect(datetime a, datetime b) { B.sel.clear(); for (auto &d : B.deals) if (d.time >= a && d.time <= b) B.sel.push_back(d); return true; }
+inline bool HistorySelect(datetime a, datetime b) { B.sel.clear(); auto i = std::lower_bound(B.deals.begin(), B.deals.end(), a, [](const MDeal &d, datetime t) { return d.time < t; }); for (; i != B.deals.end() && i->time <= b; ++i) B.sel.push_back(*i); return true; }
 inline int HistoryDealsTotal() { return (int)B.sel.size(); }
 inline ulong HistoryDealGetTicket(int i) { return B.sel[i].ticket; }
-inline const MDeal *DealOf(ulong t) { for (auto &d : B.deals) if (d.ticket == t) return &d; return nullptr; }
+inline const MDeal *DealOf(ulong t) { auto i = std::lower_bound(B.deals.begin(), B.deals.end(), t, [](const MDeal &d, ulong x) { return d.ticket < x; }); return i != B.deals.end() && i->ticket == t ? &*i : nullptr; }
 inline bool HistoryDealSelect(ulong t) { return DealOf(t) != nullptr; }
 inline long HistoryDealGetInteger(ulong t, int p) { const MDeal *d = DealOf(t); if (!d) return 0; switch (p) { case DEAL_MAGIC: return d->magic; case DEAL_ENTRY: return d->entry; case DEAL_TIME: return d->time; case DEAL_POSITION_ID: return (long)d->pos; case DEAL_REASON: return d->reason; case DEAL_ORDER: return (long)d->order; } return 0; }
-inline double HistoryDealGetDouble(ulong t, int p) { const MDeal *d = DealOf(t); if (!d) return 0; switch (p) { case DEAL_PROFIT: return d->profit; case DEAL_PRICE: return d->price; case DEAL_VOLUME: return d->vol; } return 0; }
+inline double HistoryDealGetDouble(ulong t, int p) { const MDeal *d = DealOf(t); if (!d) return 0; switch (p) { case DEAL_PROFIT: return d->profit; case DEAL_PRICE: return d->price; case DEAL_VOLUME: return d->vol; case DEAL_SWAP: return d->swap; } return 0; }
 inline bool HistoryOrderSelect(ulong t) { for (auto &o : B.ordHist) if (o.ticket == t) return true; return false; }
 inline long HistoryOrderGetInteger(ulong t, int p) { for (auto &o : B.ordHist) if (o.ticket == t) return p == ORDER_TYPE ? o.type : 0; return 0; }
 inline bool OrderCalcProfit(int type, const string &, double vol, double open, double close, double &profit) { profit = ProfitOf(type == ORDER_TYPE_BUY ? 1 : -1, vol, open, close); return true; }
@@ -207,7 +209,7 @@ class CTrade {
   double ResultPrice() const { return rprice; }
   bool Market(int dir, double vol, double sl, double tp, const string &c) {
     double px = dir > 0 ? B.ask : B.bid;
-    if (dir > 0 ? (sl >= B.bid || tp <= B.ask) : (sl <= B.ask || tp >= B.bid)) return Fail(10016);
+    if (dir > 0 ? (sl >= B.bid || (tp > 0 && tp <= B.ask)) : (sl <= B.ask || (tp > 0 && tp >= B.bid))) return Fail(10016);
     ulong t = NewTicket(); B.ordHist.push_back(MOrd{t, dir > 0 ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, vol, px, sl, tp, magic, c, 0, 0, B.now});
     B.pos.push_back(MPos{t, dir, vol, px, sl, tp, magic, c, B.now}); AddDeal(t, t, DEAL_ENTRY_IN, DEAL_REASON_EXPERT, dir, magic, px, vol, 0); return Ok(t, px);
   }
@@ -220,8 +222,8 @@ class CTrade {
   }
   bool BuyLimit(double vol, double price, const string &, double sl, double tp, ENUM_ORDER_TYPE_TIME tt, datetime exp, const string &c) { return Limit(1, vol, price, sl, tp, tt, exp, c); }
   bool SellLimit(double vol, double price, const string &, double sl, double tp, ENUM_ORDER_TYPE_TIME tt, datetime exp, const string &c) { return Limit(-1, vol, price, sl, tp, tt, exp, c); }
-  bool PositionClose(ulong t) { for (int k = 0; k < (int)B.pos.size(); k++) if (B.pos[k].ticket == t) { double px = B.pos[k].dir > 0 ? B.bid : B.ask; ClosePos(k, px, DEAL_REASON_EXPERT); return Ok(t, px); } return Fail(10013); }
-  bool PositionClosePartial(ulong t, double v) { for (auto &p : B.pos) if (p.ticket == t && v < p.vol) { double px = p.dir > 0 ? B.bid : B.ask; AddDeal(0, p.ticket, DEAL_ENTRY_OUT, DEAL_REASON_EXPERT, -p.dir, p.magic, px, v, ProfitOf(p.dir, v, p.price, px)); p.vol -= v; return Ok(t, px); } return Fail(10013); }
+  bool PositionClose(ulong t) { for (int k = 0; k < (int)B.pos.size(); k++) if (B.pos[k].ticket == t) { double px = B.pos[k].dir > 0 ? B.bid : B.ask; ClosePos(k, px, DEAL_REASON_EXPERT, magic); return Ok(t, px); } return Fail(10013); }
+  bool PositionClosePartial(ulong t, double v) { for (auto &p : B.pos) if (p.ticket == t && v < p.vol) { double px = p.dir > 0 ? B.bid : B.ask; AddDeal(0, p.ticket, DEAL_ENTRY_OUT, DEAL_REASON_EXPERT, -p.dir, magic, px, v, ProfitOf(p.dir, v, p.price, px)); p.vol -= v; return Ok(t, px); } return Fail(10013); }
   bool PositionModify(ulong t, double sl, double tp) { for (auto &p : B.pos) if (p.ticket == t) { p.sl = sl; p.tp = tp; return Ok(t, 0); } return Fail(10013); }
   bool OrderDelete(ulong t) { for (int k = 0; k < (int)B.ord.size(); k++) if (B.ord[k].ticket == t) { B.ord.erase(B.ord.begin() + k); return Ok(t, 0); } return Fail(10013); }
 };

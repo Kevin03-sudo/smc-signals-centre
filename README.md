@@ -212,7 +212,7 @@ compares the groups (output: `patterns_layer_output.txt`):
 
 ## MetaTrader 5 EA (Dec 2026)
 
-`mt5/` holds an Expert Advisor that runs the same strategy inside MetaTrader 5 and trades it. It covers the swing and intraday stacks and the Daily trend swing, and it acts on each signal the way the site shows it:
+`mt5/` holds an Expert Advisor for MetaTrader 5. Since version 2 it trades three separate rules chosen by long price tests (`research/edge2`, `mt5/SMC_Edge.mqh`), and runs the same strategy as this site as alerts only, unless you set it to trade. It covers the swing and intraday stacks and the Daily trend swing, and it acts on each signal the way the site shows it:
 
 - waiting order, enter now, or expired;
 - stand aside when the stacks disagree;

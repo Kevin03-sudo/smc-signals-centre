@@ -69,5 +69,5 @@ while v < hi:
     g.text(((W + 6) * SC, Y(v) * SC), f'{v:.2f}', font=f, fill=(236, 236, 236), anchor='lm'); v += step * (2 if (hi - lo) / step > 12 else 1)
 g.rectangle([(W + 1) * SC, (Y(d['bid']) - 8) * SC, (W + PRICE_W) * SC, (Y(d['bid']) + 8) * SC], fill=(255, 196, 0))
 g.text(((W + 6) * SC, Y(d['bid']) * SC), f"{d['bid']:.2f}", font=f, fill=(0, 0, 0), anchor='lm')
-g.text((8 * SC, 6 * SC), 'XAUUSD, H1', font=font(8), fill=(236, 236, 236))
+g.text((8 * SC, 6 * SC), __import__('os').environ.get('SIM_SYMBOL', 'XAUUSD') + ', H1', font=font(8), fill=(236, 236, 236))
 img.save(out)

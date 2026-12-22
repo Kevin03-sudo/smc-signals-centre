@@ -4,6 +4,9 @@
 //|  - your strategy on two stacks: swing (Daily / 4H / 1H) and       |
 //|    intraday (4H / 1H / 15M), the same rules on both               |
 //|  - the Daily trend swing                                          |
+//|  - three separate rules chosen by long price tests: index dip,    |
+//|    index momentum and gold trend (SMC_Edge.mqh). These are what   |
+//|    the EA trades by default; your strategy is on alerts only.     |
 //| The engine (SMC_Core.mqh) is checked against the site's code      |
 //| signal by signal: research/mt5_check. What the EA does with each  |
 //| signal follows the site: waiting order, enter now, expired,       |
@@ -11,13 +14,14 @@
 //| limits. Install: mt5/README.md.                                   |
 //+------------------------------------------------------------------+
 #property copyright   "SMC Signals Centre"
-#property version     "1.00"
-#property description "Your strategy (swing and intraday) and the Daily trend swing, as on the SMC Signals Centre site."
+#property version     "2.00"
+#property description "Trades three rules tested on 2003-2026 prices, and alerts you to your strategy's signals (swing, intraday, Daily trend swing)."
 #property description "Attach one copy to one chart of each market (gold, US 500, NASDAQ 100). Start on a demo account."
 
 #include <Trade/Trade.mqh>
 #include "SMC_Core.mqh"
 #include "SMC_Patterns.mqh"
+#include "SMC_Edge.mqh"
 
 //--- choices
 enum ENUM_STACK_MODE { STACK_TRADE = 0,   // Trade it
@@ -30,24 +34,43 @@ enum ENUM_GMT_MODE { GMT_AUTO = 0,        // Find it automatically
 enum ENUM_PAIR_RULE { PAIR_ONE = 0,       // Take only the first one
                       PAIR_HALF = 1,      // Take the second at half size
                       PAIR_BOTH = 2 };    // Take both at full size
+enum ENUM_MARKET { MARKET_AUTO = 0,       // Find it from the symbol's name
+                   MARKET_GOLD = 1,       // Gold
+                   MARKET_US500 = 2,      // US 500
+                   MARKET_NAS100 = 3 };   // NASDAQ 100
 
-input group "What to run"
-input ENUM_STACK_MODE SwingMode = STACK_TRADE;      // Swing: Daily direction, 4H counters, 1H entries
-input ENUM_STACK_MODE IntradayMode = STACK_TRADE;   // Intraday: 4H direction, 1H counters, 15M entries
-input ENUM_STACK_MODE TrendSwingMode = STACK_TRADE; // Daily trend swing
+input group "Rules chosen by long price tests"
+input ENUM_STACK_MODE DipMode = STACK_TRADE;        // Index dip (US 500, NASDAQ 100): buy weak closes, hold for days
+input ENUM_STACK_MODE MomMode = STACK_TRADE;        // Index momentum (US 500, NASDAQ 100): intraday breakouts, flat by the close
+input ENUM_STACK_MODE GoldTrendMode = STACK_TRADE;  // Gold trend: buy 20-day highs in an uptrend, trailing stop
+input double DipRisk = 0.5;             // Index dip: risk per trade, % of balance (both indices together: twice this)
+input double MomRisk = 0.5;             // Index momentum: risk per trade, % of balance (both indices together: twice this)
+input double GoldTrendRisk = 1.0;       // Gold trend: risk per trade, % of balance
+input double MinLotMaxRisk = 1.0;       // When the smallest lot risks more than that, still take it up to this % of balance (0: never)
+input double DipMaxSpread = 4.0;        // Index dip: widest spread to enter, in 1/100 of a percent of price
+input double MomMaxSpread = 1.5;        // Index momentum: widest spread to enter, in 1/100 of a percent of price
+input double GoldMaxSpread = 5.0;       // Gold trend: widest spread to enter, in 1/100 of a percent of price
+
+input group "Your strategy (long tests lost money: see README)"
+input ENUM_STACK_MODE SwingMode = STACK_ALERT;      // Swing: Daily direction, 4H counters, 1H entries
+input ENUM_STACK_MODE IntradayMode = STACK_ALERT;   // Intraday: 4H direction, 1H counters, 15M entries
+input ENUM_STACK_MODE TrendSwingMode = STACK_ALERT; // Daily trend swing
 input bool   PlaceLimitOrders = true;   // Place limit orders for waiting orders (false: enter only at "enter now")
 input int    MaxPerMarket = 3;          // Most trades and orders at once on this market (each stack: one at a time)
 input bool   NoOppositeTrades = true;   // Never open against a trade the EA already holds on this market
 input ENUM_PAIR_RULE IndexPairRule = PAIR_ONE; // US 500 and NASDAQ 100 in the same direction
+input ENUM_MARKET ThisMarket = MARKET_AUTO; // Which market this chart is
 input string IndexSymbols = "";         // Your broker's US 500 and NASDAQ 100 symbols, comma separated (empty: found by name)
-input long   MagicBase = 730000;        // Magic numbers: this +1 swing, +2 intraday, +3 Daily trend swing
+input long   MagicBase = 730000;        // Magic numbers: this +1 swing, +2 intraday, +3 Daily trend swing, +11 index dip, +12 index momentum, +13 gold trend
 
 input group "Risk and your plan's limits"
-input double RiskPercent = 1.0;         // Risk per trade, % of balance
+input double RiskPercent = 1.0;         // Your strategy: risk per trade, % of balance
 input int    MaxTradesDay = 5;          // Most trades a day
 input int    MaxLossesInRow = 3;        // Stop for the day after this many losses in a row
 input double MaxDayLossPct = 3.0;       // Stop for the day at this loss, % of balance
 input double MaxWeekLossPct = 5.0;      // Stop for the week at this loss, % of balance
+input double MaxDrawdownPct = 20.0;     // Stop opening trades when the EA is this % below its best (0: never)
+input datetime DrawdownFrom = 0;        // Count that drawdown only from this date (move it forward to start again)
 input int    PlanUtcOffset = 2;         // Your clock for "today" and "this week" (South Africa = 2)
 
 input group "Broker clock"
@@ -58,6 +81,18 @@ input group "Price history"
 input int    BarsEntry = 2600;          // Candles for each stack (the site loads 2600)
 input int    TrendDays = 300;           // Days for the Daily trend swing (the site loads 300)
 input double EngineSpread = -1;         // Typical spread in price points (-1: as the site: gold 0.30, US 500 0.5, NASDAQ 1.5)
+
+input group "Numbers of the tested rules (leave them unless you test again)"
+input double DipBuyBelow = 0.20;        // Index dip: buy when the session closes in this lowest part of its range
+input double DipSellAbove = 0.60;       // Index dip: sell when a session closes above this part of its range
+input int    DipMaxSessions = 10;       // Index dip: sell after this many sessions
+input double DipStopAtr = 2.0;          // Index dip: stop, in daily ATR
+input int    MomDays = 30;              // Index momentum: sessions in the average move
+input double MomBand = 1.5;             // Index momentum: band, times the average move at that time of day
+input double MomStopAtr = 0.5;          // Index momentum: stop, in daily ATR
+input int    GoldHighDays = 20;         // Gold trend: buy a daily close above the high of this many days
+input int    GoldAvgDays = 200;         // Gold trend: only above the average close of this many days
+input double GoldStopAtr = 3.0;         // Gold trend: trailing stop, in daily ATR
 
 input group "Alerts"
 input bool   PushAlerts = true;         // Push to the MetaTrader 5 app on your phone
@@ -130,17 +165,7 @@ int      gMaxPer = 1;
 //+------------------------------------------------------------------+
 //| time: the strategy works in UTC, as the site                     |
 //+------------------------------------------------------------------+
-datetime NthSunday(int y, int mon, int nth) {
-  MqlDateTime d; ZeroMemory(d); d.year = y; d.mon = mon; d.day = 1;
-  datetime t = StructToTime(d); MqlDateTime e; TimeToStruct(t, e);
-  int first = 1 + (7 - e.day_of_week) % 7;
-  return t + (datetime)((first - 1 + 7 * (nth - 1)) * 86400);
-}
-// New York summer time: second Sunday of March 07:00 UTC to first Sunday of November 06:00 UTC
-bool UsDst(datetime utc) {
-  MqlDateTime d; TimeToStruct(utc, d);
-  return utc >= NthSunday(d.year, 3, 2) + 7 * 3600 && utc < NthSunday(d.year, 11, 1) + 6 * 3600;
-}
+bool UsDst(datetime utc) { return EdgeUsDst((long)utc); } // New York summer time
 int OffsetAtServer(datetime s) {
   if (gGmt == GMT_ZERO) return 0;
   if (gGmt == GMT_FIXED) return gFixed;
@@ -181,11 +206,15 @@ string ClockText() {
 //| names, spread, index pair                                         |
 //+------------------------------------------------------------------+
 string UpperOf(string s) { string u = s; StringToUpper(u); return u; }
+bool HasAny(string u, string list) { string w[]; int n = StringSplit(list, ',', w); for (int k = 0; k < n; k++) if (StringFind(u, w[k]) >= 0) return true; return false; }
 int MarketKind(string sym) { // 1 gold, 2 US 500, 3 NASDAQ 100, 0 other
+  if (sym == _Symbol && ThisMarket != MARKET_AUTO) return (int)ThisMarket;
   string u = UpperOf(sym);
-  if (StringFind(u, "XAU") >= 0 || StringFind(u, "GOLD") >= 0) return 1;
-  if (StringFind(u, "500") >= 0 || StringFind(u, "SPX") >= 0 || StringFind(u, "SPC") >= 0) return 2;
-  if (StringFind(u, "NAS") >= 0 || StringFind(u, "NDX") >= 0 || StringFind(u, "USTEC") >= 0 || StringFind(u, "TECH") >= 0 || StringFind(u, "100") >= 0) return 3;
+  // Deriv's synthetic indices (Volatility 100, Boom 500, Crash 500, Jump 100, Step 500...) and FTSE 100 are not these markets
+  if (HasAny(u, "VOLATILITY,BOOM,CRASH,JUMP,STEP,RANGE,DRIFT,FTSE,UK")) return 0;
+  if (HasAny(u, "XAU,GOLD")) return 1;
+  if (HasAny(u, "SPX,SPC") || (StringFind(u, "500") >= 0 && HasAny(u, "US,SP,S&P"))) return 2;
+  if (HasAny(u, "NAS,NDX,USTEC,TECH") || (StringFind(u, "100") >= 0 && HasAny(u, "US,NQ"))) return 3;
   return 0;
 }
 string NameOf(string sym) { int k = MarketKind(sym); return k == 1 ? "Gold" : k == 2 ? "US 500" : k == 3 ? "NASDAQ 100" : sym; }
@@ -219,8 +248,9 @@ void NotifyOnce(string key, string msg, bool push = true) {
 //+------------------------------------------------------------------+
 //| memory that survives a restart (MT5 global variables)             |
 //+------------------------------------------------------------------+
-string StkCode(int stk) { return stk == 0 ? "S" : stk == 1 ? "I" : "D"; }
-string StkName(int stk) { return stk == 0 ? "Swing" : stk == 1 ? "Intraday" : "Daily trend swing"; }
+// stacks 0 to 2 are your strategy; 10 to 12 are the tested rules (index dip, index momentum, gold trend)
+string StkCode(int stk) { return stk == 0 ? "S" : stk == 1 ? "I" : stk == 2 ? "D" : stk == 10 ? "P" : stk == 11 ? "M" : "G"; }
+string StkName(int stk) { return stk == 0 ? "Swing" : stk == 1 ? "Intraday" : stk == 2 ? "Daily trend swing" : stk == 10 ? "Index dip" : stk == 11 ? "Index momentum" : "Gold trend"; }
 string GKey(const SigRec &r, string what) { return StringFormat("SMC.%s.%s.%I64d.%s", _Symbol, StkCode(r.stk), r.bosT / 1000, what); }
 bool   GHas(string k) { return GlobalVariableCheck(k); }
 double GGet(string k) { return GlobalVariableGet(k); }
@@ -229,7 +259,7 @@ void CleanMemory() { // forget signals older than 30 days
   datetime old = TimeCurrent() - 30 * 86400;
   for (int k = GlobalVariablesTotal() - 1; k >= 0; k--) {
     string n = GlobalVariableName(k);
-    if (StringFind(n, "SMC." + _Symbol + ".") == 0 && GlobalVariableTime(n) < old) GlobalVariableDel(n);
+    if ((StringFind(n, "SMC." + _Symbol + ".") == 0 || StringFind(n, "SMC.m.") == 0) && GlobalVariableTime(n) < old) GlobalVariableDel(n);
   }
 }
 
@@ -417,10 +447,45 @@ void BuildView(long now, double px) {
 //+------------------------------------------------------------------+
 //| your plan's limits, from this account's history (all markets)     |
 //+------------------------------------------------------------------+
-bool OurMagic(long mg) { return mg == MagicBase + 1 || mg == MagicBase + 2 || mg == MagicBase + 3; }
+bool TgkMagic(long mg) { return mg == MagicBase + 1 || mg == MagicBase + 2 || mg == MagicBase + 3; }                 // your strategy
+bool EdgeMagic(long mg) { return mg == MagicBase + 11 || mg == MagicBase + 12 || mg == MagicBase + 13; }              // the tested rules
+bool OurMagic(long mg) { return TgkMagic(mg) || EdgeMagic(mg); }
+string OwnKey(long pid) { return "SMC.m." + IntegerToString(pid); }
+// a trade closed by hand, or by the EA after a restart, has a closing deal without the EA's number: find it by its position
+bool OurDeal(ulong deal, const long &ids[], int n) {
+  if (OurMagic(HistoryDealGetInteger(deal, DEAL_MAGIC))) return true;
+  long pid = HistoryDealGetInteger(deal, DEAL_POSITION_ID); if (pid == 0 || HistoryDealGetInteger(deal, DEAL_ENTRY) == DEAL_ENTRY_IN) return false;
+  for (int k = n - 1; k >= 0; k--) if (ids[k] == pid) return true;
+  return GHas(OwnKey(pid));
+}
 long PlanDay(long utcSec) { return (utcSec + PlanUtcOffset * 3600) / 86400; }
 long PlanWeek(long utcSec) { return (PlanDay(utcSec) + 3) / 7; } // weeks start on Monday
 string PlanText = "";
+string gPlanKey = "";     // which limit, for one alert per limit and day
+bool   gPlanDirty = true;  // recount at once (a new deal)
+double OpenPnl() { // profit or loss of the EA's open trades, on all markets
+  double v = 0;
+  for (int k = PositionsTotal() - 1; k >= 0; k--) { ulong t = PositionGetTicket(k); if (t == 0 || !OurMagic(PositionGetInteger(POSITION_MAGIC))) continue; v += PositionGetDouble(POSITION_PROFIT) + PositionGetDouble(POSITION_SWAP); }
+  return v;
+}
+// how far the EA is below its best, from the results of its own trades (so deposits and withdrawals don't count)
+double gDdCum = 0, gDdPeak = 0;
+bool   gDdDirty = true;   // set again by every new deal on the account
+double DrawdownPct(double open) {
+  if (gDdDirty) {
+    gDdDirty = false; gDdCum = 0; gDdPeak = 0;
+    HistorySelect(DrawdownFrom, TimeTradeServer() + 86400);
+    int n = HistoryDealsTotal(), np = 0; long ids[];
+    for (int k = 0; k < n; k++) {
+      ulong t = HistoryDealGetTicket(k); if (t == 0 || !OurDeal(t, ids, np)) continue;
+      if (HistoryDealGetInteger(t, DEAL_ENTRY) == DEAL_ENTRY_IN) { np++; ArrayResize(ids, np, 1024); ids[np - 1] = HistoryDealGetInteger(t, DEAL_POSITION_ID); }
+      gDdCum += HistoryDealGetDouble(t, DEAL_PROFIT) + HistoryDealGetDouble(t, DEAL_SWAP) + HistoryDealGetDouble(t, DEAL_COMMISSION) + HistoryDealGetDouble(t, DEAL_FEE);
+      gDdPeak = MathMax(gDdPeak, gDdCum);
+    }
+  }
+  double best = AccountInfoDouble(ACCOUNT_BALANCE) + gDdPeak - gDdCum, down = gDdPeak - gDdCum - MathMin(0, open);
+  return best > 0 ? MathMax(0, down / best * 100) : 0;
+}
 void CheckPlan(long nowMs) {
   long nowS = nowMs / 1000, today = PlanDay(nowS), wk = PlanWeek(nowS);
   HistorySelect(TimeTradeServer() - 15 * 86400, TimeTradeServer() + 86400);
@@ -428,7 +493,7 @@ void CheckPlan(long nowMs) {
   long ids[]; double net[]; long closeT[]; int np = 0; int opened = 0;
   for (int k = 0; k < nd; k++) {
     ulong tk = HistoryDealGetTicket(k); if (tk == 0) continue;
-    if (!OurMagic(HistoryDealGetInteger(tk, DEAL_MAGIC))) continue;
+    if (!OurDeal(tk, ids, np)) continue;
     long entry = HistoryDealGetInteger(tk, DEAL_ENTRY);
     long ts = ToUtcMs((datetime)HistoryDealGetInteger(tk, DEAL_TIME)) / 1000;
     long pid = HistoryDealGetInteger(tk, DEAL_POSITION_ID);
@@ -450,15 +515,19 @@ void CheckPlan(long nowMs) {
   }
   for (int x = 1; x < nc; x++) { long a = ct[x]; double b = cn[x]; int y = x - 1; while (y >= 0 && ct[y] > a) { ct[y + 1] = ct[y]; cn[y + 1] = cn[y]; y--; } ct[y + 1] = a; cn[y + 1] = b; }
   for (int x = nc - 1; x >= 0 && cn[x] < 0; x--) lossRow++;
-  double bal = AccountInfoDouble(ACCOUNT_BALANCE);
-  gPlanStop = "";
+  double bal = AccountInfoDouble(ACCOUNT_BALANCE), open = OpenPnl(), openLoss = MathMin(0, open);
+  double dd = DrawdownPct(open);
+  gPlanStop = ""; gPlanKey = "";
   if (opened >= MaxTradesDay) gPlanStop = StringFormat("%d trades today (limit %d)", opened, MaxTradesDay);
   else if (lossRow >= MaxLossesInRow) gPlanStop = StringFormat("%d losses in a row today: stopped for the day", lossRow);
-  else if (dayPnl <= -bal * MaxDayLossPct / 100) gPlanStop = StringFormat("daily loss limit reached (%.2f)", dayPnl);
-  else if (weekPnl <= -bal * MaxWeekLossPct / 100) gPlanStop = StringFormat("weekly loss limit reached (%.2f): no trading until Monday", weekPnl);
+  else if (dayPnl + openLoss <= -bal * MaxDayLossPct / 100) gPlanStop = StringFormat("daily loss limit reached (%.2f with open trades)", dayPnl + openLoss);
+  else if (weekPnl + openLoss <= -bal * MaxWeekLossPct / 100) gPlanStop = StringFormat("weekly loss limit reached (%.2f with open trades): no trading until Monday", weekPnl + openLoss);
+  if (gPlanStop != "") gPlanKey = StringFormat("%s%I64d", StringSubstr(gPlanStop, 0, 5) == "weekl" ? "w" : StringSubstr(gPlanStop, 0, 5) == "daily" ? "d" : "n", today);
+  if (MaxDrawdownPct > 0 && dd >= MaxDrawdownPct) gPlanStop = StringFormat("the EA is %.1f%% below its best (limit %.0f%%). Its rules may have stopped working: check the results before you restart it", dd, MaxDrawdownPct);
+  if (MaxDrawdownPct > 0 && dd >= MaxDrawdownPct) gPlanKey = StringFormat("x%I64d", today);
   string cur = AccountInfoString(ACCOUNT_CURRENCY);
-  PlanText = StringFormat("Today: %d of %d trades, %d of %d losses in a row, %+.2f %s (stop at -%.2f). Week: %+.2f %s (stop at -%.2f)",
-    opened, MaxTradesDay, lossRow, MaxLossesInRow, dayPnl, cur, bal * MaxDayLossPct / 100, weekPnl, cur, bal * MaxWeekLossPct / 100);
+  PlanText = StringFormat("Today: %d of %d trades, %d of %d losses in a row, %+.2f %s (stop at -%.2f). Week: %+.2f %s (stop at -%.2f). Open trades: %+.2f. Below its best: %.1f%% (stop at %.0f%%)",
+    opened, MaxTradesDay, lossRow, MaxLossesInRow, dayPnl, cur, bal * MaxDayLossPct / 100, weekPnl, cur, bal * MaxWeekLossPct / 100, open, dd, MaxDrawdownPct);
 }
 
 //+------------------------------------------------------------------+
@@ -469,14 +538,18 @@ double NormPx(double p) {
   if (tick > 0) p = MathRound(p / tick) * tick;
   return NormalizeDouble(p, dg);
 }
-// lots for a risk in money: floor to the volume step; 0 if even the smallest lot risks more
-double LotsFor(int dir, double entry, double sl, double riskMoney) {
+// what one lot loses from entry to stop, in account money
+double LossPerLot(int dir, double entry, double sl) {
   double loss = 0;
   if (!OrderCalcProfit(dir > 0 ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, _Symbol, 1.0, entry, sl, loss)) {
     double tv = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_VALUE), ts = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
     if (tv <= 0 || ts <= 0) return 0; loss = -MathAbs(entry - sl) / ts * tv;
   }
-  loss = MathAbs(loss); if (!(loss > 0)) return 0;
+  return MathAbs(loss);
+}
+// lots for a risk in money: floor to the volume step; 0 if even the smallest lot risks more
+double LotsFor(int dir, double entry, double sl, double riskMoney) {
+  double loss = LossPerLot(dir, entry, sl); if (!(loss > 0)) return 0;
   double step = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP), mn = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN), mx = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
   if (step <= 0) step = 0.01;
   double lots = MathFloor(riskMoney / loss / step + 1e-9) * step;
@@ -504,13 +577,13 @@ int RecOf(int stk, string comment, long ticket) {
 int OurCount(int skipRec, int onlyStk, int onlyDir) {
   int n = 0;
   for (int k = PositionsTotal() - 1; k >= 0; k--) {
-    ulong t = PositionGetTicket(k); if (t == 0 || PositionGetString(POSITION_SYMBOL) != _Symbol || !OurMagic(PositionGetInteger(POSITION_MAGIC))) continue;
+    ulong t = PositionGetTicket(k); if (t == 0 || PositionGetString(POSITION_SYMBOL) != _Symbol || !TgkMagic(PositionGetInteger(POSITION_MAGIC))) continue;
     int stk = (int)(PositionGetInteger(POSITION_MAGIC) - MagicBase - 1), d = PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? 1 : -1;
     if ((onlyStk >= 0 && stk != onlyStk) || (onlyDir != 0 && d != onlyDir)) continue;
     if (skipRec >= 0 && RecOf(stk, PositionGetString(POSITION_COMMENT), PositionGetInteger(POSITION_IDENTIFIER)) == skipRec) continue; n++;
   }
   for (int k = OrdersTotal() - 1; k >= 0; k--) {
-    ulong t = OrderGetTicket(k); if (t == 0 || OrderGetString(ORDER_SYMBOL) != _Symbol || !OurMagic(OrderGetInteger(ORDER_MAGIC))) continue;
+    ulong t = OrderGetTicket(k); if (t == 0 || OrderGetString(ORDER_SYMBOL) != _Symbol || !TgkMagic(OrderGetInteger(ORDER_MAGIC))) continue;
     int stk = (int)(OrderGetInteger(ORDER_MAGIC) - MagicBase - 1); long ty = OrderGetInteger(ORDER_TYPE);
     int d = ty == ORDER_TYPE_BUY_LIMIT || ty == ORDER_TYPE_BUY_STOP || ty == ORDER_TYPE_BUY_STOP_LIMIT ? 1 : -1;
     if ((onlyStk >= 0 && stk != onlyStk) || (onlyDir != 0 && d != onlyDir)) continue;
@@ -520,10 +593,14 @@ int OurCount(int skipRec, int onlyStk, int onlyDir) {
 }
 bool HasOrderFor(int rec) {
   for (int k = OrdersTotal() - 1; k >= 0; k--) {
-    ulong t = OrderGetTicket(k); if (t == 0 || OrderGetString(ORDER_SYMBOL) != _Symbol || !OurMagic(OrderGetInteger(ORDER_MAGIC))) continue;
+    ulong t = OrderGetTicket(k); if (t == 0 || OrderGetString(ORDER_SYMBOL) != _Symbol || !TgkMagic(OrderGetInteger(ORDER_MAGIC))) continue;
     int stk = (int)(OrderGetInteger(ORDER_MAGIC) - MagicBase - 1);
     if (RecOf(stk, OrderGetString(ORDER_COMMENT), (long)t) == rec) return true;
   }
+  return false;
+}
+bool MarketTaken() { // any trade on this market, for netting accounts
+  for (int k = PositionsTotal() - 1; k >= 0; k--) { ulong t = PositionGetTicket(k); if (t > 0 && PositionGetString(POSITION_SYMBOL) == _Symbol) return true; }
   return false;
 }
 // the other index (US 500 / NASDAQ 100) already has a trade or order in this direction?
@@ -531,12 +608,12 @@ bool PartnerSameDir(int dir) {
   if (!IsIndexSym(_Symbol)) return false;
   for (int k = PositionsTotal() - 1; k >= 0; k--) {
     ulong t = PositionGetTicket(k); if (t == 0) continue; string s = PositionGetString(POSITION_SYMBOL);
-    if (s == _Symbol || !IsIndexSym(s) || !OurMagic(PositionGetInteger(POSITION_MAGIC))) continue;
+    if (s == _Symbol || !IsIndexSym(s) || !TgkMagic(PositionGetInteger(POSITION_MAGIC))) continue;
     if ((PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? 1 : -1) == dir) return true;
   }
   for (int k = OrdersTotal() - 1; k >= 0; k--) {
     ulong t = OrderGetTicket(k); if (t == 0) continue; string s = OrderGetString(ORDER_SYMBOL);
-    if (s == _Symbol || !IsIndexSym(s) || !OurMagic(OrderGetInteger(ORDER_MAGIC))) continue;
+    if (s == _Symbol || !IsIndexSym(s) || !TgkMagic(OrderGetInteger(ORDER_MAGIC))) continue;
     long ty = OrderGetInteger(ORDER_TYPE);
     int d = ty == ORDER_TYPE_BUY_LIMIT || ty == ORDER_TYPE_BUY_STOP || ty == ORDER_TYPE_BUY_STOP_LIMIT ? 1 : -1;
     if (d == dir) return true;
@@ -551,8 +628,9 @@ string What(const SigRec &r) { return r.ts ? "Daily trend swing" : StkName(r.stk
 void ManagePositions(long now) {
   for (int k = PositionsTotal() - 1; k >= 0; k--) {
     ulong t = PositionGetTicket(k); if (t == 0 || PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
-    long mg = PositionGetInteger(POSITION_MAGIC); if (!OurMagic(mg)) continue;
+    long mg = PositionGetInteger(POSITION_MAGIC); if (!TgkMagic(mg)) continue;
     int stk = (int)(mg - MagicBase - 1);
+    trade.SetExpertMagicNumber(mg);
     int ri = RecOf(stk, PositionGetString(POSITION_COMMENT), PositionGetInteger(POSITION_IDENTIFIER));
     long openMs = ToUtcMs((datetime)PositionGetInteger(POSITION_TIME));
     if (ri < 0 || gR[ri].status == ST_PENDING || gR[ri].status == ST_EXPIRED) {
@@ -594,7 +672,7 @@ void JLine(string ev, ulong id, double price, double lots, string rText, string 
                                   "price", "slippage", "lots", "spread", "daily_dir", "phase", "result_R", "profit", "note");
   FileSeek(h, 0, SEEK_END);
   int stk = (int)GGet(JKey(id, "stk")), dir = (int)GGet(JKey(id, "dir"));
-  string kind = GGet(JKey(id, "ts")) == 1 ? "trend swing" : KindName((int)GGet(JKey(id, "kind")));
+  string kind = stk >= 10 ? "tested rule" : GGet(JKey(id, "ts")) == 1 ? "trend swing" : KindName((int)GGet(JKey(id, "kind")));
   double plan = GGet(JKey(id, "plan")), slip = price > 0 && plan > 0 ? dir * (price - plan) : 0;
   datetime now = TimeCurrent();
   FileWrite(h, TimeToString(now, TIME_DATE | TIME_SECONDS), IntegerToString((int)((TimeGMT() / 3600) % 24)), _Symbol, ev, IntegerToString((long)id),
@@ -617,10 +695,15 @@ void JForget(ulong id) {
   string f[8] = { "stk", "kind", "ts", "dir", "plan", "sl", "tp", "risk" };
   for (int k = 0; k < 8; k++) GlobalVariableDel(JKey(id, f[k]));
 }
+// MetaTrader drops a global variable that nobody reads for 4 weeks, and a gold trend trade can last longer: read them
+void JKeep(ulong id) {
+  string f[8] = { "stk", "kind", "ts", "dir", "plan", "sl", "tp", "risk" };
+  for (int k = 0; k < 8; k++) GGet(JKey(id, f[k]));
+}
 void ManageOrders(long now, int mainRec) {
   for (int k = OrdersTotal() - 1; k >= 0; k--) {
     ulong t = OrderGetTicket(k); if (t == 0 || OrderGetString(ORDER_SYMBOL) != _Symbol) continue;
-    long mg = OrderGetInteger(ORDER_MAGIC); if (!OurMagic(mg)) continue;
+    long mg = OrderGetInteger(ORDER_MAGIC); if (!TgkMagic(mg)) continue;
     int stk = (int)(mg - MagicBase - 1), ri = RecOf(stk, OrderGetString(ORDER_COMMENT), (long)t);
     string why = "";
     if (ri < 0) why = "its signal is gone";
@@ -656,6 +739,7 @@ void NewEntries(long now, double px) {
   if (GHas(GKey(r, "E"))) return;
   if (StringLen(gPlanStop) > 0) { NotifyOnce("plan" + GKey(r, ""), "not taking it: " + gPlanStop); return; }
   if (st == V_LIVE && HasOrderFor(ri)) return;                   // our limit order is waiting at the entry
+  if (gNetting && MarketTaken()) { NotifyOnce("max" + GKey(r, ""), StringFormat("not taking %s: this netting account already has a trade on %s", What(r), gName), false); return; }
   if (OurCount(ri, -1, 0) >= gMaxPer) { NotifyOnce("max" + GKey(r, ""), StringFormat("not taking %s: already %d trade(s) or order(s) on %s", What(r), gMaxPer, gName), false); return; }
   if (OurCount(ri, r.stk, 0) > 0) { NotifyOnce("stk" + GKey(r, ""), StringFormat("not taking %s: a %s trade or order is already open on %s", What(r), StkName(r.stk), gName), false); return; }
   if (NoOppositeTrades && OurCount(ri, -1, -r.dir) > 0) { NotifyOnce("opp" + GKey(r, ""), StringFormat("not taking %s: it is against a trade the EA holds on %s", What(r), gName), false); return; }
@@ -697,6 +781,214 @@ void NewEntries(long now, double px) {
     JRemember(trade.ResultOrder(), r, at, sl, tp, risk);
     Notify(StringFormat("%s %.2f lots at market %s · %s · %s", side == "Buy" ? "bought" : "sold", lots, Px(trade.ResultPrice() > 0 ? trade.ResultPrice() : at), Levels(r), What(r)));
   } else NotifyOnce("err" + GKey(r, "") + (string)trade.ResultRetcode(), StringFormat("market order refused: %s (%d)", trade.ResultRetcodeDescription(), trade.ResultRetcode()));
+}
+
+//+------------------------------------------------------------------+
+//| the tested rules: index dip, index momentum, gold trend           |
+//| (SMC_Edge.mqh). Each has its own trades, separate from your       |
+//| strategy; your plan's limits count them all together.             |
+//+------------------------------------------------------------------+
+#define ED_DIP 0
+#define ED_MOM 1
+#define ED_GOLD 2
+#define ED_M15 10000                    // 15M candles loaded: about 100 sessions
+#define ED_H1 7800                      // 1H candles loaded: about 330 days
+bool   gEdOk[3];                        // enough history for this rule
+long   gEdLast = 0, gEdRetry = 0;       // when the numbers were last worked out; when to try again without history
+string gEdNote = "";
+// index dip: the last complete session
+double gDipIbs = NA, gDipAtr = 0;
+long   gDipEnds[];                      // when each complete session ended, oldest first
+// index momentum: the last half-hour check
+double gMomUp = 0, gMomDn = 0, gMomPx = 0, gMomAtr = 0;
+long   gMomT = 0;
+// gold trend: the last complete day (it ends at 17:00 New York)
+Bar    gGoD[];
+double gGoA[];
+double gGoHi = 0, gGoAvg = 0;
+long   gGoNext = 0;                     // when the day now running started
+
+bool EdgeHere(int m) { int k = MarketKind(_Symbol); return m == ED_GOLD ? k == 1 : k == 2 || k == 3; }
+ENUM_STACK_MODE EdgeMode(int m) { return m == ED_DIP ? DipMode : m == ED_MOM ? MomMode : GoldTrendMode; }
+bool EdgeOn(int m) { return EdgeHere(m) && EdgeMode(m) != STACK_OFF; }
+double EdgeRisk(int m) { return m == ED_DIP ? DipRisk : m == ED_MOM ? MomRisk : GoldTrendRisk; }
+double EdgeMaxSpread(int m) { return m == ED_DIP ? DipMaxSpread : m == ED_MOM ? MomMaxSpread : GoldMaxSpread; }
+double EdgeStopDist(int m) { return m == ED_DIP ? DipStopAtr * gDipAtr : m == ED_MOM ? MomStopAtr * gMomAtr : ArraySize(gGoA) > 0 ? GoldStopAtr * gGoA[ArraySize(gGoA) - 1] : 0; }
+double SpreadBp() { double b = SymbolInfoDouble(_Symbol, SYMBOL_BID), a = SymbolInfoDouble(_Symbol, SYMBOL_ASK); return b > 0 ? (a - b) / b * 10000 : 0; }
+string EdgeKey(int m, long sec, string what) { return StringFormat("SMC.%s.%s.%I64d.%s", _Symbol, StkCode(10 + m), sec, what); }
+string NyTime(long utcMs) { long n = EdgeNyMs(utcMs); return StringFormat("%02d:%02d", (int)(n / 3600000 % 24), (int)(n / 60000 % 60)); }
+// our trade of this rule on this market (0: none)
+ulong EdgeTicket(int m) {
+  for (int k = PositionsTotal() - 1; k >= 0; k--) { ulong t = PositionGetTicket(k); if (t > 0 && PositionGetString(POSITION_SYMBOL) == _Symbol && PositionGetInteger(POSITION_MAGIC) == MagicBase + 11 + m) return t; }
+  return 0;
+}
+// closed candles, judged by the clock: at 16:00:00 the 15:45 candle counts even before the next price arrives
+int LoadClosed(ENUM_TIMEFRAMES tf, int secs, int count, Bar &out[]) {
+  MqlRates r[]; ArraySetAsSeries(r, false);
+  int got = CopyRates(_Symbol, tf, 0, count, r); datetime now = TimeTradeServer();
+  while (got > 0 && r[got - 1].time + secs > now) got--;
+  if (got <= 0) { ArrayResize(out, 0); return 0; }
+  ArrayResize(out, got);
+  for (int k = 0; k < got; k++) { out[k].t = ToUtcMs(r[k].time); out[k].o = r[k].open; out[k].h = r[k].high; out[k].l = r[k].low; out[k].c = r[k].close; out[k].end = 0; }
+  return got;
+}
+void EdgeIndexData(long now) {
+  Bar b[]; int n = LoadClosed(PERIOD_M15, 900, ED_M15, b);
+  EdgeSess all[]; int na = EdgeSessions(b, n, all);
+  long today = EdgeNyDay(now); int mn = EdgeNyMin(now);
+  EdgeSess full[]; ArrayResize(full, 0, na + 1); int nf = 0, ti = -1;
+  for (int k = 1; k < na; k++) { // the first session can be cut off by the start of the history: skip it
+    if (all[k].day == today && mn < ED_CLOSE) { ti = k; continue; }
+    if (all[k].n < ED_MINBARS) continue; // holidays, early closes, gaps
+    nf++; ArrayResize(full, nf, na + 1); full[nf - 1] = all[k];
+  }
+  gEdOk[ED_DIP] = EdgeDip(full, nf, gDipIbs, gDipAtr);
+  ArrayResize(gDipEnds, nf); for (int k = 0; k < nf; k++) gDipEnds[k] = EdgeUtcOf(full[k].day, ED_CLOSE);
+  gEdOk[ED_MOM] = nf >= MathMax(MomDays, 14) + 1;
+  if (!gEdOk[ED_DIP] || !gEdOk[ED_MOM]) { gEdNote = StringFormat("Waiting for 15M history: %d sessions, needs %d", nf, (int)MathMax(40, MomDays + 1)); return; }
+  // the last half hour that has closed: 10:00, 10:30 ... 15:30
+  gMomT = 0;
+  if (ti >= 0 && all[ti].first == 0 && EdgeUsSession(today) == 1) {
+    int slot = (all[ti].last + 1) / 2 * 2 - 1;
+    if (slot >= 1 && slot < ED_SLOTS - 1 && EdgeBand(full, nf, all[ti].o, slot, MomDays, MomBand, gMomUp, gMomDn, gMomAtr)) { gMomPx = all[ti].cl[slot]; gMomT = EdgeUtcOf(today, ED_OPEN + 15 * (slot + 1)); }
+  }
+}
+void EdgeGoldData(long now) {
+  Bar h[]; int n = LoadClosed(PERIOD_H1, 3600, ED_H1, h);
+  int nd = EdgeDaily(h, n, now, gGoD, gGoNext);
+  if (nd > 1) { for (int k = 1; k < nd; k++) gGoD[k - 1] = gGoD[k]; nd--; ArrayResize(gGoD, nd); } // the first day can be cut off
+  EdgeAtr(gGoD, nd, gGoA);
+  gEdOk[ED_GOLD] = EdgeTrend(gGoD, nd, GoldHighDays, GoldAvgDays, gGoHi, gGoAvg);
+  if (!gEdOk[ED_GOLD]) gEdNote = StringFormat("Waiting for 1H history: %d days, needs %d", nd, (int)MathMax(GoldAvgDays, GoldHighDays + 1));
+}
+// new numbers at start, then at each half hour of the New York session (indices) or each hour (gold)
+void EdgeUpdate(long now) {
+  bool ix = EdgeOn(ED_DIP) || EdgeOn(ED_MOM), go = EdgeOn(ED_GOLD); if (!ix && !go) return;
+  long per = ix ? 1800000 : 3600000; bool first = gEdLast == 0, wait = StringLen(gEdNote) > 0;
+  if (wait ? now < gEdRetry : now / per == gEdLast / per && !first) return;
+  if (ix && !first && !wait) { // from 17:00 until 10:00 New York nothing changes, once the last session is in
+    int mn = EdgeNyMin(now); long shut = EdgeUtcOf(EdgeNyDay(now) - (mn < ED_CLOSE ? 1 : 0), ED_CLOSE);
+    if ((mn < ED_OPEN + 30 || mn >= ED_CLOSE + 60) && gEdLast >= shut) return;
+  }
+  gEdLast = now; gEdNote = ""; gEdRetry = now + 15000;
+  if (ix) EdgeIndexData(now); else EdgeGoldData(now);
+}
+// a new trade is due: direction, or 0. sec: which signal it is; until: the last moment to take it
+int EdgeSignal(int m, long now, long &sec, long &until, string &why) {
+  sec = 0; until = 0; why = ""; if (!EdgeOn(m) || !gEdOk[m]) return 0;
+  if (m == ED_DIP) {
+    int n = ArraySize(gDipEnds); long end = gDipEnds[n - 1]; if (!(gDipIbs < DipBuyBelow)) return 0;
+    sec = end / 1000; until = end + 30 * 60000; why = StringFormat("the session closed in the lowest %.0f%% of its range", MathMax(1, MathCeil(gDipIbs * 100)));
+    return now >= end && now <= until ? 1 : 0;
+  }
+  if (m == ED_MOM) {
+    if (gMomT == 0 || (gMomPx <= gMomUp && gMomPx >= gMomDn)) return 0;
+    int d = gMomPx > gMomUp ? 1 : -1; sec = gMomT / 1000; until = gMomT + 10 * 60000; why = StringFormat("price is %s its normal range for this time of day (%s)", d > 0 ? "above" : "below", Px(d > 0 ? gMomUp : gMomDn));
+    return now >= gMomT && now <= until ? d : 0;
+  }
+  int nd = ArraySize(gGoD); double c = gGoD[nd - 1].c; if (!(c > gGoHi && c > gGoAvg)) return 0;
+  long start = gGoNext > 0 ? gGoNext : now; // the new day has no closed candle yet
+  sec = gGoD[nd - 1].end / 1000; until = start + 12 * 3600000; why = StringFormat("the day closed above its %d-day high (%s)", GoldHighDays, Px(gGoHi));
+  return now <= until && now - gGoD[nd - 1].end < 4 * ED_DAYMS ? 1 : 0;
+}
+string EdgeExitRule(int m) {
+  return m == ED_DIP ? StringFormat("sells when a session closes above %.0f%% of its range, or after %d sessions", DipSellAbove * 100, DipMaxSessions)
+       : m == ED_MOM ? "closes when price is back in its normal range, or at 16:00 New York" : "the stop follows the price up";
+}
+void EdgeRec(int m, int dir, long sec, double entry, double sl, SigRec &r) {
+  r.stk = 10 + m; r.kind = 0; r.dir = dir; r.status = ST_FILLED; r.result = 0; r.entry = entry; r.sl = sl; r.tp = NA; r.stop = NA; r.risk = MathAbs(entry - sl);
+  r.bosT = sec * 1000; r.fillT = r.bosT; r.validUntil = r.bosT; r.exitT = 0; r.market = true; r.ts = false; r.partDone = false;
+}
+long gEdTry[3];   // after a refusal, wait before trying again
+void EdgeEnter(long now) {
+  for (int m = 0; m < 3; m++) {
+    long sec, until; string why; int dir = EdgeSignal(m, now, sec, until, why); if (dir == 0) continue;
+    string nm = StkName(10 + m), key = EdgeKey(m, sec, "E"); if (GHas(key) || now < gEdTry[m]) continue;
+    double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK), bid = SymbolInfoDouble(_Symbol, SYMBOL_BID), dist = EdgeStopDist(m);
+    if (!(bid > 0) || !(ask >= bid) || !(dist > 0)) continue;
+    double at = dir > 0 ? ask : bid, sl = NormPx(dir > 0 ? bid - dist : ask + dist); // the same distance on the side that triggers the stop
+    string side = dir > 0 ? "buy" : "sell";
+    if (EdgeMode(m) == STACK_ALERT) { // momentum: one alert a day per direction, not one each half hour
+      string ak = m == ED_MOM ? EdgeKey(m, EdgeNyDay(now) * 10 + dir, "A") : EdgeKey(m, sec, "A"); if (GHas(ak)) continue;
+      GSet(ak, 1); Notify(StringFormat("%s: %s at market ~%s, SL %s. %s; %s", nm, side, Px(at), Px(sl), why, EdgeExitRule(m))); continue;
+    }
+    if (EdgeTicket(m) > 0) continue;
+    string tag = EdgeKey(m, sec, "");
+    if (StringLen(gPlanStop) > 0) { NotifyOnce("plan" + tag, nm + ": not taking the " + side + ": " + gPlanStop); continue; }
+    if (gNetting && MarketTaken()) { NotifyOnce("net" + tag, nm + ": not taking the " + side + ": this netting account already has a trade here", false); continue; }
+    if (SpreadBp() > EdgeMaxSpread(m)) { NotifyOnce("spread" + tag, StringFormat("%s: waiting to %s, the spread is too wide (%.1f, limit %.1f, in 1/100 of a percent)", nm, side, SpreadBp(), EdgeMaxSpread(m)), false); continue; }
+    double lvl = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+    if (dist <= lvl) { NotifyOnce("lvl" + tag, nm + ": not taking the " + side + ": the broker does not allow a stop this close"); GSet(key, 0); continue; }
+    double bal = AccountInfoDouble(ACCOUNT_BALANCE), risk = bal * EdgeRisk(m) / 100, one = LossPerLot(dir, at, sl), lots = LotsFor(dir, at, sl, risk), mn = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+    if (lots <= 0 && one > 0 && one * mn <= bal * MinLotMaxRisk / 100) { lots = mn; risk = one * mn; }
+    if (lots <= 0) {
+      Notify(StringFormat("%s: not taking the %s: the smallest lot risks %.1f%% of the balance (limit %.1f%%)", nm, side, bal > 0 ? one * mn / bal * 100 : 0, MathMax(EdgeRisk(m), MinLotMaxRisk))); GSet(key, 0); continue;
+    }
+    double fm = 0;
+    if (OrderCalcMargin(dir > 0 ? ORDER_TYPE_BUY : ORDER_TYPE_SELL, _Symbol, lots, at, fm) && fm > AccountInfoDouble(ACCOUNT_MARGIN_FREE)) { NotifyOnce("margin" + tag, nm + ": not taking the " + side + ": not enough free margin"); gEdTry[m] = now + 60000; continue; }
+    trade.SetExpertMagicNumber(MagicBase + 11 + m);
+    string cm = StringFormat("SMC %s %I64d", StkCode(10 + m), sec);
+    bool ok = dir > 0 ? trade.Buy(lots, _Symbol, 0, sl, 0, cm) : trade.Sell(lots, _Symbol, 0, sl, 0, cm);
+    if (ok && (trade.ResultRetcode() == TRADE_RETCODE_DONE || trade.ResultRetcode() == TRADE_RETCODE_PLACED)) {
+      GSet(key, 1); SigRec r; EdgeRec(m, dir, sec, at, sl, r); JRemember(trade.ResultOrder(), r, at, sl, NA, risk);
+      Notify(StringFormat("%s: %s %.2f lots at %s, SL %s (risk %.2f %s). %s; %s", nm, dir > 0 ? "bought" : "sold", lots, Px(trade.ResultPrice() > 0 ? trade.ResultPrice() : at), Px(sl), one * lots, AccountInfoString(ACCOUNT_CURRENCY), why, EdgeExitRule(m)));
+      gPlanDirty = true; CheckPlan(now); // the next rule sees this trade in the plan's limits
+    } else { gEdTry[m] = now + 20000; NotifyOnce("err" + tag + (string)trade.ResultRetcode(), StringFormat("%s: order refused: %s (%d)", nm, trade.ResultRetcodeDescription(), trade.ResultRetcode())); }
+  }
+}
+// close what the rule no longer holds, and move gold's stop up. Works after a restart: everything comes from the trade itself and the candles.
+long gEdCloseTry = 0;
+void EdgeManage(long now) {
+  for (int k = PositionsTotal() - 1; k >= 0; k--) {
+    ulong t = PositionGetTicket(k); if (t == 0 || PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
+    long mg = PositionGetInteger(POSITION_MAGIC); if (!EdgeMagic(mg)) continue;
+    int m = (int)(mg - MagicBase - 11), dir = PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? 1 : -1;
+    long openMs = ToUtcMs((datetime)PositionGetInteger(POSITION_TIME)); string why = ""; trade.SetExpertMagicNumber(mg); JKeep(t);
+    if (m == ED_DIP && gEdOk[ED_DIP]) {
+      int held = 0; for (int q = ArraySize(gDipEnds) - 1; q >= 0 && gDipEnds[q] > openMs; q--) held++;
+      if (held > 0 && gDipIbs > DipSellAbove) why = StringFormat("the session closed at %.0f%% of its range", gDipIbs * 100);
+      else if (held >= DipMaxSessions) why = StringFormat("held for %d sessions", held);
+    }
+    if (m == ED_MOM) {
+      if (EdgeNyMin(now) >= ED_CLOSE || EdgeNyDay(now) != EdgeNyDay(openMs)) why = "the session is over";
+      else if (gMomT > openMs && (dir > 0 ? gMomPx < gMomUp : gMomPx > gMomDn)) why = "price is back in its normal range";
+    }
+    if (m == ED_GOLD && gEdOk[ED_GOLD]) {
+      double st = EdgeTrail(gGoD, gGoA, ArraySize(gGoD), GoldStopAtr, openMs), cur = PositionGetDouble(POSITION_SL), bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+      if (!IsNA(st) && bid > 0 && now >= gEdCloseTry) {
+        st = NormPx(st); double lvl = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+        if (st >= bid) why = "price is below the trailing stop";
+        else if (st > cur + SymbolInfoDouble(_Symbol, SYMBOL_POINT) / 2 && st < bid - lvl && !trade.PositionModify(t, st, 0)) gEdCloseTry = now + 60000;
+      }
+    }
+    if (why == "" || now < gEdCloseTry) continue;
+    if (trade.PositionClose(t) && (trade.ResultRetcode() == TRADE_RETCODE_DONE || trade.ResultRetcode() == TRADE_RETCODE_PLACED)) Notify(StringFormat("%s: closed the %s: %s", StkName(10 + m), dir > 0 ? "buy" : "sell", why));
+    else { gEdCloseTry = now + 30000; NotifyOnce("edclose" + (string)t, StringFormat("%s: could not close trade %I64u (%s). Trying again; close it yourself if it stays open.", StkName(10 + m), t, trade.ResultRetcodeDescription())); }
+  }
+}
+// a signal is open and not dealt with yet (the Strategy Tester's fast path then checks every price)
+bool EdgePending(long now) {
+  for (int m = 0; m < 3; m++) { long sec, until; string why; if (EdgeMode(m) == STACK_TRADE && EdgeSignal(m, now, sec, until, why) != 0 && !GHas(EdgeKey(m, sec, "E")) && EdgeTicket(m) == 0) return true; }
+  return false;
+}
+// what the smallest lot risks here, so you know beforehand which rules your balance can trade
+string EdgeLotLine(int m) {
+  double dist = EdgeStopDist(m), bid = SymbolInfoDouble(_Symbol, SYMBOL_BID), bal = AccountInfoDouble(ACCOUNT_BALANCE); if (!(dist > 0) || !(bid > 0) || !(bal > 0)) return "";
+  double mn = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN), pc = LossPerLot(1, bid, bid - dist) * mn / bal * 100, lim = MathMax(EdgeRisk(m), MinLotMaxRisk);
+  return StringFormat("smallest lot (%.2f) risks %.2f%% of the balance%s", mn, pc, pc > lim ? StringFormat(": too much, it will not trade (limit %.1f%%)", lim) : "");
+}
+string EdgeLine(int m, long now) {
+  string nm = StkName(10 + m); if (EdgeMode(m) == STACK_OFF) return nm + ": off";
+  if (EdgeMode(m) == STACK_ALERT) nm += " (alerts only)";
+  if (!gEdOk[m]) return nm + ": waiting for price history";
+  ulong t = EdgeTicket(m); string s = "";
+  if (t > 0 && PositionSelectByTicket(t))
+    s = StringFormat("%s from %s, SL %s, %+.2f · %s", PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? "bought" : "sold", Px(PositionGetDouble(POSITION_PRICE_OPEN)), Px(PositionGetDouble(POSITION_SL)), PositionGetDouble(POSITION_PROFIT) + PositionGetDouble(POSITION_SWAP), EdgeExitRule(m));
+  else if (m == ED_DIP) s = StringFormat("the last session closed at %.0f%% of its range (buys under %.0f%%)", gDipIbs * 100, DipBuyBelow * 100);
+  else if (m == ED_MOM) s = gMomT == 0 ? "checks every half hour from 10:00 to 15:30 New York on full trading days" : StringFormat("normal range at %s New York: %s to %s, price was %s", NyTime(gMomT), Px(gMomDn), Px(gMomUp), Px(gMomPx));
+  else s = StringFormat("last daily close %s, %d-day high %s, %d-day average %s", Px(gGoD[ArraySize(gGoD) - 1].c), GoldHighDays, Px(gGoHi), GoldAvgDays, Px(gGoAvg));
+  string lot = t > 0 ? "" : EdgeLotLine(m);
+  return nm + ": " + s + (lot != "" ? " · " + lot : "");
 }
 
 //+------------------------------------------------------------------+
@@ -1361,6 +1653,9 @@ int PageSignals(int y, long now) {
   y = PPara(PX0 + KX, y, algo ? "Auto trading on" : "ALGO TRADING OFF: drawing only, no trades or alerts", FullW(), algo ? P_UP : P_DOWN, 17, 9, true);
   y = PPara(PX0 + KX, y, "Broker clock " + ClockText(), FullW(), P_MUTED, 15, 8) + 4;
   if (StringLen(gDataNote) > 0) y = PPara(PX0 + KX, y, gDataNote, FullW(), P_GOLD, 16) + 4;
+  for (int m = 0; m < 3; m++) if (EdgeHere(m)) y = PPara(PX0 + KX, y, EdgeLine(m, now), FullW(), EdgeTicket(m) > 0 ? P_UP : EdgeMode(m) != STACK_OFF ? P_TEXT : P_MUTED, 16) + 4;
+  if (StringLen(gEdNote) > 0) y = PPara(PX0 + KX, y, gEdNote, FullW(), P_GOLD, 16) + 4;
+  PText(PX0 + KX, y + 2, "Your strategy", P_MUTED, 8); y += MathMax(18, TH(8) + 6);
   for (int stk = 0; stk < 3; stk++) y = PPara(PX0 + KX, y, StackLine(stk, now), FullW(), StackOn(stk) ? P_TEXT : P_MUTED, 16) + 4;
   y += 4;
   if (gClash) y = PPara(PX0 + KX, y, "Stand aside: swing and intraday point opposite ways", FullW(), P_GOLD, 16);
@@ -1369,7 +1664,7 @@ int PageSignals(int y, long now) {
     string t = StringFormat("%s: %s %s · %s · don't enter past %s", gV[0].st == V_LIVE ? "Enter now" : "Order waiting", r.dir > 0 ? "buy" : "sell", gV[0].st == V_LIVE ? "at market" : "limit " + Px(r.entry), Levels(r), Px(RunLevel(r)));
     y = PPara(PX0 + KX, y, t, FullW(), r.dir > 0 ? P_UP : P_DOWN, 16);
     y = PPara(PX0 + KX, y, PatLine(r.dir, now), FullW(), P_DETAIL, 15);
-  } else y = PPara(PX0 + KX, y, "Nothing to do now", FullW(), P_TEXT, 16);
+  } else y = PPara(PX0 + KX, y, "Your strategy: nothing to do now", FullW(), P_TEXT, 16);
   y += 6;
   y = PPara(PX0 + KX, y, PlanText, FullW(), P_DETAIL, 15);
   if (StringLen(gPlanStop) > 0) y = PPara(PX0 + KX, y, "PLAN LIMIT: " + gPlanStop, FullW(), P_DOWN, 16);
@@ -1417,26 +1712,40 @@ void Draw(long now) {
 //+------------------------------------------------------------------+
 //| events                                                            |
 //+------------------------------------------------------------------+
+// Strategy Tester without a chart: skip the drawing, and skip your strategy's engines while they are not set to trade
+bool Fast() { return MQLInfoInteger(MQL_TESTER) && !MQLInfoInteger(MQL_VISUAL_MODE); }
+bool StacksTrade() { return SwingMode == STACK_TRADE || IntradayMode == STACK_TRADE || TrendSwingMode == STACK_TRADE; }
+datetime gLastSlot = 0;
 void Process(bool force) {
-  datetime m15 = iTime(_Symbol, PERIOD_M15, 1);
-  bool newBar = m15 != 0 && m15 != gLastM15;
-  if (!force && !newBar && TimeTradeServer() == gLastProc) return;
-  gLastProc = TimeTradeServer();
-  long now = NowUtcMs();
-  if (newBar || !gReady) { if (RunEngines()) { gReady = true; gLastM15 = m15; } }
-  if (!gReady) { Draw(now); return; }
+  datetime m15 = iTime(_Symbol, PERIOD_M15, 1), srv = TimeTradeServer();
+  bool newBar = m15 != 0 && m15 != gLastM15, stacks = !Fast() || StacksTrade();
+  if (!force && !newBar && srv == gLastProc) return;
+  gLastProc = srv; long now = NowUtcMs();
+  // in the fast path nothing can change between two 15-minute marks unless a signal still waits for its entry
+  if (!stacks) { datetime slot = srv / 900; if (!force && slot == gLastSlot && !gPlanDirty && StringLen(gEdNote) == 0 && !EdgePending(now)) return; gLastSlot = slot; gLastM15 = m15; }
+  EdgeUpdate(now);
+  if (stacks && (newBar || !gReady)) { if (RunEngines()) { gReady = true; gLastM15 = m15; } }
   double px = SymbolInfoDouble(_Symbol, SYMBOL_BID);
-  BuildView(now, px);
-  CheckPlan(now);
+  if (gReady) BuildView(now, px);
+  CheckPlan(now); gPlanDirty = false;
   // Algo Trading off (the toolbar button or the EA's own tick box): the EA only draws, it neither trades nor alerts.
   // This also keeps a second copy (e.g. your own MT5 next to a virtual server) from sending every alert twice.
   if (TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) && MQLInfoInteger(MQL_TRADE_ALLOWED)) {
-    ManagePositions(now);
-    ManageOrders(now, TradeRec());
-    if (StringLen(gPlanStop) > 0) NotifyOnce("planstop" + gPlanStop, "plan limit reached: " + gPlanStop + ". No new trades.");
-    NewEntries(now, px);
+    EdgeManage(now);
+    if (gReady) { ManagePositions(now); ManageOrders(now, TradeRec()); }
+    if (StringLen(gPlanStop) > 0) NotifyOnce("planstop" + gPlanKey, "plan limit reached: " + gPlanStop + ". No new trades.");
+    EdgeEnter(now);
+    if (gReady) NewEntries(now, px);
   }
-  Draw(now);
+  if (!Fast()) Draw(now);
+}
+// the tests charged the US interest rate plus 3% a year on buys held overnight: say so when this broker charges much more
+void SwapNote() {
+  double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID), sw = SymbolInfoDouble(_Symbol, SYMBOL_SWAP_LONG), yr = 0; long md = SymbolInfoInteger(_Symbol, SYMBOL_SWAP_MODE); if (!(bid > 0)) return;
+  if (md == SYMBOL_SWAP_MODE_POINTS) yr = sw * SymbolInfoDouble(_Symbol, SYMBOL_POINT) * 365 / bid * 100;
+  else if (md == SYMBOL_SWAP_MODE_INTEREST_CURRENT || md == SYMBOL_SWAP_MODE_INTEREST_OPEN) yr = sw;
+  else { Print("SMC: overnight charge on buys: ", DoubleToString(sw, 2), " (this broker states it in money or another way; see the symbol's Specification)"); return; }
+  Print("SMC: holding a buy overnight costs about ", DoubleToString(-yr, 1), "% a year here", -yr > 10 ? ". That is more than the tests charged: the index dip and gold trend rules will earn less than the README shows" : "");
 }
 int OnInit() {
   DetectClock();
@@ -1454,11 +1763,15 @@ int OnInit() {
   ApplyChartColors();
   if (GlobalVariableCheck(PageKey())) { int pg = (int)GlobalVariableGet(PageKey()); gHide = pg >= 10; gPage = pg % 10; }
   gStkDir[0] = 0; gStkDir[1] = 0; gStkPhase[0] = 0; gStkPhase[1] = 0;
-  Print("SMC: ", gName, " (", _Symbol, ") · broker clock ", ClockText(), " · engine spread ", DoubleToString(gSpread, 2), " · risk ", DoubleToString(RiskPercent, 2), "%");
+  Print("SMC: ", gName, " (", _Symbol, ") · broker clock ", ClockText(), " · engine spread ", DoubleToString(gSpread, 2), " · your strategy's risk ", DoubleToString(RiskPercent, 2), "%");
   if (!MQLInfoInteger(MQL_TESTER) && PushAlerts && !TerminalInfoInteger(TERMINAL_NOTIFICATIONS_ENABLED))
     Print("SMC: push alerts are off in MetaTrader 5. Tools > Options > Notifications: enable them and enter your MetaQuotes ID (from the MT5 app on your phone).");
+  for (int m = 0; m < 3; m++) { gEdOk[m] = false; gEdTry[m] = 0; }
+  gEdLast = 0; gDdDirty = true; gPlanDirty = true;
   EventSetTimer(1);
   Process(true);
+  for (int m = 0; m < 3; m++) if (EdgeOn(m)) Print("SMC: ", EdgeLine(m, NowUtcMs()));
+  SwapNote();
   return INIT_SUCCEEDED;
 }
 void OnDeinit(const int reason) { EventKillTimer(); Comment(""); ObjectsDeleteAll(0, "SMC.p"); ObjectsDeleteAll(0, "SMC.c."); ChartRedraw(); }
@@ -1476,11 +1789,12 @@ void OnTick() { Process(false); }
 void OnTimer() { Process(false); }
 // stop loss / take profit hits at the broker
 void OnTradeTransaction(const MqlTradeTransaction &tr, const MqlTradeRequest &req, const MqlTradeResult &res) {
+  if (tr.type == TRADE_TRANSACTION_DEAL_ADD) { gDdDirty = true; gPlanDirty = true; } // any market: the plan's limits count them all
   if (tr.type != TRADE_TRANSACTION_DEAL_ADD || tr.symbol != _Symbol) return;
   if (!TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) || !MQLInfoInteger(MQL_TRADE_ALLOWED)) return; // drawing only: no alerts
   if (!HistoryDealSelect(tr.deal)) return;
-  if (!OurMagic(HistoryDealGetInteger(tr.deal, DEAL_MAGIC))) return;
-  long en = HistoryDealGetInteger(tr.deal, DEAL_ENTRY);
+  long en = HistoryDealGetInteger(tr.deal, DEAL_ENTRY), own = HistoryDealGetInteger(tr.deal, DEAL_POSITION_ID);
+  if (!OurMagic(HistoryDealGetInteger(tr.deal, DEAL_MAGIC)) && (en == DEAL_ENTRY_IN || !GHas(JKey((ulong)own, "stk")))) return;
   if (en != DEAL_ENTRY_OUT && en != DEAL_ENTRY_OUT_BY) {
     if (en != DEAL_ENTRY_IN) return;
     ulong ord = (ulong)HistoryDealGetInteger(tr.deal, DEAL_ORDER);
@@ -1497,8 +1811,8 @@ void OnTradeTransaction(const MqlTradeTransaction &tr, const MqlTradeRequest &re
   string w = why == DEAL_REASON_SL ? "stop loss hit" : why == DEAL_REASON_TP ? "take profit hit" : why == DEAL_REASON_SO ? "stop out" : "";
   ulong pid = (ulong)HistoryDealGetInteger(tr.deal, DEAL_POSITION_ID); double rm = GGet(JKey(pid, "risk"));
   JLine("exit", pid, HistoryDealGetDouble(tr.deal, DEAL_PRICE), HistoryDealGetDouble(tr.deal, DEAL_VOLUME), rm > 0 ? StringFormat("%.2f", pnl / rm) : "",
-        StringFormat("%.2f", pnl), w != "" ? w : "closed by the EA (strategy exit or time limit)");
-  if (!PositionSelectByTicket(pid)) JForget(pid);
+        StringFormat("%.2f", pnl), w != "" ? w : why == DEAL_REASON_EXPERT ? "closed by the EA (strategy exit or time limit)" : "closed by hand");
+  if (!PositionSelectByTicket(pid)) { JForget(pid); GSet(OwnKey((long)pid), 1); }
   if (w != "") Notify(StringFormat("%s at %s · %+.2f %s", w, Px(HistoryDealGetDouble(tr.deal, DEAL_PRICE)), pnl, AccountInfoString(ACCOUNT_CURRENCY)));
 }
 //+------------------------------------------------------------------+

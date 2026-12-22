@@ -1,0 +1,5 @@
+DIP   NAS100USD EA   838 avg +0.0744R | research   844 avg +0.0760R | matched 838 same direction+exit time 836 mean |dR| 0.0023 corr 0.9996
+DIP   SPX500USD EA   846 avg +0.0637R | research   852 avg +0.0644R | matched 846 same direction+exit time 840 mean |dR| 0.0037 corr 0.9988
+MOM   NAS100USD EA  3149 avg +0.0435R | research  3148 avg +0.0473R | matched 3124 same direction+exit time 3119 mean |dR| 0.0233 corr 0.9981
+MOM   SPX500USD EA  3247 avg +0.0463R | research  3246 avg +0.0500R | matched 3228 same direction+exit time 3224 mean |dR| 0.0383 corr 0.9967
+TREND XAUUSD    EA    71 avg +0.3575R | research    70 avg +0.3471R | matched 69 same direction+exit time 68 mean |dR| 0.0049 corr 1.0000

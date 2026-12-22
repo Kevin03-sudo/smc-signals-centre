@@ -1,0 +1,9 @@
+FPNAS 15M return correlation with OANDA: summer 0.670, winter 0.548
+   DIP this feed +0.052R x206 t+1.4 pf1.29 | OANDA same dates +0.035R x209 t+0.9 pf1.18
+   MOM this feed +0.035R x755 t+1.5 pf1.18 | OANDA same dates +0.042R x753 t+1.8 pf1.22
+FNNDX 15M return correlation with OANDA: summer 0.896, winter 0.834
+   DIP this feed +0.045R x89 t+0.7 pf1.21 | OANDA same dates +0.017R x87 t+0.3 pf1.08
+   MOM this feed +0.041R x379 t+1.1 pf1.21 | OANDA same dates +0.043R x364 t+1.1 pf1.21
+FNSPX 15M return correlation with OANDA: summer 0.923, winter 0.872
+   DIP this feed -0.015R x82 t-0.2 pf0.95 | OANDA same dates +0.012R x86 t+0.2 pf1.05
+   MOM this feed -0.022R x379 t-0.6 pf0.90 | OANDA same dates -0.019R x378 t-0.5 pf0.92

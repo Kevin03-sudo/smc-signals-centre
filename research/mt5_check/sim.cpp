@@ -59,13 +59,15 @@ int main(int argc, char **argv) {
   FILE *f = fopen(argv[1], "r"); int n; if (!f || fscanf(f, "%d", &n) != 1) return 2;
   double months = atof(argv[2]); B.offsetMode = atoi(argv[3]); gMockQuiet = argc > 4;
   GmtMode = B.offsetMode == 0 ? GMT_ZERO : GMT_NYCLOSE;
+  if (getenv("SIM_MODES") == nullptr) { SwingMode = IntradayMode = TrendSwingMode = STACK_TRADE; DipMode = MomMode = GoldTrendMode = STACK_OFF; } // your strategy only; SIM_MODES=1 keeps the EA's defaults
+  if (getenv("SIM_SYMBOL")) { B.sym = getenv("SIM_SYMBOL"); B.contract = MarketKind(B.sym) == 1 ? 100 : 1; }
   for (int k = 0; k < n; k++) { long t; MqlRates r{}; if (fscanf(f, "%ld %lf %lf %lf %lf", &t, &r.open, &r.high, &r.low, &r.close) != 5) return 3;
     datetime u = t / 1000; r.time = u + UtcToServerOff(u) * 3600; B.m15.push_back(r); }
   for (auto &r : B.m15) { datetime h = r.time / 3600 * 3600;
     if (B.h1.empty() || B.h1.back().time != h) { MqlRates x = r; x.time = h; B.h1.push_back(x); }
     else { auto &x = B.h1.back(); x.high = std::max(x.high, r.high); x.low = std::min(x.low, r.low); x.close = r.close; } }
   // start once 2600 1H candles of history exist (as the site loads), run for the months asked
-  int start = 0, hcount = 0; for (int k = 0; k < n; k++) { if (k == 0 || B.m15[k].time / 3600 != B.m15[k - 1].time / 3600) hcount++; if (hcount > 2650 && k > 2650) { start = k; break; } }
+  int start = 0, hcount = 0; for (int k = 0; k < n; k++) { if (k == 0 || B.m15[k].time / 3600 != B.m15[k - 1].time / 3600) hcount++; if (hcount > (getenv("SIM_SKIP") ? atoi(getenv("SIM_SKIP")) : 2650) && k > 2650) { start = k; break; } }
   datetime endT = B.m15[start].time + (datetime)(months * 30.4 * 86400);
   B.now = B.m15[start].time; B.f15 = start; B.f1 = 0; while (B.f1 + 1 < (int)B.h1.size() && B.h1[B.f1 + 1].time <= B.now) B.f1++;
   B.bid = B.m15[start].open; B.ask = B.bid + B.spread; B.p15 = B.m15[start]; B.p1 = B.h1[B.f1];

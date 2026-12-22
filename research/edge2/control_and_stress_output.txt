@@ -1,0 +1,21 @@
+DIP SPX500USD: real +0.098/+0.029R (dev/unseen) | random entry days mean +0.022/+0.011R, real beats 100%/81% of 300
+DIP NAS100USD: real +0.083/+0.069R (dev/unseen) | random entry days mean +0.040/+0.024R, real beats 98%/99% of 300
+MOM SPX500USD dev: real +0.061R, coin-flip direction mean -0.027R, real beats 100.0%
+MOM SPX500USD unseen: real +0.038R, coin-flip direction mean -0.029R, real beats 100.0%
+MOM NAS100USD dev: real +0.037R, coin-flip direction mean -0.020R, real beats 99.9%
+MOM NAS100USD unseen: real +0.058R, coin-flip direction mean -0.022R, real beats 100.0%
+
+STRESS (all three parts, dip .75% mom .5% trend 1%, plan limits):
+  base: 1.5bp                                  2004-26 CAGR  10.9% DD 11.9% Sh 1.24 | 2015-26 CAGR  10.4% DD 10.0% Sh 1.16
+  index cost 1.0bp, gold 0.3                   2004-26 CAGR  12.3% DD 11.2% Sh 1.37 | 2015-26 CAGR  11.6% DD  9.7% Sh 1.29
+  index cost 2.0bp, gold 0.4                   2004-26 CAGR   9.6% DD 13.0% Sh 1.10 | 2015-26 CAGR   9.1% DD 10.7% Sh 1.03
+  index cost 2.5bp, gold 0.6                   2004-26 CAGR   8.3% DD 14.0% Sh 0.96 | 2015-26 CAGR   7.8% DD 11.3% Sh 0.90
+  index cost 3.0bp, gold 0.6                   2004-26 CAGR   6.9% DD 15.1% Sh 0.81 | 2015-26 CAGR   6.3% DD 12.3% Sh 0.75
+  index cost 4bp, gold 1.0                     2004-26 CAGR   4.3% DD 17.1% Sh 0.53 | 2015-26 CAGR   3.8% DD 15.0% Sh 0.47
+  without DIP                                  2004-26 CAGR   7.4% DD 11.4% Sh 1.00 | 2015-26 CAGR   7.7% DD  9.4% Sh 0.99
+  without MOM                                  2004-26 CAGR   4.6% DD  8.3% Sh 0.89 | 2015-26 CAGR   3.8% DD  8.3% Sh 0.73
+  without TREND                                2004-26 CAGR   9.7% DD 14.5% Sh 1.16 | 2015-26 CAGR   8.8% DD 14.5% Sh 1.06
+  only DIP                                     2004-26 CAGR   3.5% DD  9.2% Sh 0.82 | 2015-26 CAGR   2.5% DD  9.2% Sh 0.58
+  only MOM                                     2004-26 CAGR   6.3% DD 12.3% Sh 0.91 | 2015-26 CAGR   6.3% DD 12.3% Sh 0.89
+  only TREND                                   2004-26 CAGR   1.2% DD  4.0% Sh 0.43 | 2015-26 CAGR   1.3% DD  3.6% Sh 0.46
+  best 1% of trades removed                    2004-26 CAGR   3.8% DD 20.9% Sh 0.53 | 2015-26 CAGR   1.3% DD 20.9% Sh 0.21

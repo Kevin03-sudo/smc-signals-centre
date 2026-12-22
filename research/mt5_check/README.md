@@ -23,6 +23,15 @@ Run these from this folder; set `S` to any scratch folder first.
 
    The run prints every alert, the trade list, each trade next to the engine's signal, and each page of the chart panel.
 
+   `sim` tests the site's strategy: it sets the three stacks to trade and turns the tested rules off. `SIM_MODES=1` keeps the EA's defaults and `SIM_SYMBOL=US100` changes the market.
+
+   Run the tested rules (`mt5/SMC_Edge.mqh`) over many years, with spread and overnight interest:
+
+   ```bash
+   g++ -O2 -std=c++17 -o $S/edge_sim edge_sim.cpp
+   $S/edge_sim <m15.txt> US100 1.499 100000 2003 2026 $S/trades.csv
+   ```
+
 3. Draw a picture of the chart as the EA leaves it: candles, zones, levels and the panel.
 
    ```bash

@@ -1,0 +1,9 @@
+Default risk (0.5 / 0.5 / 1%), plan limits, closed trades
+tested costs (1.5)                   2004-26   9.7% a year, fall 11.6% | 2015-26   9.4% a year, fall  9.8%
+index cost 2, gold 0.4               2004-26   8.5% a year, fall 12.3% | 2015-26   8.2% a year, fall 10.4%
+index cost 3, gold 0.6               2004-26   5.9% a year, fall 14.4% | 2015-26   5.6% a year, fall 11.4%
+index cost 4, gold 1.0               2004-26   3.4% a year, fall 16.4% | 2015-26   3.2% a year, fall 13.9%
+without DIP                          2004-26   7.4% a year, fall 11.4% | 2015-26   7.7% a year, fall  9.4%
+without MOM                          2004-26   3.4% a year, fall  5.8% | 2015-26   3.0% a year, fall  5.8%
+without TREND                        2004-26   8.5% a year, fall 13.9% | 2015-26   7.9% a year, fall 13.9%
+best 1% of trades removed            2004-26   2.6% a year, fall 20.3% | 2015-26   0.4% a year, fall 20.3%
